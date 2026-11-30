@@ -469,6 +469,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
 import { getFirestore, collection, getDocs, deleteDoc, doc, updateDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { checkAdmin } from './cbc-premium.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
@@ -541,8 +542,8 @@ async function doSignOut() {
 /* Allow pressing Enter on password field */
 document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
-onAuthStateChanged(auth, user => {
-  if (user) {
+onAuthStateChanged(auth, async user => {
+  if (user && await checkAdmin(user)) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('adminScreen').style.display = 'block';
     document.getElementById('adminEmail').textContent = user.email;
@@ -734,5 +735,6 @@ function showToast(msg) {
 
 console.log('%cCBC Best Admin Panel\nRonny Mwenda · Embu, Kenya', 'color:#C9A03D;font-weight:bold;');
 </script>
-</body>
+ <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>Maths Quizzes Grade 4–9 with Step-by-Step Solutions | CBC Best</title>
+  <meta name="description" content="Free CBC Mathematics quizzes for Grades 4 to 9 with instant marking, step-by-step solutions and a daily streak. Practise a little every day. By Ronny Mwenda.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/quizzes.html">
+  <meta property="og:title" content="CBC Maths Quizzes — Grades 4 to 9">
+  <meta property="og:description" content="Instant marking, step-by-step solutions and a daily streak.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cbcbest.netlify.app/quizzes.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+
+  <style>
+    [hidden]{display:none!important}
+    .qz-wrap{max-width:720px;margin:0 auto}
+    .qz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.2rem}
+    .qz-stat{background:var(--white);border-radius:var(--radius);padding:14px 8px;text-align:center;
+      box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04)}
+    .qz-stat .n{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--navy);line-height:1.1}
+    .qz-stat .l{font-size:.74rem;color:var(--muted);font-weight:600;margin-top:2px}
+    .qz-card{background:var(--white);border-radius:var(--radius-xl);padding:1.6rem;box-shadow:var(--shadow-md);
+      border:1px solid rgba(0,0,0,.04)}
+    .qz-card h2{font-size:1.3rem;font-weight:800;color:var(--navy);margin-bottom:.4rem;line-height:1.35}
+    .muted{color:var(--muted);font-size:.88rem;line-height:1.65}
+    .grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1.2rem 0}
+    .grade-btn{background:var(--cream);border:2px solid rgba(11,31,46,.12);border-radius:16px;padding:18px 6px;
+      font-family:var(--font);font-weight:700;font-size:.95rem;color:var(--navy);cursor:pointer;transition:var(--tr)}
+    .grade-btn b{display:block;font-family:var(--mono);font-size:1.9rem;line-height:1.1}
+    .grade-btn:hover{border-color:var(--gold);background:var(--white);transform:translateY(-2px)}
+    .qz-top{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--muted);font-weight:700;margin-bottom:8px}
+    .bar{height:8px;background:rgba(11,31,46,.1);border-radius:8px;overflow:hidden;margin-bottom:1.2rem}
+    .bar i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .3s}
+    .opts{display:grid;gap:10px;margin:1.2rem 0}
+    .opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:58px;padding:12px 16px;
+      background:var(--white);border:2px solid rgba(11,31,46,.15);border-radius:14px;font-family:var(--font);
+      font-size:1.02rem;font-weight:600;color:var(--text);cursor:pointer;transition:var(--tr)}
+    .opt b{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+      background:var(--navy);color:var(--peach);font-size:.85rem;flex-shrink:0}
+    .opt:hover:not(:disabled){border-color:var(--gold);background:var(--cream)}
+    .opt:disabled{cursor:default}
+    .opt.correct{background:#e6f6ec;border-color:#27ae60;color:#14532d}
+    .opt.wrong{background:#fdecea;border-color:#c0392b;color:#7f1d1d}
+    .fb{padding:12px 16px;border-radius:12px;font-weight:700;font-size:.95rem;margin-bottom:10px}
+    .fb.good{background:#e6f6ec;color:#14532d}
+    .fb.bad{background:#fdecea;color:#7f1d1d}
+    .steps{background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+      font-size:.92rem;line-height:1.8;color:var(--text);margin-bottom:12px}
+    .steps b{color:var(--navy);display:block;margin-bottom:4px}
+    .steps div{white-space:pre-line}
+    .qbtn{border:none;border-radius:40px;padding:14px 26px;font-family:var(--font);font-weight:800;font-size:1rem;
+      cursor:pointer;transition:var(--tr);margin:4px 6px 4px 0}
+    .qbtn.gold{background:var(--gold);color:var(--navy)}
+    .qbtn.gold:hover{background:var(--gold2)}
+    .qbtn.dark{background:var(--navy);color:var(--white)}
+    .qbtn.line{background:var(--white);color:var(--navy);border:2px solid rgba(11,31,46,.18)}
+    .score-big{font-family:var(--mono);font-size:3rem;font-weight:700;color:var(--navy);line-height:1}
+    .miss{border-top:1px solid rgba(0,0,0,.08);padding:12px 0}
+    .miss b{color:var(--navy)}
+    .hist{list-style:none;margin-top:.6rem}
+    .hist li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.88rem}
+    .nudge{background:rgba(201,160,61,.1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;
+      font-size:.86rem;margin-top:1rem;line-height:1.6}
+    .nudge a{color:var(--navy);font-weight:800;text-decoration:underline}
+    @media(max-width:480px){.grade-grid{grid-template-columns:repeat(2,1fr)}.qz-card{padding:1.2rem}}
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">CB</div>
+      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a><a href="quizzes.html">Quizzes</a><a href="premium.html">Premium</a>
+      <a href="account.html">My Account</a><a href="about-contact.html" class="nav-cta">Contact →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Quizzes</span></div>
+    <div class="hero-label">🧮 Maths Quizzes · Grades 4–9</div>
+    <h1>Practise a Little, <em>Every Day</em></h1>
+    <p class="hero-sub">Pick your grade, answer 8 questions, and see your mark straight away with a step-by-step solution for each one. Come back daily to build your streak.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 4rem">
+  <div class="qz-wrap">
+    <div class="qz-stats" id="stats" aria-label="Your progress"></div>
+    <div id="app" aria-live="polite"><noscript>This quiz needs JavaScript. Please turn it on in your browser.</noscript></div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0">
+      <p>© 2026 CBC Best — Competency Based Curriculum Hub by Ronny Mwenda · ronnymwenda89@gmail.com</p>
+      <p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="resources.html">Resources</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="quiz-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BANK = window.QUIZ_BANK || {};
+  var FREE_ROUNDS = 2, KEY = 'cbcQuiz';
+  var PREMIUM = false, USER = null, MOD = null;
+  var S = null, view = 'home';
+  var app = document.getElementById('app');
+
+  /* ───── helpers ───── */
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function day(off){ return new Date(Date.now() + (off || 0) * 86400000).toLocaleDateString('en-CA'); }
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function emptyP(){ return { streak:0, best:0, lastDay:'', rounds:{}, history:[] }; }
+  function loadP(){ try { return Object.assign(emptyP(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return emptyP(); } }
+  var P = loadP();
+  function saveP(){
+    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+    if (USER && MOD) MOD.saveProgress(USER.uid, P).catch(function(){});
+  }
+  function curStreak(){ return (P.lastDay === day(0) || P.lastDay === day(-1)) ? P.streak : 0; }
+  function roundsToday(){ return P.rounds[day(0)] || 0; }
+  function freeLeft(){ return Math.max(0, FREE_ROUNDS - roundsToday()); }
+
+  function mergeP(a, b){
+    if (!b) return a;
+    var base = (b.lastDay || '') > (a.lastDay || '') ? b : a;
+    var o = Object.assign(emptyP(), base);
+    o.best = Math.max(a.best || 0, b.best || 0);
+    o.rounds = {};
+    [a.rounds || {}, b.rounds || {}].forEach(function(r){ Object.keys(r).forEach(function(k){ o.rounds[k] = Math.max(o.rounds[k] || 0, r[k]); }); });
+    o.history = ((a.history || []).length >= (b.history || []).length ? a.history : b.history) || [];
+    return o;
+  }
+
+  /* ───── screens ───── */
+  function renderStats(){
+    function st(icon, n, l){ return '<div class="qz-stat"><div class="n">' + icon + ' ' + n + '</div><div class="l">' + l + '</div></div>'; }
+    document.getElementById('stats').innerHTML =
+      st('🔥', curStreak(), 'day streak') +
+      st('⭐', (P.best || 0) + '%', 'best score') +
+      st('📅', PREMIUM ? '∞' : freeLeft(), PREMIUM ? 'Premium: unlimited' : 'free quizzes left today');
+  }
+
+  function renderHome(){
+    view = 'home'; S = null;
+    var html = '<div class="qz-card"><h2>Choose your grade</h2>' +
+      '<p class="muted">8 questions per quiz. You see your mark and a step-by-step solution after every question.</p>' +
+      '<div class="grade-grid">';
+    Object.keys(BANK).forEach(function(g){
+      html += '<button type="button" class="grade-btn" data-act="start" data-g="' + g + '">Grade<b>' + g.replace('Grade ', '') + '</b></button>';
+    });
+    html += '</div><p class="muted">' + (PREMIUM ? '⭐ Premium: take as many quizzes as you like.' :
+      freeLeft() + ' of ' + FREE_ROUNDS + ' free quizzes left today. <a href="premium.html" style="font-weight:800;text-decoration:underline;color:#0B1F2E">Go Premium for unlimited</a>.') + '</p>';
+    if (P.history.length){
+      html += '<h3 style="margin-top:1.2rem;font-size:1rem;color:#0B1F2E">Your last quizzes</h3><ul class="hist">';
+      P.history.slice(0, 5).forEach(function(h){ html += '<li><span>' + esc(h.g) + ' · ' + esc(h.d) + '</span><b>' + h.s + ' / ' + h.t + '</b></li>'; });
+      html += '</ul>';
+    }
+    if (!USER) html += '<div class="nudge">💡 <a href="account.html">Create a free account</a> to keep your streak and results on every device.</div>';
+    html += '</div>';
+    app.innerHTML = html;
+  }
+
+  function renderWall(){
+    view = 'wall';
+    app.innerHTML = '<div class="qz-card"><h2>You have finished today\'s free quizzes 🎉</h2>' +
+      '<p class="muted">Free accounts can take ' + FREE_ROUNDS + ' quizzes a day. Come back tomorrow to keep your streak going, or unlock unlimited quizzes with Premium.</p>' +
+      '<p style="margin-top:1rem"><a class="qbtn gold" href="premium.html" style="display:inline-block">See Premium ⭐</a> ' +
+      '<button type="button" class="qbtn line" data-act="home">Back</button></p></div>';
+  }
+
+  function start(g){
+    if (!PREMIUM && freeLeft() <= 0) { renderWall(); return; }
+    var qs = shuffle(BANK[g] || []).map(function(q){
+      return { t:q.t, q:q.q, s:q.s, opts: shuffle(q.o.map(function(t, k){ return { t:t, ok:k === q.a }; })) };
+    });
+    if (!qs.length) return;
+    S = { g:g, qs:qs, i:0, score:0, done:false, missed:[] };
+    renderQ();
+  }
+
+  function renderQ(){
+    view = 'q'; S.done = false;
+    var q = S.qs[S.i];
+    var html = '<div class="qz-card"><div class="qz-top"><span>' + esc(S.g) + ' · ' + esc(q.t) + '</span><span>Question ' + (S.i + 1) + ' of ' + S.qs.length + '</span></div>' +
+      '<div class="bar"><i style="width:' + (S.i / S.qs.length * 100) + '%"></i></div>' +
+      '<h2 id="qtext" tabindex="-1">' + esc(q.q) + '</h2><div class="opts" role="group" aria-labelledby="qtext">';
+    q.opts.forEach(function(o, k){
+      html += '<button type="button" class="opt" data-act="pick" data-i="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(o.t) + '</span></button>';
+    });
+    html += '</div><div id="fb" role="status" aria-live="polite"></div><div id="nxt"></div></div>';
+    app.innerHTML = html;
+    document.getElementById('qtext').focus();
+  }
+
+  function pick(i){
+    if (!S || S.done) return;
+    S.done = true;
+    var q = S.qs[S.i], ok = q.opts[i].ok;
+    if (ok) S.score++; else S.missed.push(q);
+    app.querySelectorAll('.opt').forEach(function(b, k){
+      b.disabled = true;
+      if (q.opts[k].ok) b.classList.add('correct'); else if (k === i) b.classList.add('wrong');
+    });
+    var right = 0; q.opts.forEach(function(o, k){ if (o.ok) right = k; });
+    document.getElementById('fb').innerHTML =
+      (ok ? '<div class="fb good">✅ Correct! Well done.</div>'
+          : '<div class="fb bad">❌ Not quite. The correct answer is ' + 'ABCD'[right] + '. ' + esc(q.opts[right].t) + '</div>') +
+      '<div class="steps"><b>Step by step</b><div>' + esc(q.s) + '</div></div>';
+    var last = S.i === S.qs.length - 1;
+    document.getElementById('nxt').innerHTML = '<button type="button" class="qbtn gold" id="nextBtn" data-act="next">' + (last ? 'See my score →' : 'Next question →') + '</button>';
+    document.getElementById('nextBtn').focus();
+  }
+
+  function next(){
+    if (!S) return;
+    if (S.i >= S.qs.length - 1) { finish(); return; }
+    S.i++; renderQ();
+  }
+
+  function finish(){
+    view = 'end';
+    var total = S.qs.length, pct = Math.round(S.score / total * 100), t = day(0);
+    if (P.lastDay !== t){ P.streak = (P.lastDay === day(-1)) ? P.streak + 1 : 1; P.lastDay = t; }
+    P.rounds[t] = (P.rounds[t] || 0) + 1;
+    Object.keys(P.rounds).forEach(function(k){ if (k < day(-14)) delete P.rounds[k]; });
+    P.best = Math.max(P.best || 0, pct);
+    P.history.unshift({ d:t, g:S.g, s:S.score, t:total });
+    P.history = P.history.slice(0, 20);
+    saveP(); renderStats();
+
+    var msg = pct >= 88 ? 'Excellent work! 🎉' : pct >= 63 ? 'Good job! Keep going. 👍' : 'Keep practising. You will improve! 💪';
+    var html = '<div class="qz-card" style="text-align:center"><div class="bar" style="margin-bottom:1rem"><i style="width:100%"></i></div>' +
+      '<div class="score-big">' + S.score + ' / ' + total + '</div><h2 style="margin-top:.6rem">' + msg + '</h2>' +
+      '<p class="muted">🔥 Your streak: <b>' + curStreak() + '</b> day' + (curStreak() === 1 ? '' : 's') + '</p>' +
+      '<p style="margin-top:1rem"><button type="button" class="qbtn gold" data-act="again">Try again</button>' +
+      '<button type="button" class="qbtn line" data-act="home">Choose another grade</button></p></div>';
+    if (S.missed.length){
+      html += '<div class="qz-card" style="margin-top:1rem"><h2>Review what you missed</h2>';
+      S.missed.forEach(function(q){
+        var ans = ''; q.opts.forEach(function(o){ if (o.ok) ans = o.t; });
+        html += '<div class="miss"><b>' + esc(q.q) + '</b><div class="muted">Correct answer: ' + esc(ans) + '</div>' +
+                '<div class="steps" style="margin-top:8px"><div>' + esc(q.s) + '</div></div></div>';
+      });
+      html += '</div>';
+    }
+    if (!USER) html += '<div class="nudge">💡 <a href="account.html">Create a free account</a> to save your streak on every device.</div>';
+    app.innerHTML = html;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ───── events ───── */
+  app.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act');
+    if (a === 'start') start(b.getAttribute('data-g'));
+    else if (a === 'pick') pick(parseInt(b.getAttribute('data-i'), 10));
+    else if (a === 'next') next();
+    else if (a === 'home') renderHome();
+    else if (a === 'again' && S) start(S.g);
+  });
+  document.addEventListener('keydown', function(e){
+    if (view !== 'q' || !S || S.done) return;
+    var k = e.key.toUpperCase(), idx = 'ABCD'.indexOf(k);
+    if (idx < 0 && '1234'.indexOf(k) > -1) idx = parseInt(k, 10) - 1;
+    if (idx > -1 && idx < S.qs[S.i].opts.length) pick(idx);
+  });
+
+  /* ───── optional online features (quiz works offline without them) ───── */
+  function sync(){
+    if (!USER || !MOD) return;
+    MOD.loadProgress(USER.uid).then(function(r){
+      if (r) { P = mergeP(P, r); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+      return MOD.saveProgress(USER.uid, P);
+    }).catch(function(){}).then(function(){ renderStats(); if (view === 'home') renderHome(); });
+  }
+  import('./cbc-premium.js').then(function(m){
+    MOD = m;
+    m.watchPremium(function(info){
+      PREMIUM = info.premium; USER = info.user;
+      renderStats(); if (view === 'home') renderHome();
+      sync();
+    });
+  }).catch(function(){});
+
+  /* mobile menu */
+  var mb = document.getElementById('mobileMenuBtn'), nl = document.getElementById('navLinks');
+  if (mb) mb.addEventListener('click', function(){ var o = nl.classList.toggle('show'); mb.textContent = o ? '✕ Close' : '☰ Menu'; });
+
+  renderStats(); renderHome();
+})();
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+<script src="cookie-consent.js" defer></script>
+</body>
+</html>

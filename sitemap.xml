@@ -8,14 +8,14 @@
   <!-- ═══════════════════════════════════════════════════
        CBC BEST SITEMAP — cbcbest.netlify.app
        Ronny Mwenda (Ronny Best) · Embu, Kenya
-       Last updated: 2026-07-31
-       Total pages: 15
+       Last updated: 2026-11-30
+       Total pages: 20
   ════════════════════════════════════════════════════ -->
 
   <!-- HOMEPAGE -->
   <url>
     <loc>https://cbcbest.netlify.app/</loc>
-    <lastmod>2026-07-31</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -63,10 +63,17 @@
     <priority>0.85</priority>
   </url>
 
-  <!-- RESOURCES AND COMMUNITY -->
+  <!-- TOOLS, RESOURCES AND COMMUNITY -->
+  <url>
+    <loc>https://cbcbest.netlify.app/teacher-toolkit.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
   <url>
     <loc>https://cbcbest.netlify.app/resources.html</loc>
-    <lastmod>2026-06-10</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -74,7 +81,7 @@
   <!-- PAST PAPERS -->
   <url>
     <loc>https://cbcbest.netlify.app/past-papers-revision.html</loc>
-    <lastmod>2026-06-10</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -121,6 +128,35 @@
     <lastmod>2026-06-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+
+  <!-- PREMIUM AND PRACTICE -->
+  <url>
+    <loc>https://cbcbest.netlify.app/quizzes.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://cbcbest.netlify.app/pathway-finder.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://cbcbest.netlify.app/premium.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://cbcbest.netlify.app/premium-library.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
 </urlset>

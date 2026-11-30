@@ -1860,7 +1860,8 @@ BASIC HTML DOCUMENT STRUCTURE:
   <body>
     <h1>Hello World!</h1>
     <p>This is a paragraph.</p>
-  </body>
+   <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>
 
 ============================================================

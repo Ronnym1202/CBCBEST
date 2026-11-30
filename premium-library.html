@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>Premium Library — Printable CBC Assessment Templates &amp; Exam Bundles | CBC Best</title>
+  <meta name="description" content="CBC Best Premium Library: 15 printable assessment and record templates for CBC teachers, plus exam bundles and papers.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/premium-library.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+
+  <style>
+    [hidden]{display:none!important}
+    .lb-wrap{max-width:1000px;margin:0 auto}
+    .lock{background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;border-radius:20px;padding:20px 22px;margin-bottom:1.4rem;
+      display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .lock b{font-size:1.05rem}
+    .lock a{background:var(--gold);color:var(--navy);font-weight:800;border-radius:40px;padding:12px 24px;display:inline-block}
+    .ok{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);color:#1e8449;border-radius:14px;padding:12px 16px;
+      margin-bottom:1.4rem;font-weight:700}
+    h2.sec{font-size:1.35rem;font-weight:800;color:var(--navy);margin:1.6rem 0 .4rem}
+    .muted{color:var(--muted);font-size:.9rem;line-height:1.65}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:1rem}
+    .card{background:var(--white);border-radius:18px;padding:1.2rem;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.05);
+      display:flex;flex-direction:column;gap:8px}
+    .card h3{font-size:1rem;font-weight:800;color:var(--navy);line-height:1.35}
+    .card p{font-size:.84rem;color:var(--muted);line-height:1.55;flex:1}
+    .btn{border:none;border-radius:40px;padding:11px 18px;font-family:var(--font);font-weight:800;font-size:.88rem;cursor:pointer;
+      transition:var(--tr);text-align:center;display:inline-block}
+    .btn.dark{background:var(--navy);color:#fff}
+    .btn.dark:hover{background:var(--navy3)}
+    .btn.gold{background:var(--gold);color:var(--navy)}
+    .btn.line{background:var(--white);color:var(--navy);border:2px solid rgba(11,31,46,.18)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
+    .tab{background:var(--white);border:1.5px solid rgba(11,31,46,.12);border-radius:40px;padding:9px 16px;font-weight:700;font-size:.84rem;
+      font-family:var(--font);cursor:pointer;color:var(--muted)}
+    .tab[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .tag{display:inline-block;background:rgba(201,160,61,.18);color:#7a5a08;font-size:.7rem;font-weight:800;padding:2px 10px;border-radius:40px;text-transform:uppercase}
+
+    /* template viewer */
+    #viewer{margin-top:1.4rem}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+    #tplScroll{overflow-x:auto;background:#fff;border-radius:18px;box-shadow:var(--shadow-md);padding:1.4rem;border:1px solid rgba(0,0,0,.05)}
+    #tplArea{min-width:640px;color:#111;font-size:.82rem}
+    #tplArea h3{text-align:center;font-size:1.15rem;font-weight:800;color:#0B1F2E;margin-bottom:.2rem}
+    #tplArea .sub{text-align:center;font-size:.75rem;color:#555;margin-bottom:.8rem}
+    #tplArea table{width:100%;border-collapse:collapse;margin-bottom:.6rem}
+    #tplArea th{background:#0B1F2E;color:#FFE4C4;padding:7px 6px;font-size:.74rem;border:1px solid #0B1F2E;text-align:left}
+    #tplArea td{border:1px solid #888;padding:0 6px;height:30px}
+    #tplArea .meta td{height:auto;padding:6px;border:none;border-bottom:1px solid #888;font-size:.8rem}
+    #tplArea .note{font-size:.74rem;color:#444;margin-top:.5rem}
+    #tplArea .foot{font-size:.68rem;color:#777;text-align:center;margin-top:.8rem}
+    @media print{
+      body *{visibility:hidden}
+      #tplArea,#tplArea *{visibility:visible}
+      #tplArea{position:absolute;left:0;top:0;width:100%;min-width:0}
+      #tplScroll{box-shadow:none;border:none;padding:0}
+      #tplArea th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">CB</div>
+      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a><a href="teacher-toolkit.html">Toolkit</a><a href="premium.html">Premium</a>
+      <a href="account.html">My Account</a><a href="about-contact.html" class="nav-cta">Contact →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Premium Library</span></div>
+    <div class="hero-label">⭐ Premium Library</div>
+    <h1>Print-Ready <em>Teacher</em> Templates</h1>
+    <p class="hero-sub">Fifteen clean templates for CBC assessment and record-keeping, ready to print or save as Word, plus exam bundles and papers as they are added.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 4rem">
+<div class="lb-wrap">
+
+  <div id="lockBox" class="lock" hidden>
+    <div><b>🔒 Premium members only</b><br><span style="opacity:.85;font-size:.9rem" id="lockWhy">You can see what is inside. Open and print with Premium.</span></div>
+    <a href="premium.html">See Premium ⭐</a>
+  </div>
+  <div id="okBox" class="ok" hidden>⭐ Premium is active. Everything below is unlocked.</div>
+
+  <h2 class="sec">Assessment &amp; record templates</h2>
+  <p class="muted">Open a template, then press <b>Print / Save as PDF</b> or <b>Download Word</b>. Fill in by hand or edit on screen first.</p>
+  <div class="grid" id="tplGrid"></div>
+
+  <div id="viewer" hidden>
+    <div class="bar">
+      <b id="vTitle" style="color:#0B1F2E"></b>
+      <span>
+        <button class="btn dark" id="bPrint" type="button">🖨️ Print / Save as PDF</button>
+        <button class="btn line" id="bWord" type="button">📄 Download Word</button>
+        <button class="btn line" id="bClose" type="button">Close</button>
+      </span>
+    </div>
+    <div id="tplScroll"><div id="tplArea"></div></div>
+  </div>
+
+  <h2 class="sec">Exam bundles &amp; papers</h2>
+  <p class="muted">Exam papers, marking schemes and bundles added by Ronny. New items appear here as they are added.</p>
+  <div class="tabs" id="fileTabs"></div>
+  <div class="grid" id="fileGrid"><p class="muted">Sign in with a Premium account to see the files.</p></div>
+</div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0">
+      <p>© 2026 CBC Best — Competency Based Curriculum Hub by Ronny Mwenda · ronnymwenda89@gmail.com</p>
+      <p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="premium.html">Premium</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  var PREMIUM = false, MOD = null, FILES = [], CAT = 'all', CUR = null;
+
+  var TPL = [
+    {t:'Observation Schedule', d:'Record observable behaviours during an activity.', cols:['Learner name','Behaviour 1','Behaviour 2','Behaviour 3','Behaviour 4','Behaviour 5','Comments'], rows:15, note:'Write one observable behaviour in each heading. Tick when you see it.'},
+    {t:'Oral Questions & Answers Record', d:'Track oral questioning and the quality of answers.', cols:['Learner name','Question asked','Level (EE/ME/AE/BE)','Comment'], rows:15},
+    {t:'Written Test Mark Sheet', d:'Marks per question with a CBC level for each learner.', cols:['Learner name','Q1','Q2','Q3','Q4','Q5','Total','Level'], rows:22, note:'Levels: EE 75-100, ME 50-74, AE 25-49, BE 0-24.'},
+    {t:'Skills Checklist', d:'Yes/No checklist of skills or task steps.', cols:['Skill / criterion','Done (Yes/No)','Date','Comment'], rows:12},
+    {t:'Rating Scale', d:'Rate how often or how well a behaviour is shown.', cols:['Criterion','1 Rarely','2 Sometimes','3 Often','4 Always'], rows:10},
+    {t:'Analytic Rubric', d:'Describe each performance level for every criterion.', cols:['Criterion','EE (4)','ME (3)','AE (2)','BE (1)','Score'], rows:6},
+    {t:'Portfolio Contents Checklist', d:'Check that a learner portfolio has everything needed.', cols:['Item','Included','Annotated','Teacher comment'], rows:10},
+    {t:'Project Assessment Sheet', d:'Score planning, process, product and presentation.', cols:['Learner / group','Planning','Process','Product','Presentation','Total','Level'], rows:14},
+    {t:'Anecdotal Record', d:'Short, factual notes about learner behaviour or progress.', cols:['Date','Learner','What happened (facts only)','Competency shown','Follow-up'], rows:12, note:'Write what you saw or heard. Do not write opinions.'},
+    {t:'Peer Assessment Form', d:'Learners give each other specific feedback.', cols:['Criterion','Rating (1-4)','One thing done well','One suggestion'], rows:6},
+    {t:'Self-Assessment Sheet', d:'Learners reflect on what they can do.', cols:['I can ...','Yes','Not yet','Evidence or example'], rows:8},
+    {t:'Learner Questionnaire', d:'Collect attitudes and feelings about learning.', cols:['Statement','Strongly agree','Agree','Disagree','Strongly disagree'], rows:10},
+    {t:'Interview Schedule', d:'Plan questions and record responses.', cols:['Planned question','Learner response','Level (EE/ME/AE/BE)'], rows:8},
+    {t:'Class Mark Sheet with CBC Levels', d:'CATs, project and exam marks in one place.', cols:['Learner name','CAT 1','CAT 2','Project','Exam','Total','Level'], rows:30, note:'Levels: EE 75-100, ME 50-74, AE 25-49, BE 0-24.'},
+    {t:'Record of Work Covered', d:'Weekly record of topics taught.', cols:['Week','Date','Topic covered','Remarks','Signature'], rows:13}
+  ];
+
+  function render() {
+    $('tplGrid').innerHTML = TPL.map(function (x, i) {
+      return '<div class="card"><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p>' +
+        '<button type="button" class="btn ' + (PREMIUM ? 'dark' : 'line') + '" data-i="' + i + '">' + (PREMIUM ? 'Open template' : '🔒 Premium') + '</button></div>';
+    }).join('');
+  }
+  $('tplGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    if (!PREMIUM) { window.location.href = 'premium.html'; return; }
+    openTpl(parseInt(b.getAttribute('data-i'), 10));
+  });
+
+  function openTpl(i) {
+    var x = TPL[i]; CUR = x;
+    var h = '<h3>' + esc(x.t.toUpperCase()) + '</h3><div class="sub">CBC Best · cbcbest.netlify.app</div>' +
+      '<table class="meta"><tr><td>School: ____________________</td><td>Teacher: ____________________</td></tr>' +
+      '<tr><td>Class / Grade: ______________</td><td>Subject: ____________________</td></tr>' +
+      '<tr><td>Strand / Topic: _____________</td><td>Date: ________  Term: ______</td></tr></table>' +
+      '<table><thead><tr>' + x.cols.map(function (c) { return '<th style="background:#0B1F2E;color:#FFE4C4;border:1px solid #0B1F2E;padding:6px">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    for (var r = 0; r < x.rows; r++) {
+      h += '<tr>' + x.cols.map(function () { return '<td contenteditable="true" style="border:1px solid #888;height:28px">&nbsp;</td>'; }).join('') + '</tr>';
+    }
+    h += '</tbody></table>' + (x.note ? '<div class="note">' + esc(x.note) + '</div>' : '') +
+         '<div class="foot">Template by Ronny Mwenda, CBC Best Premium. For classroom use.</div>';
+    $('tplArea').innerHTML = h; $('vTitle').textContent = x.t;
+    $('viewer').hidden = false; $('viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('bClose').addEventListener('click', function () { $('viewer').hidden = true; });
+  $('bPrint').addEventListener('click', function () {
+    if (!CUR) return;
+    var st = $('pgStyle');
+    if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
+    st.textContent = '@page{size:A4 ' + (CUR.cols.length > 6 ? 'landscape' : 'portrait') + ';margin:12mm}';
+    var old = document.title; document.title = 'CBC_' + CUR.t.replace(/[^\w]+/g, '_');
+    window.print(); setTimeout(function () { document.title = old; }, 1000);
+  });
+  $('bWord').addEventListener('click', function () {
+    if (!CUR) return;
+    var land = CUR.cols.length > 6;
+    var body = $('tplArea').innerHTML.replace(/ contenteditable="true"/g, '');
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>' +
+      '@page WordSection1{size:' + (land ? '841.9pt 595.3pt' : '595.3pt 841.9pt') + ';mso-page-orientation:' + (land ? 'landscape' : 'portrait') + ';margin:36pt}' +
+      'div.WordSection1{page:WordSection1}body{font-family:Calibri,Arial,sans-serif;font-size:10pt}' +
+      'table{border-collapse:collapse;width:100%}td,th{border:1px solid #666;padding:4px}.meta td{border:none;border-bottom:1px solid #666}' +
+      'h3{text-align:center;color:#0B1F2E}.sub,.foot{text-align:center;color:#666;font-size:9pt}</style></head><body><div class="WordSection1">' + body + '</div></body></html>';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
+    a.download = 'CBC_' + CUR.t.replace(/[^\w]+/g, '_') + '.doc';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* ───── premium files from Firestore ───── */
+  var CATS = [['all','All'],['exam','Exam papers'],['scheme','Schemes'],['notes','Notes'],['other','Other']];
+  function safe(u) { return typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : ''; }
+  function renderFiles() {
+    $('fileTabs').innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="tab" data-c="' + c[0] + '" aria-pressed="' + (CAT === c[0]) + '">' + c[1] + '</button>';
+    }).join('');
+    if (!PREMIUM) { $('fileGrid').innerHTML = '<p class="muted">🔒 Premium members can see and open the exam bundles and papers here.</p>'; return; }
+    var list = FILES.filter(function (f) { return CAT === 'all' || f.category === CAT; });
+    if (!list.length) { $('fileGrid').innerHTML = '<p class="muted">Nothing here yet. New files are added regularly.</p>'; return; }
+    $('fileGrid').innerHTML = list.map(function (f) {
+      var u = safe(f.fileURL);
+      return '<div class="card"><span class="tag">' + esc(f.category || 'file') + '</span><h3>' + esc(f.title) + '</h3>' +
+        '<p>' + esc([f.grade, f.subject].filter(Boolean).join(' · ')) + '</p>' +
+        (u ? '<a class="btn dark" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Open file</a>' : '<span class="muted">Link unavailable</span>') + '</div>';
+    }).join('');
+  }
+  $('fileTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-c]'); if (!b) return; CAT = b.getAttribute('data-c'); renderFiles();
+  });
+
+  function applyState(info) {
+    PREMIUM = info.premium;
+    $('lockBox').hidden = PREMIUM; $('okBox').hidden = !PREMIUM;
+    if (!PREMIUM) $('lockWhy').textContent = info.user ? 'Your account is on the Free plan. Open and print with Premium.' : 'Sign in, or get Premium, to open and print the templates.';
+    render();
+    if (PREMIUM && MOD) {
+      MOD.listPremiumFiles().then(function (f) {
+        FILES = f.sort(function (a, b) { return ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0); });
+        renderFiles();
+      }).catch(function () { renderFiles(); });
+    } else renderFiles();
+  }
+  render(); renderFiles();
+  import('./cbc-premium.js').then(function (m) { MOD = m; m.watchPremium(applyState); }).catch(function () {});
+
+  var mb = $('mobileMenuBtn'), nl = $('navLinks');
+  if (mb) mb.addEventListener('click', function () { var o = nl.classList.toggle('show'); mb.textContent = o ? '✕ Close' : '☰ Menu'; });
+})();
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+<script src="cookie-consent.js" defer></script>
+</body>
+</html>

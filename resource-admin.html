@@ -190,6 +190,11 @@
         <span class="icon">📋</span> All Uploads
       </button>
 
+      <button class="nav-item" onclick="showPanel('papers',this)">
+        <span class="icon">📄</span> Past Papers
+        <span class="nav-badge" id="paperCount" style="display:none;">0</span>
+      </button>
+
       <div class="nav-section-label">Quick Links</div>
       <button class="nav-item" onclick="window.open('resources.html','_blank')">
         <span class="icon">📂</span> Resources Page
@@ -264,6 +269,19 @@
         </div>
       </div>
 
+      <!-- PAST PAPERS PANEL -->
+      <div id="panel-papers" class="admin-panel">
+        <div class="section-hdr">
+          <div><h2>📄 Past Papers</h2><p>Approve or delete past papers uploaded by visitors</p></div>
+        </div>
+        <h3 style="font-size:.95rem;color:#C9A03D;margin:0 0 .8rem;">⏳ Waiting for approval</h3>
+        <div id="papers-pending" class="admin-resources">
+          <div class="admin-loading"><div class="spinner"></div></div>
+        </div>
+        <h3 style="font-size:.95rem;color:#27ae60;margin:2rem 0 .8rem;">✅ Live on the site</h3>
+        <div id="papers-approved" class="admin-resources"></div>
+      </div>
+
       <!-- ALL PANEL -->
       <div id="panel-all" class="admin-panel">
         <div class="section-hdr">
@@ -292,6 +310,7 @@ import { getFirestore, collection, doc, updateDoc, deleteDoc,
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { checkAdmin } from './cbc-premium.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
@@ -335,12 +354,13 @@ document.getElementById('loginPassword').addEventListener('keydown', e => {
   if (e.key === 'Enter') window.doLogin();
 });
 
-onAuthStateChanged(auth, user => {
-  if (user) {
+onAuthStateChanged(auth, async user => {
+  if (user && await checkAdmin(user)) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('adminScreen').style.display = 'block';
     document.getElementById('adminEmail').textContent = user.email;
     startListener();
+    startPapersListener();
   } else {
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('adminScreen').style.display = 'none';
@@ -380,6 +400,77 @@ function updateStats() {
     badge.style.display = 'none';
   }
 }
+
+/* ── PAST PAPERS ── */
+let allPapers = [];
+let papersUnsub = null;
+
+function startPapersListener() {
+  if (papersUnsub) return;
+  const q = query(collection(db, 'pastpapers'), orderBy('createdAt', 'desc'));
+  papersUnsub = onSnapshot(q, snap => {
+    allPapers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderPapers();
+  }, err => console.error('Papers listener:', err));
+}
+
+function safeDrive(u) {
+  return typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : '';
+}
+
+function paperCard(p) {
+  const pending = p.status === 'pending';
+  const file = safeDrive(p.fileURL);
+  const ms   = safeDrive(p.msURL);
+  const src  = {kicd:'KICD', becf:'BECF', moe:'MoE Kenya', school:'School', community:'Community'}[p.source] || p.source || '—';
+  return `<div class="admin-res-card ${pending ? 'pending-card' : ''}">
+    <div class="arc-top">
+      <div class="arc-title">${esc(p.title || 'Untitled')}</div>
+      <span class="arc-status ${pending ? 'status-pending' : 'status-approved'}">${pending ? '⏳ Pending' : '✅ Live'}</span>
+    </div>
+    <div class="arc-meta">
+      <span>🏛 ${esc(src)}</span>
+      <span>📅 ${esc(p.year || '—')}</span>
+      ${p.grade ? `<span>📚 ${esc(p.grade)}</span>` : ''}
+      ${p.subject ? `<span>📖 ${esc(p.subject)}</span>` : ''}
+      ${p.term ? `<span>🗓 ${esc(p.term)}</span>` : ''}
+      ${p.totalMarks ? `<span>🎯 ${esc(p.totalMarks)} marks</span>` : ''}
+      <span>👤 ${esc(p.uploaderName || 'Anonymous')} (${esc(p.uploaderRole || '—')})</span>
+      <span>🕐 ${formatDate(p.createdAt)}</span>
+    </div>
+    ${p.desc ? `<div class="arc-desc">${esc(p.desc)}</div>` : ''}
+    ${!file ? `<div class="arc-desc" style="color:#e74c3c;">⚠️ The file link is missing or is not a Google Drive link. Do not approve.</div>` : ''}
+    <div class="arc-actions">
+      ${file ? `<a class="btn-open-link" href="${esc(file)}" target="_blank" rel="noopener noreferrer">👁 Open paper</a>` : ''}
+      ${ms ? `<a class="btn-open-link" href="${esc(ms)}" target="_blank" rel="noopener noreferrer">📋 Open marking scheme</a>` : ''}
+      ${pending && file ? `<button class="btn-approve" onclick="approvePaper('${p.id}')">✅ Approve</button>` : ''}
+      <button class="btn-reject" onclick="rejectPaper('${p.id}')">${pending ? '❌ Reject &amp; Delete' : '🗑 Delete'}</button>
+    </div>
+  </div>`;
+}
+
+function renderPapers() {
+  const pend = allPapers.filter(p => p.status === 'pending');
+  const live = allPapers.filter(p => p.status === 'approved');
+  const pe = document.getElementById('papers-pending');
+  const le = document.getElementById('papers-approved');
+  if (pe) pe.innerHTML = pend.length ? pend.map(paperCard).join('') : '<div class="admin-empty">✅ No past papers waiting.</div>';
+  if (le) le.innerHTML = live.length ? live.map(paperCard).join('') : '<div class="admin-empty">No community past papers live yet.</div>';
+  const b = document.getElementById('paperCount');
+  if (b) { b.textContent = pend.length; b.style.display = pend.length ? 'inline-block' : 'none'; }
+}
+
+window.approvePaper = async function(id) {
+  if (!confirm('Approve this past paper? It goes live on the Resources page immediately.')) return;
+  try { await updateDoc(doc(db, 'pastpapers', id), { status: 'approved' }); showToast('✅ Past paper approved.'); }
+  catch (e) { showToast('⚠️ Failed to approve.'); }
+};
+
+window.rejectPaper = async function(id) {
+  if (!confirm('Delete this past paper permanently? This cannot be undone.')) return;
+  try { await deleteDoc(doc(db, 'pastpapers', id)); showToast('🗑 Past paper deleted.'); }
+  catch (e) { showToast('⚠️ Failed to delete.'); }
+};
 
 /* RENDER OVERVIEW PENDING */
 function renderOverviewPending() {
@@ -536,5 +627,6 @@ function showToast(msg) {
 
 console.log('%cCBC Best Resources Admin\nRonny Mwenda · Embu, Kenya', 'color:#C9A03D;font-weight:bold;');
 </script>
-</body>
+ <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>

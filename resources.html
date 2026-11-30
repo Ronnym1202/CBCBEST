@@ -211,6 +211,7 @@
       <a href="teacher-requirements.html">Teachers</a>
       <a href="mathematics-computer-science.html">Maths &amp; CS</a>
       <a href="resources.html" class="active">Resources</a>
+      <a href="teacher-toolkit.html">Toolkit</a>
       <a href="past-papers-revision.html">Past Papers</a>
 <a href="forums.html">Forums</a>
       <a href="faq.html">FAQ</a>
@@ -257,13 +258,24 @@
     <div class="ub-icon">🤝</div>
     <div>
       <strong>Share Your Resources With Kenya's CBC Community</strong>
-      <p>Have CBC materials or past papers? Upload to Google Drive, paste the link here — teachers publish instantly, students are reviewed within 24 hours.</p>
+      <p>Have CBC materials or past papers? Upload to Google Drive, paste the link here — we review every upload within 24 hours.</p>
     </div>
   </div>
   <button class="btn-upload-banner" onclick="openUploadModal('resource')">Share Now →</button>
 </div>
 
 <!-- ═══════════════ MAIN SECTION ═══════════════ -->
+<div class="upload-banner container">
+  <div class="ub-left">
+    <div class="ub-icon">🛠️</div>
+    <div>
+      <strong>New: CBC Teacher Toolkit</strong>
+      <p>Build a scheme of work or lesson plan in minutes, edit it on screen, and download it as Word or PDF.</p>
+    </div>
+  </div>
+  <a href="teacher-toolkit.html" class="btn-upload-banner" style="display:inline-block;text-align:center;">Open Toolkit →</a>
+</div>
+
 <div class="container" id="resourcesSection" style="padding-bottom:4rem;">
 
   <!-- CONTROLS BAR -->
@@ -385,6 +397,8 @@
       </select>
       <select class="pf-select" id="pfYear" onchange="applyPapersFilters()">
         <option value="">All Years</option>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
         <option value="2024">2024</option>
         <option value="2023">2023</option>
         <option value="2022">2022</option>
@@ -557,7 +571,7 @@
         </div>
         <div class="form-notice">
           <span>ℹ️</span>
-          <span>Teachers: published immediately. Students: reviewed within 24 hours.</span>
+          <span>Every upload is reviewed before it goes live, usually within 24 hours.</span>
         </div>
       </div>
     </div>
@@ -601,6 +615,8 @@
             <label>Year <span class="req">*</span></label>
             <select id="ppYear">
               <option value="">— Select —</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
               <option value="2024">2024</option>
               <option value="2023">2023</option>
               <option value="2022">2022</option>
@@ -659,7 +675,7 @@
         </div>
         <div class="form-notice">
           <span>ℹ️</span>
-          <span>Teachers: published immediately. Students: reviewed within 24 hours. Please only upload authentic past papers.</span>
+          <span>Every upload is reviewed before it goes live, usually within 24 hours. Please only upload authentic past papers.</span>
         </div>
       </div>
     </div>
@@ -704,6 +720,7 @@ import { getFirestore, collection, addDoc, getDocs, deleteDoc,
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 import { getAuth, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { checkAdmin } from './cbc-premium.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
@@ -735,8 +752,8 @@ window._firebasePapers    = () => firebasePapers;
 
 if (auth) {
   try {
-    onAuthStateChanged(auth, user => {
-      isAdmin = !!user;
+    onAuthStateChanged(auth, async user => {
+      isAdmin = !!user && await checkAdmin(user);
       if (typeof window.applyFilters === 'function')       window.applyFilters();
       if (typeof window.applyPapersFilters === 'function') window.applyPapersFilters();
     });
@@ -814,7 +831,7 @@ window.submitUpload = async function() {
     btn.disabled = true;
     btn.innerHTML = '<span>⏳</span> Submitting…';
     try {
-      const status = role === 'teacher' ? 'approved' : 'pending';
+      const status = 'pending';
       await addDoc(collection(db, 'pastpapers'), {
         title, source, year, grade, term, subject,
         totalMarks: marks ? parseInt(marks) : null,
@@ -864,7 +881,7 @@ window.submitUpload = async function() {
     btn.disabled = true;
     btn.innerHTML = '<span>⏳</span> Submitting…';
     try {
-      const status = role === 'teacher' ? 'approved' : 'pending';
+      const status = 'pending';
       await addDoc(collection(db, 'resources'), {
         title, cat, grade, subject, term, desc,
         uploaderName: name, uploaderRole: role,
@@ -1707,6 +1724,9 @@ window.renderPapersGrid = function(items) {
     const msBtn = p.msURL
       ? `<a class="btn-paper-ms" href="${esc(p.msURL)}" target="_blank" rel="noopener">📋 Mark Scheme</a>`
       : '';
+    const ansBtn = p.hasAnswers
+      ? `<button class="btn-paper-ms" style="background:#C9A03D;color:#0B1F2E;border-color:#C9A03D;font-weight:800;" onclick="showAnswers('${p.id}')">🔑 Answers &amp; Workings</button>`
+      : '';
 
     return `<div class="paper-card src-${p.source}">
       <div class="paper-card-top">
@@ -1722,7 +1742,7 @@ window.renderPapersGrid = function(items) {
         ${!isFB ? '<span style="color:#1A7A4A;font-size:.75rem;font-weight:600;">✓ Built-in PDF</span>' : ''}
       </div>
       <div class="paper-actions">
-        ${actionBtn}${msBtn}${adminBtn}
+        ${actionBtn}${msBtn}${ansBtn}${adminBtn}
       </div>
     </div>`;
   }).join('');
@@ -2139,6 +2159,8 @@ window.addEventListener('load', () => {
 })();
 </script>
 
+<script type="module" src="papers-addon.js"></script>
 <script src="cookie-consent.js"></script>
-</body>
+ <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>

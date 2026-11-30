@@ -485,7 +485,8 @@
         </div>
       </footer>
 
-    </body>
+     <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
     </html>
   </xsl:template>
 

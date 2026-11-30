@@ -1,0 +1,79 @@
+/* ════════════════════════════════════════════════════════════
+   CBC BEST — cbc-premium.js  (shared Firebase + Premium helper)
+   Used by: account, premium, quizzes, pathway-finder, premium-library,
+   premium-admin, teacher-toolkit.
+   No admin ID is stored in this file. Admins are listed in Firestore
+   (collection "admins", document ID = the admin's User UID).
+════════════════════════════════════════════════════════════ */
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs }
+  from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+const cfg = {
+  apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
+  authDomain: "cbc-best.firebaseapp.com",
+  projectId: "cbc-best",
+  storageBucket: "cbc-best.firebasestorage.app",
+  messagingSenderId: "787584479208",
+  appId: "1:787584479208:web:30fd5db2b75164373a7e5d"
+};
+
+export const app  = getApps().length ? getApp() : initializeApp(cfg);
+export const auth = getAuth(app);
+export const db   = getFirestore(app);
+
+/* Is this signed-in user the owner/admin?  True only if the document
+   admins/<their UID> exists. Only you can create it (in the Firebase console). */
+export async function checkAdmin(user) {
+  if (!user) return false;
+  try { return (await getDoc(doc(db, 'admins', user.uid))).exists(); }
+  catch (e) { return false; }
+}
+
+/* Is this user record an active Premium account? */
+export function isActive(d) {
+  if (!d || d.premium !== true) return false;
+  const until = Number(d.premiumUntil || 0);
+  return !until || until > Date.now();
+}
+
+/* Calls cb({user, premium, until, data}) now and whenever sign-in changes.
+   Also keeps the "ad-free" flag on this device up to date. */
+export function watchPremium(cb) {
+  onAuthStateChanged(auth, async user => {
+    const info = { user: user || null, premium: false, until: 0, data: null };
+    if (user) {
+      try {
+        const s = await getDoc(doc(db, 'users', user.uid));
+        if (s.exists()) {
+          info.data = s.data();
+          info.premium = isActive(info.data);
+          info.until = Number(info.data.premiumUntil || 0) || 0;
+        }
+      } catch (e) { /* offline or rules: treat as free */ }
+    }
+    /* The owner/admin gets every Premium feature free, always */
+    if (user && await checkAdmin(user)) { info.premium = true; info.until = 0; info.admin = true; }
+    try {
+      if (info.premium) localStorage.setItem('cbcPremiumUntil', String(info.until || 4102444800000));
+      else localStorage.removeItem('cbcPremiumUntil');
+    } catch (e) {}
+    cb(info);
+  });
+}
+
+/* Quiz progress (per user) */
+export async function loadProgress(uid) {
+  const s = await getDoc(doc(db, 'users', uid, 'progress', 'main'));
+  return s.exists() ? s.data() : null;
+}
+export async function saveProgress(uid, data) {
+  await setDoc(doc(db, 'users', uid, 'progress', 'main'), data);
+}
+
+/* Premium-only files (exam bundles etc.) */
+export async function listPremiumFiles() {
+  const s = await getDocs(collection(db, 'premiumfiles'));
+  return s.docs.map(d => ({ id: d.id, ...d.data() }));
+}

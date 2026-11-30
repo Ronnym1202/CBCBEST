@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Admin — CBC Best</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0B1F2E;--gold:#C9A03D;--gold2:#e6b94a;--font:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'Space Mono',monospace}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{font-family:var(--font);background:#0d1b26;color:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;font-family:var(--font)}
+    #login,#denied{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,#0B1F2E,#1a3a54)}
+    .box{background:rgba(255,255,255,.05);border:1px solid rgba(201,160,61,.25);border-radius:22px;padding:2rem;width:100%;max-width:400px}
+    .box h1{font-size:1.4rem;margin-bottom:.3rem}
+    .box p{font-size:.85rem;color:rgba(255,228,196,.6);margin-bottom:1.2rem}
+    label{display:block;font-size:.8rem;font-weight:700;color:rgba(255,228,196,.75);margin:.8rem 0 5px}
+    input,select{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(201,160,61,.25);border-radius:12px;padding:11px 14px;
+      font-family:var(--font);font-size:.95rem;color:#fff}
+    select option{color:#000}
+    input:focus,select:focus{outline:none;border-color:var(--gold)}
+    .btn{border:none;border-radius:40px;padding:11px 22px;font-weight:800;font-size:.88rem}
+    .gold{background:var(--gold);color:var(--navy)}.gold:hover{background:var(--gold2)}
+    .grn{background:rgba(39,174,96,.18);border:1px solid rgba(39,174,96,.4);color:#2ecc71}
+    .red{background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.35);color:#e74c3c}
+    .ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,228,196,.85)}
+    #err{color:#e74c3c;font-size:.84rem;margin-top:.8rem;min-height:1.2em}
+    header{background:var(--navy);border-bottom:1px solid rgba(201,160,61,.2);padding:.8rem 1.4rem;display:flex;align-items:center;
+      justify-content:space-between;gap:1rem;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+    header b{font-size:1rem}
+    .tabs{display:flex;gap:8px;padding:1rem 1.4rem 0;flex-wrap:wrap}
+    .tab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,228,196,.7);padding:9px 18px;border-radius:40px;font-weight:700;font-size:.85rem}
+    .tab.on{background:rgba(201,160,61,.15);border-color:rgba(201,160,61,.45);color:var(--gold)}
+    .badge{background:#c0392b;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:40px;margin-left:5px}
+    main{padding:1.2rem 1.4rem 3rem;max-width:960px;margin:0 auto}
+    h2{font-size:1.1rem;margin:.6rem 0 1rem}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1rem 1.2rem;margin-bottom:10px}
+    .card.pend{border-color:rgba(201,160,61,.4);background:rgba(201,160,61,.05)}
+    .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+    .top b{font-size:.98rem}
+    .meta{font-size:.78rem;color:rgba(255,228,196,.55);display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+    .pill{font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:40px;text-transform:uppercase}
+    .pill.p{background:rgba(201,160,61,.18);color:var(--gold)}
+    .pill.a{background:rgba(39,174,96,.18);color:#2ecc71}
+    .pill.r{background:rgba(192,57,43,.18);color:#e74c3c}
+    .acts{display:flex;gap:8px;flex-wrap:wrap}
+    .empty{text-align:center;padding:2rem;color:rgba(255,228,196,.4)}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #toast{position:fixed;bottom:22px;right:22px;background:var(--navy);border:1px solid rgba(201,160,61,.4);padding:12px 18px;border-radius:14px;
+      font-weight:700;font-size:.88rem;opacity:0;transform:translateY(10px);transition:.3s;z-index:99}
+    #toast.show{opacity:1;transform:none}
+    @media(max-width:600px){.row2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<div id="login">
+  <form class="box" id="loginForm">
+    <h1>Premium Admin</h1><p>Sign in with your admin account.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn gold" style="width:100%;margin-top:1.2rem" type="submit">Sign in →</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="denied" hidden>
+  <div class="box"><h1>Not allowed</h1><p>This account is not the admin account.</p>
+    <button class="btn red" id="deniedOut">Sign out</button></div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <b>⭐ CBC Best — Premium Admin</b>
+    <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span id="who" style="font-size:.78rem;color:rgba(255,228,196,.5)"></span>
+      <a class="btn ghost" href="resource-admin.html">Resources admin</a>
+      <button class="btn red" id="out">Sign out</button>
+    </span>
+  </header>
+  <div class="tabs">
+    <button class="tab on" data-t="pay">Payments <span class="badge" id="payBadge" hidden>0</span></button>
+    <button class="tab" data-t="users">Users</button>
+    <button class="tab" data-t="files">Premium files</button>
+  </div>
+  <main>
+    <section id="t-pay">
+      <h2>Payments to check</h2>
+      <p style="font-size:.82rem;color:rgba(255,228,196,.55);margin-bottom:1rem">Open your M-Pesa statement. Approve only if the <b>code</b> and <b>amount</b> match a payment you received. Approving switches Premium on for that person.</p>
+      <div id="payPending"></div>
+      <h2 style="margin-top:1.6rem">Earlier payments</h2>
+      <div id="payDone"></div>
+    </section>
+
+    <section id="t-users" hidden>
+      <h2>Users</h2>
+      <input id="uq" type="search" placeholder="Search by name or email…" style="margin-bottom:1rem">
+      <div id="userList"><div class="empty">Loading…</div></div>
+    </section>
+
+    <section id="t-files" hidden>
+      <h2>Add a Premium file</h2>
+      <form class="card" id="fileForm">
+        <label for="fTitle">Title</label><input id="fTitle" maxlength="140" placeholder="e.g. Grade 8 Maths End of Term 2 Exam + Marking Scheme">
+        <div class="row2">
+          <div><label for="fCat">Type</label>
+            <select id="fCat"><option value="exam">Exam paper / bundle</option><option value="scheme">Scheme of work</option><option value="notes">Notes</option><option value="other">Other</option></select></div>
+          <div><label for="fGrade">Grade</label><input id="fGrade" maxlength="20" placeholder="e.g. Grade 8"></div>
+        </div>
+        <label for="fSubject">Subject</label><input id="fSubject" maxlength="80" placeholder="e.g. Mathematics">
+        <label for="fUrl">Google Drive link</label><input id="fUrl" type="url" placeholder="https://drive.google.com/…">
+        <button class="btn gold" style="margin-top:1rem" type="submit">Add file</button>
+      </form>
+      <h2 style="margin-top:1.6rem">Files in the library</h2>
+      <div id="fileList"></div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import { auth, db, checkAdmin, isActive } from './cbc-premium.js';
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const DAYS = { month: 30, term: 90, year: 365 };
+const ms = ts => !ts ? 0 : ts.toMillis ? ts.toMillis() : ts.seconds ? ts.seconds * 1000 : new Date(ts).getTime() || 0;
+const fmt = t => t ? new Date(t).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtT = ts => { const t = ms(ts); return t ? new Date(t).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; };
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove('show'), 3200); }
+const safe = u => typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : '';
+
+/* ── sign in ── */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  catch (_) { $('err').textContent = 'Wrong email or password.'; }
+});
+$('out').addEventListener('click', () => signOut(auth));
+$('deniedOut').addEventListener('click', () => signOut(auth));
+
+let started = false;
+onAuthStateChanged(auth, async user => {
+  const admin = !!user && await checkAdmin(user);
+  $('login').hidden = !!user; $('denied').hidden = !(user && !admin); $('app').hidden = !admin;
+  if (admin) { $('who').textContent = user.email; if (!started) { started = true; listenPayments(); listenFiles(); loadUsers(); } }
+});
+
+/* ── tabs ── */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  ['pay', 'users', 'files'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+}));
+
+/* ── activate Premium for a user (extends if already active) ── */
+async function activate(uid, days) {
+  const ref = doc(db, 'users', uid), s = await getDoc(ref);
+  if (!s.exists()) throw new Error('This person has no user record yet. Ask them to sign in once.');
+  const d = s.data();
+  const base = Math.max(Date.now(), isActive(d) ? Number(d.premiumUntil || 0) : 0);
+  await updateDoc(ref, { premium: true, premiumUntil: base + days * 86400000 });
+}
+
+/* ── payments ── */
+let PAY = [];
+function listenPayments() {
+  onSnapshot(collection(db, 'payments'), snap => {
+    PAY = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    renderPay();
+  }, e => console.error(e));
+}
+function payCard(p) {
+  const pend = p.status === 'pending';
+  return `<div class="card ${pend ? 'pend' : ''}">
+    <div class="top"><b>${esc(p.code)}</b><span class="pill ${pend ? 'p' : p.status === 'approved' ? 'a' : 'r'}">${esc(p.status)}</span></div>
+    <div class="meta"><span>💰 KSh ${esc(p.amount)}</span><span>📦 ${esc(p.plan)} (${DAYS[p.plan] || '?'} days)</span><span>📱 ${esc(p.phone)}</span><span>✉️ ${esc(p.email)}</span><span>🕐 ${fmtT(p.createdAt)}</span></div>
+    ${pend ? `<div class="acts"><button class="btn grn" data-a="ok" data-id="${esc(p.id)}">✅ Approve &amp; switch Premium on</button><button class="btn red" data-a="no" data-id="${esc(p.id)}">❌ Reject</button></div>` : ''}
+  </div>`;
+}
+function renderPay() {
+  const pend = PAY.filter(p => p.status === 'pending'), done = PAY.filter(p => p.status !== 'pending');
+  $('payPending').innerHTML = pend.length ? pend.map(payCard).join('') : '<div class="empty">✅ Nothing waiting.</div>';
+  $('payDone').innerHTML = done.length ? done.map(payCard).join('') : '<div class="empty">No earlier payments.</div>';
+  $('payBadge').textContent = pend.length; $('payBadge').hidden = !pend.length;
+}
+$('t-pay').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const p = PAY.find(x => x.id === b.dataset.id); if (!p) return;
+  try {
+    if (b.dataset.a === 'ok') {
+      const days = DAYS[p.plan];
+      if (!days) { toast('Unknown plan.'); return; }
+      if (!confirm(`Approve ${p.code}?\nKSh ${p.amount} · ${p.plan} (${days} days)\n${p.email}\n\nOnly continue if this payment is on your M-Pesa statement.`)) return;
+      await activate(p.uid, days);
+      await updateDoc(doc(db, 'payments', p.id), { status: 'approved' });
+      toast('✅ Premium switched on.');
+    } else {
+      if (!confirm('Reject this payment code?')) return;
+      await updateDoc(doc(db, 'payments', p.id), { status: 'rejected' });
+      toast('Rejected.');
+    }
+  } catch (err) { toast('⚠️ ' + (err.message || 'Failed.')); }
+});
+
+/* ── users ── */
+let USERS = [];
+async function loadUsers() {
+  try {
+    const s = await getDocs(collection(db, 'users'));
+    USERS = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    renderUsers();
+  } catch (e) { $('userList').innerHTML = '<div class="empty">Could not load users. Check your Firebase rules.</div>'; }
+}
+function renderUsers() {
+  const q = $('uq').value.trim().toLowerCase();
+  const list = USERS.filter(u => !q || (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q));
+  $('userList').innerHTML = list.length ? list.map(u => {
+    const on = isActive(u);
+    return `<div class="card"><div class="top"><b>${esc(u.name || '(no name)')}</b><span class="pill ${on ? 'a' : 'p'}">${on ? 'Premium' : 'Free'}</span></div>
+      <div class="meta"><span>✉️ ${esc(u.email)}</span><span>🗓 Joined ${fmtT(u.createdAt)}</span>${on ? `<span>⭐ Until ${u.premiumUntil ? fmt(Number(u.premiumUntil)) : 'no end date'}</span>` : ''}</div>
+      <div class="acts"><button class="btn grn" data-u="${esc(u.id)}" data-d="30">+30 days</button><button class="btn grn" data-u="${esc(u.id)}" data-d="90">+90 days</button><button class="btn grn" data-u="${esc(u.id)}" data-d="365">+365 days</button>
+      ${on ? `<button class="btn red" data-u="${esc(u.id)}" data-d="0">Remove Premium</button>` : ''}</div></div>`;
+  }).join('') : '<div class="empty">No users found.</div>';
+}
+$('uq').addEventListener('input', renderUsers);
+$('userList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-u]'); if (!b) return;
+  const days = parseInt(b.dataset.d, 10), u = USERS.find(x => x.id === b.dataset.u); if (!u) return;
+  try {
+    if (days === 0) {
+      if (!confirm('Remove Premium from ' + u.email + '?')) return;
+      await updateDoc(doc(db, 'users', u.id), { premium: false, premiumUntil: 0 });
+    } else {
+      if (!confirm('Add ' + days + ' days of Premium to ' + u.email + '?')) return;
+      await activate(u.id, days);
+    }
+    toast('Done.'); loadUsers();
+  } catch (err) { toast('⚠️ ' + (err.message || 'Failed.')); }
+});
+
+/* ── premium files ── */
+function listenFiles() {
+  onSnapshot(collection(db, 'premiumfiles'), snap => {
+    const f = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+    $('fileList').innerHTML = f.length ? f.map(x => `<div class="card"><div class="top"><b>${esc(x.title)}</b><span class="pill p">${esc(x.category)}</span></div>
+      <div class="meta"><span>${esc([x.grade, x.subject].filter(Boolean).join(' · '))}</span>${safe(x.fileURL) ? `<a href="${esc(x.fileURL)}" target="_blank" rel="noopener noreferrer" style="color:#C9A03D">Open link</a>` : '<span>⚠️ not a Drive link</span>'}</div>
+      <div class="acts"><button class="btn red" data-f="${esc(x.id)}">🗑 Delete</button></div></div>`).join('') : '<div class="empty">No files yet.</div>';
+  }, e => console.error(e));
+}
+$('fileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('fTitle').value.trim(), url = $('fUrl').value.trim();
+  if (title.length < 5) { toast('Please type a title.'); return; }
+  if (!safe(url)) { toast('Please paste a Google Drive link.'); return; }
+  try {
+    await addDoc(collection(db, 'premiumfiles'), {
+      title, category: $('fCat').value, grade: $('fGrade').value.trim(), subject: $('fSubject').value.trim(),
+      fileURL: url, createdAt: serverTimestamp()
+    });
+    $('fileForm').reset(); toast('✅ File added.');
+  } catch (err) { toast('⚠️ Failed to add.'); }
+});
+$('fileList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  if (!confirm('Delete this file from the library?')) return;
+  try { await deleteDoc(doc(db, 'premiumfiles', b.dataset.f)); toast('Deleted.'); } catch (_) { toast('⚠️ Failed.'); }
+});
+</script>
+</body>
+</html>

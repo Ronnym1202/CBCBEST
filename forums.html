@@ -357,6 +357,7 @@
       <a href="teacher-requirements.html">Teachers</a>
       <a href="mathematics-computer-science.html">Maths & CS</a>
       <a href="resources.html">Resources</a>
+      <a href="teacher-toolkit.html">Toolkit</a>
       <a href="past-papers-revision.html">Past Papers</a>
       <a href="forums.html" class="active">Forums</a>
       <a href="faq.html">FAQ</a>
@@ -613,6 +614,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, increment, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { checkAdmin } from './cbc-premium.js';
 
 /* ── YOUR FIREBASE CONFIG ── */
 const firebaseConfig = {
@@ -836,7 +838,7 @@ function renderPost(post, forumId) {
     <div class="replies-section hidden" id="replies-${post.id}">
       <div class="replies-list" id="repliesList-${post.id}">${repliesHtml||'<div style="font-size:0.8rem;color:var(--muted);padding:4px 0;">No replies yet.</div>'}</div>
       <div class="reply-form-wrap">
-        <textarea class="reply-input" id="replyInput-${forumId}-${post.id}" placeholder="Write a thoughtful reply…" rows="2"></textarea>
+        <textarea class="reply-input" id="replyInput-${forumId}-${post.id}" placeholder="Write a thoughtful reply…" rows="2" maxlength="1000"></textarea>
         <button class="reply-submit-btn" onclick="submitReply('${forumId}','${post.id}')">Reply →</button>
       </div>
     </div>
@@ -1083,8 +1085,8 @@ function showToast(msg, isErr) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-onAuthStateChanged(auth, user => {
-  isAdmin = !!user;
+onAuthStateChanged(auth, async user => {
+  isAdmin = !!user && await checkAdmin(user);
   renderForum(activeForumId);
 });
 
@@ -1158,5 +1160,6 @@ if ('serviceWorker' in navigator) {
 <!-- Cookie Consent -->
 <script src="cookie-consent.js"></script>
 
-</body>
+ <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>

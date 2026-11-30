@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>My Account | Sign in or Create Account — CBC Best</title>
+  <meta name="description" content="Sign in or create your free CBC Best account.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/account.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+
+  <style>
+    .ac-wrap{max-width:480px;margin:0 auto}
+    .ac-card{background:var(--white);border-radius:var(--radius-xl);padding:1.8rem;box-shadow:var(--shadow-md);
+      border:1px solid rgba(0,0,0,0.04)}
+    .ac-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);padding:5px;
+      border-radius:40px;margin-bottom:1.4rem}
+    .ac-tab{border:none;background:transparent;padding:12px;border-radius:40px;font-weight:800;font-size:.92rem;
+      color:var(--muted);transition:var(--tr)}
+    .ac-tab[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+    .ac-card h2{font-size:1.25rem;font-weight:800;color:var(--navy);margin-bottom:.3rem}
+    .ac-sub{font-size:.85rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6}
+    .ac-field{margin-bottom:1rem}
+    .ac-field label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+    .ac-field input{width:100%;background:rgba(11,31,46,0.03);border:1.5px solid rgba(11,31,46,0.15);
+      border-radius:14px;padding:13px 14px;font-family:var(--font);font-size:1rem;color:var(--text)}
+    .ac-field input:focus{outline:none;border-color:var(--gold);background:var(--white)}
+    .ac-hint{font-size:.76rem;color:var(--muted);margin-top:4px}
+    .ac-pass{position:relative}
+    .ac-pass input{padding-right:84px}
+    .ac-pass button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;
+      color:var(--navy);font-weight:700;font-size:.8rem;padding:10px;cursor:pointer}
+    .ac-btn{width:100%;border:none;border-radius:40px;padding:14px;font-size:1rem;font-weight:800;
+      transition:var(--tr);margin-top:.4rem}
+    .ac-btn.gold{background:var(--gold);color:var(--navy)}
+    .ac-btn.gold:hover{background:var(--gold2)}
+    .ac-btn.line{background:var(--white);color:var(--navy);border:2px solid rgba(11,31,46,0.15)}
+    .ac-btn.line:hover{border-color:var(--gold)}
+    .ac-btn.dark{background:var(--navy);color:var(--white)}
+    .ac-btn:disabled{opacity:.6;cursor:not-allowed}
+    .ac-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:1.1rem 0}
+    .ac-or::before,.ac-or::after{content:'';flex:1;height:1px;background:rgba(11,31,46,0.12)}
+    .ac-link{background:none;border:none;color:var(--navy);font-weight:700;font-size:.85rem;
+      text-decoration:underline;margin-top:.8rem;cursor:pointer;padding:8px}
+    #msg{display:none;border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.5;margin-bottom:1rem;font-weight:600}
+    #msg.err{display:block;background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:#a93226}
+    #msg.ok{display:block;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);color:#1e8449}
+    .ac-legal{font-size:.76rem;color:var(--muted);text-align:center;margin-top:1rem;line-height:1.6}
+    .ac-legal a{color:var(--navy);text-decoration:underline;font-weight:600}
+    .plan-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cream);
+      border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:1rem 0}
+    .plan-box b{color:var(--navy)}
+    .plan-pill{font-weight:800;font-size:.8rem;padding:5px 14px;border-radius:40px;background:var(--navy);color:var(--peach)}
+    .plan-pill.premium{background:var(--gold);color:var(--navy)}
+    .ac-list{list-style:none;margin:1rem 0}
+    .ac-list a{display:flex;justify-content:space-between;padding:13px 4px;border-bottom:1px solid rgba(0,0,0,.06);
+      font-weight:700;color:var(--navy);font-size:.92rem}
+    .ac-list a:hover{color:var(--gold)}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">CB</div>
+      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="subjects-skills.html">Subjects</a>
+      <a href="assessment-tools.html">Assessment</a>
+      <a href="learning-outcomes.html">Outcomes</a>
+      <a href="teacher-requirements.html">Teachers</a>
+      <a href="mathematics-computer-science.html">Maths &amp; CS</a>
+      <a href="resources.html">Resources</a>
+      <a href="teacher-toolkit.html">Toolkit</a>
+      <a href="past-papers-revision.html">Past Papers</a>
+      <a href="forums.html">Forums</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about-contact.html" class="nav-cta">Contact →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>My Account</span></div>
+    <div class="hero-label">👤 My Account</div>
+    <h1>Your <em>CBC Best</em> Account</h1>
+    <p class="hero-sub">A free account lets you save your work and, soon, track quiz progress and unlock Premium tools.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2.5rem 0 4rem">
+  <div class="ac-wrap">
+
+    <!-- SIGNED-OUT VIEW -->
+    <div class="ac-card" id="authCard">
+      <div class="ac-tabs" role="group" aria-label="Choose sign in or create account">
+        <button type="button" class="ac-tab" id="tabIn" aria-pressed="true">Sign in</button>
+        <button type="button" class="ac-tab" id="tabUp" aria-pressed="false">Create account</button>
+      </div>
+
+      <h2 id="formTitle">Welcome back</h2>
+      <p class="ac-sub" id="formSub">Sign in with your email and password.</p>
+
+      <div id="msg" role="alert" aria-live="assertive"></div>
+
+      <form id="authForm" novalidate>
+        <div class="ac-field" id="nameField" hidden>
+          <label for="fName">Your name</label>
+          <input id="fName" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Wanjiku Kamau">
+        </div>
+        <div class="ac-field">
+          <label for="fEmail">Email address</label>
+          <input id="fEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        </div>
+        <div class="ac-field">
+          <label for="fPass">Password</label>
+          <div class="ac-pass">
+            <input id="fPass" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" id="togglePass" aria-label="Show password">Show</button>
+          </div>
+          <div class="ac-hint" id="passHint" hidden>Use at least 8 characters.</div>
+        </div>
+        <button type="submit" class="ac-btn gold" id="submitBtn">Sign in</button>
+      </form>
+
+      <div class="ac-or">or</div>
+      <button type="button" class="ac-btn line" id="googleBtn">Continue with Google</button>
+      <div style="text-align:center"><button type="button" class="ac-link" id="forgotBtn">Forgot your password?</button></div>
+
+      <p class="ac-legal">By continuing you agree to our <a href="terms-of-use.html">Terms of Use</a> and
+        <a href="privacy-policy.html">Privacy Policy</a>.</p>
+    </div>
+
+    <!-- SIGNED-IN VIEW -->
+    <div class="ac-card" id="accountCard" hidden>
+      <h2 id="helloName">Hello</h2>
+      <p class="ac-sub" id="helloEmail"></p>
+      <div id="msg2" role="status" aria-live="polite"></div>
+      <div class="plan-box">
+        <div><b>Your plan</b><div class="ac-hint" id="planNote">Loading…</div></div>
+        <span class="plan-pill" id="planPill">…</span>
+      </div>
+      <ul class="ac-list">
+        <li><a href="teacher-toolkit.html"><span>🛠️ Teacher Toolkit</span><span>→</span></a></li>
+        <li><a href="resources.html"><span>📂 Resources</span><span>→</span></a></li>
+        <li><a href="past-papers-revision.html"><span>📄 Past Papers</span><span>→</span></a></li>
+      </ul>
+      <button type="button" class="ac-btn dark" id="signOutBtn">Sign out</button>
+    </div>
+
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0">
+      <p>© 2026 CBC Best — Competency Based Curriculum Hub by Ronny Mwenda · ronnymwenda89@gmail.com</p>
+      <p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="resources.html">Resources</a></p>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup,
+         GoogleAuthProvider, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile }
+  from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
+import { checkAdmin } from './cbc-premium.js';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+const app  = initializeApp({
+  apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
+  authDomain: "cbc-best.firebaseapp.com",
+  projectId: "cbc-best",
+  storageBucket: "cbc-best.firebasestorage.app",
+  messagingSenderId: "787584479208",
+  appId: "1:787584479208:web:30fd5db2b75164373a7e5d"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+let mode = 'in';   // 'in' or 'up'
+let busy = false;
+
+/* ── friendly messages ── */
+function friendly(e){
+  const c = (e && e.code) || '';
+  const map = {
+    'auth/invalid-credential': 'That email or password is not right. Please check and try again.',
+    'auth/wrong-password': 'That email or password is not right. Please check and try again.',
+    'auth/user-not-found': 'That email or password is not right. Please check and try again.',
+    'auth/email-already-in-use': 'This email already has an account. Press "Sign in" instead.',
+    'auth/weak-password': 'Please choose a stronger password (at least 8 characters).',
+    'auth/invalid-email': 'That email address does not look right. Example: name@gmail.com',
+    'auth/too-many-requests': 'Too many tries. Please wait a few minutes, then try again.',
+    'auth/network-request-failed': 'No internet connection. Please check your data or Wi-Fi.',
+    'auth/popup-closed-by-user': 'The Google window was closed. Please try again.',
+    'auth/cancelled-popup-request': 'The Google window was closed. Please try again.',
+    'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+    'auth/unauthorized-domain': 'This website address is not approved yet in Firebase (Authorized domains).'
+  };
+  return map[c] || 'Something went wrong. Please try again.';
+}
+function say(text, kind){ const m = $('msg'); m.textContent = text || ''; m.className = text ? kind : ''; }
+function setBusy(b){ busy = b; ['submitBtn','googleBtn'].forEach(id => $(id).disabled = b); }
+
+/* ── tabs ── */
+function setMode(m){
+  mode = m; say('');
+  const up = m === 'up';
+  $('tabIn').setAttribute('aria-pressed', String(!up));
+  $('tabUp').setAttribute('aria-pressed', String(up));
+  $('nameField').hidden = !up;
+  $('passHint').hidden = !up;
+  $('formTitle').textContent = up ? 'Create your free account' : 'Welcome back';
+  $('formSub').textContent = up ? 'It takes less than a minute.' : 'Sign in with your email and password.';
+  $('submitBtn').textContent = up ? 'Create account' : 'Sign in';
+  $('fPass').autocomplete = up ? 'new-password' : 'current-password';
+  $('forgotBtn').hidden = up;
+}
+$('tabIn').addEventListener('click', () => setMode('in'));
+$('tabUp').addEventListener('click', () => setMode('up'));
+
+$('togglePass').addEventListener('click', () => {
+  const p = $('fPass'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('togglePass').textContent = show ? 'Hide' : 'Show';
+  $('togglePass').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+
+/* ── create the user record (premium is always false here) ── */
+async function ensureUserDoc(user, name){
+  const ref = doc(db, 'users', user.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()){
+    await setDoc(ref, {
+      name: String(name || user.displayName || '').slice(0, 80),
+      email: user.email || '',
+      premium: false,
+      createdAt: serverTimestamp()
+    });
+  }
+}
+
+/* ── email + password ── */
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const name = $('fName').value.trim(), email = $('fEmail').value.trim(), pass = $('fPass').value;
+  if (mode === 'up' && name.length < 2) { say('Please type your name.', 'err'); $('fName').focus(); return; }
+  if (!email.includes('@')) { say('Please type your email address.', 'err'); $('fEmail').focus(); return; }
+  if (!pass) { say('Please type your password.', 'err'); $('fPass').focus(); return; }
+  if (mode === 'up' && pass.length < 8) { say('Your password needs at least 8 characters.', 'err'); $('fPass').focus(); return; }
+
+  setBusy(true); say('');
+  try {
+    if (mode === 'up'){
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      try { await updateProfile(cred.user, { displayName: name }); } catch(_){}
+      await ensureUserDoc(cred.user, name);
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      try { await ensureUserDoc(cred.user, ''); } catch(_){}
+    }
+  } catch (err) {
+    say(friendly(err), 'err');
+  } finally { setBusy(false); }
+});
+
+/* ── Google ── */
+$('googleBtn').addEventListener('click', async () => {
+  if (busy) return;
+  setBusy(true); say('');
+  try {
+    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    try { await ensureUserDoc(cred.user, cred.user.displayName); } catch(_){}
+  } catch (err) { say(friendly(err), 'err'); }
+  finally { setBusy(false); }
+});
+
+/* ── forgot password ── */
+$('forgotBtn').addEventListener('click', async () => {
+  const email = $('fEmail').value.trim();
+  if (!email.includes('@')) { say('Type your email address above first, then press "Forgot your password?".', 'err'); $('fEmail').focus(); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    say('If this email has an account, we have sent a link to reset your password. Please check your inbox and spam folder.', 'ok');
+  } catch (err) { say(friendly(err), 'err'); }
+});
+
+/* ── sign out ── */
+$('signOutBtn').addEventListener('click', async () => { await signOut(auth); });
+
+/* ── show the right view ── */
+onAuthStateChanged(auth, async user => {
+  $('authCard').hidden = !!user;
+  $('accountCard').hidden = !user;
+  if (!user) { setMode('in'); return; }
+
+  $('helloName').textContent = 'Hello, ' + (user.displayName || (user.email || '').split('@')[0] || 'friend') + ' 👋';
+  $('helloEmail').textContent = user.email || '';
+  $('planPill').textContent = 'Free'; $('planPill').className = 'plan-pill';
+  $('planNote').textContent = 'Free plan';
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const admin = await checkAdmin(user);
+    const premium = admin || (snap.exists() && snap.data().premium === true);
+    $('planPill').textContent = premium ? '⭐ Premium' : 'Free';
+    $('planPill').className = 'plan-pill' + (premium ? ' premium' : '');
+    $('planNote').textContent = admin ? 'Owner account: everything is unlocked.' : premium ? 'Thank you for supporting CBC Best!' : 'Upgrade any time on the Premium page.';
+  } catch (_) {
+    $('planNote').textContent = 'Free plan';
+  }
+});
+
+/* ── mobile menu ── */
+const mb = $('mobileMenuBtn'), nl = $('navLinks');
+mb.addEventListener('click', () => {
+  const open = nl.classList.toggle('show');
+  mb.textContent = open ? '✕ Close' : '☰ Menu';
+});
+
+setMode('in');
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+<script type="module">
+import { watchPremium } from './cbc-premium.js';
+watchPremium(function () {});
+</script>
+<script src="cookie-consent.js" defer></script>
+</body>
+</html>

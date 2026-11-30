@@ -348,6 +348,7 @@
       <a href="teacher-requirements.html">Teachers</a>
       <a href="mathematics-computer-science.html">Maths &amp; CS</a>
       <a href="resources.html">Resources</a>
+      <a href="teacher-toolkit.html">Toolkit</a>
       <a href="past-papers-revision.html" class="active">Past Papers</a>
       <a href="forums.html">Forums</a>
       <a href="faq.html">FAQ</a>
@@ -1723,7 +1724,7 @@ function renderPaperContent(paperId) {
     if (q.type === 'passage') {
       qHtml += `<div class="passage-block"><span class="pt">${q.n === 'PASSAGE' || q.n === 'RUBRIC A' || q.n === 'RUBRIC B' || q.n === 'RUBRIC C' || q.n === 'GUIDE' || q.n === 'RECORDING' || q.n === 'RUBRIC' ? '📖 ' : ''}${q.text.replace(/\n/g,'<br>')}</span></div>`;
     } else if (q.type === 'mcq') {
-      const optsHtml = q.options.map((o,i)=>`<div class="q-opt${q.correct===i?' correct':''}" tabindex="0"><span class="ol">${String.fromCharCode(65+i)}.</span>${o.replace(/^[A-D]\.\s*/,'')}</div>`).join('');
+      const optsHtml = q.options.map((o,i)=>`<div class="q-opt"${q.correct===i?' data-c="1"':''} tabindex="0"><span class="ol">${String.fromCharCode(65+i)}.</span>${o.replace(/^[A-D]\.\s*/,'')}</div>`).join('');
       qHtml += `<div class="q-block">
         <div class="q-header"><div class="q-number">${q.n}</div><div class="q-text">${q.stem}</div></div>
         <div class="q-options-list">${optsHtml}</div>
@@ -1776,7 +1777,10 @@ function renderPaperContent(paperId) {
 function toggleAns(btn) {
   const reveal = btn.nextElementSibling;
   const isShown = reveal.classList.contains('show');
+  if (!isShown && !(window.answersAllowed && window.answersAllowed(currentPaperId))) return;
   reveal.classList.toggle('show', !isShown);
+  const blk = btn.closest('.q-block');
+  if (blk) blk.querySelectorAll('.q-opt[data-c]').forEach(o => o.classList.toggle('correct', !isShown));
   btn.textContent = isShown ? 'Show Answer & Explanation' : 'Hide Answer';
 }
 
@@ -1974,6 +1978,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.modal-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const t = tab.dataset.modalTab;
+      if (t === 'marking' && !(window.answersAllowed && window.answersAllowed(currentPaperId))) return;
       currentTab = t;
       document.querySelectorAll('.modal-tab').forEach(tb=>tb.classList.toggle('active', tb.dataset.modalTab===t));
       renderModalTab(t);
@@ -2086,5 +2091,7 @@ function closeModal() {
   currentPaperId = null;
 }
 </script>
-</body>
+<script type="module" src="answers-gate.js"></script>
+ <script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script></body>      
 </html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>CBC Teacher Toolkit | Scheme of Work &amp; Lesson Plan Generator — CBC Best</title>
+  <meta name="description" content="Free CBC Teacher Toolkit for Kenyan teachers: generate a KICD-aligned scheme of work and lesson plan in minutes, write learning outcomes with the VOC and ABCD models, and export to Word or PDF. By Ronny Mwenda.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/teacher-toolkit.html">
+  <meta property="og:title" content="CBC Teacher Toolkit — Scheme of Work & Lesson Plan Generator">
+  <meta property="og:description" content="Generate CBC schemes of work and lesson plans in minutes. Built by a Kenyan teacher, for Kenyan teachers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cbcbest.netlify.app/teacher-toolkit.html">
+  <meta property="og:image" content="https://cbcbest.netlify.app/images/screenshot-home.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+
+  <style>
+    .tk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:2rem 0 1.2rem}
+    .tk-tab{background:var(--white);border:1.5px solid rgba(11,31,46,0.1);color:var(--muted);
+      padding:11px 22px;border-radius:40px;font-weight:700;font-size:.88rem;transition:var(--tr)}
+    .tk-tab:hover{border-color:var(--gold);color:var(--navy)}
+    .tk-tab.active{background:var(--navy);color:var(--white);border-color:var(--navy)}
+    .tk-pane{display:none;background:var(--white);border-radius:var(--radius-xl);padding:1.8rem 2rem;
+      box-shadow:var(--shadow-md);border:1px solid rgba(0,0,0,0.04)}
+    .tk-pane.active{display:block}
+    .tk-pane h2{font-size:1.2rem;font-weight:800;color:var(--navy);margin-bottom:.3rem}
+    .tk-pane>p{font-size:.85rem;color:var(--muted);margin-bottom:1.3rem}
+    .tk-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+    .tk-form .full{grid-column:1/-1}
+    .tk-check{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text)}
+    .tk-check input{width:auto}
+    .comp-row{display:flex;flex-wrap:wrap;gap:6px 16px}
+    .tk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4rem}
+    .btn-gold{background:var(--gold);color:var(--navy);border:none;padding:12px 26px;border-radius:40px;
+      font-weight:800;font-size:.9rem;transition:var(--tr)}
+    .btn-gold:hover{background:var(--gold2);transform:translateY(-2px)}
+    .btn-dark{background:var(--navy);color:var(--white);border:none;padding:12px 22px;border-radius:40px;
+      font-weight:700;font-size:.85rem;transition:var(--tr)}
+    .btn-dark:hover{background:var(--navy3)}
+    .btn-line{background:transparent;color:var(--navy);border:1.5px solid rgba(11,31,46,0.15);
+      padding:11px 20px;border-radius:40px;font-weight:700;font-size:.85rem;transition:var(--tr)}
+    .btn-line:hover{border-color:var(--gold);color:var(--gold)}
+    .out-box{background:rgba(201,160,61,0.07);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;
+      padding:14px 18px;margin-top:1.2rem;font-size:.95rem;color:var(--navy);font-weight:600;min-height:52px}
+
+    #docWrap{display:none;margin-top:2rem}
+    .doc-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+    .doc-bar .hint{font-size:.78rem;color:var(--muted)}
+    .doc-bar .left{display:flex;gap:10px;flex-wrap:wrap}
+    #docScroll{overflow-x:auto;background:var(--white);border-radius:var(--radius-xl);
+      box-shadow:var(--shadow-md);border:1px solid rgba(0,0,0,0.04);padding:1.5rem}
+    #docArea{min-width:760px;color:#111;font-size:.82rem}
+    #docArea h3{text-align:center;font-size:1.15rem;font-weight:800;color:var(--navy);margin-bottom:.2rem}
+    #docArea .sub{text-align:center;font-size:.75rem;color:#555;margin-bottom:1rem}
+    #docArea h4{font-size:.9rem;font-weight:800;color:var(--navy);margin:1.1rem 0 .4rem}
+    #docArea table{width:100%;border-collapse:collapse;margin-bottom:.6rem}
+    #docArea th{background:#0B1F2E;color:#FFE4C4;padding:7px 8px;text-align:left;font-size:.75rem;border:1px solid #0B1F2E}
+    #docArea th.mk{background:#f3ead2;color:#0B1F2E;width:14%}
+    #docArea td{border:1px solid #bbb;padding:6px 8px;vertical-align:top;line-height:1.5}
+    #docArea td:focus{outline:2px solid var(--gold);background:#fffdf5}
+    #docArea ul{margin:.2rem 0 .6rem 1.2rem}
+    #docArea .foot{font-size:.7rem;color:#777;text-align:center;margin-top:1rem}
+
+    .tk-modal{position:fixed;inset:0;background:rgba(11,31,46,.78);z-index:600;display:none;
+      align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+    .tk-modal.show{display:flex}
+    .tk-modal-box{background:var(--white);border-radius:var(--radius-xl);max-width:480px;width:100%;
+      padding:2rem;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,.35)}
+    .tk-modal-box h3{font-size:1.25rem;font-weight:800;color:var(--navy);margin:.4rem 0}
+    .tk-modal-box p{font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:.8rem}
+    .tk-modal-box ul{text-align:left;font-size:.85rem;color:var(--text);margin:0 0 1.2rem 1.2rem;line-height:1.8}
+    .tk-modal-box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .wa-btn{background:#1faa59;color:#fff;border:none;padding:12px 24px;border-radius:40px;font-weight:800;
+      font-size:.9rem;display:inline-block}
+    .wa-btn:hover{background:#178a47}
+    .tk-toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:13px 22px;
+      border-radius:40px;font-size:.85rem;font-weight:600;z-index:700;border:1px solid rgba(201,160,61,.3);
+      box-shadow:0 8px 32px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;max-width:90vw}
+    .tk-toast.show{opacity:1;transform:none}
+
+    @media(max-width:768px){.tk-pane{padding:1.3rem 1.1rem}.page-hero{padding:3rem 0 2.5rem}}
+    @media print{
+      body *{visibility:hidden}
+      #docArea,#docArea *{visibility:visible}
+      #docArea{position:absolute;left:0;top:0;width:100%;min-width:0}
+      #docScroll{box-shadow:none;border:none;padding:0}
+      #docArea th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">CB</div>
+      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="pathways.html">Pathways</a>
+      <a href="subjects-skills.html">Subjects</a>
+      <a href="assessment-tools.html">Assessment</a>
+      <a href="learning-outcomes.html">Outcomes</a>
+      <a href="teacher-requirements.html">Teachers</a>
+      <a href="mathematics-computer-science.html">Maths &amp; CS</a>
+      <a href="resources.html">Resources</a>
+      <a href="teacher-toolkit.html" class="active">Toolkit</a>
+      <a href="past-papers-revision.html">Past Papers</a>
+      <a href="forums.html">Forums</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about-contact.html" class="nav-cta">Contact →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Teacher Toolkit</span></div>
+    <div class="hero-label">🛠️ CBC Teacher Toolkit</div>
+    <h1>Plan a Term in <em>Minutes</em>,<br>Not Weekends</h1>
+    <p class="hero-sub">Generate a KICD-aligned <strong>scheme of work</strong> and <strong>lesson plan</strong>, write learning outcomes with the VOC and ABCD models, then edit everything on screen and export to Word or PDF. Built by a Mathematics &amp; Computer Science teacher.</p>
+    <div class="hero-stats">
+      <div class="hstat"><strong>3</strong><span>Tools</span></div>
+      <div class="hstat"><strong>All</strong><span>Grades &amp; subjects</span></div>
+      <div class="hstat"><strong>Word · PDF</strong><span>Export</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:4rem">
+
+  <div class="tk-tabs">
+    <button class="tk-tab active" id="tab-scheme" onclick="showTab('scheme')">📅 Scheme of Work</button>
+    <button class="tk-tab" id="tab-lesson" onclick="showTab('lesson')">📝 Lesson Plan</button>
+    <button class="tk-tab" id="tab-outcome" onclick="showTab('outcome')">🎯 Outcome Writer</button>
+  </div>
+
+  <!-- ═════════ SCHEME OF WORK ═════════ -->
+  <section class="tk-pane active" id="pane-scheme">
+    <h2>Scheme of Work Generator</h2>
+    <p>Enter your topics (one per line). The tool spreads them across the term and drafts outcomes, activities, assessment tools and resources for every lesson. Tip: write <b>Topic | your own outcome</b> to set the first lesson's outcome yourself.</p>
+    <div class="tk-form">
+      <div class="fgroup"><label>School</label><input id="s_school" placeholder="e.g. Embu Boys High School"></div>
+      <div class="fgroup"><label>Teacher</label><input id="s_teacher" placeholder="Your name"></div>
+      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="s_subject" placeholder="e.g. Mathematics"></div>
+      <div class="fgroup"><label>Grade <span class="req">*</span></label>
+        <select id="s_grade"><option value="">— Select —</option>
+          <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+          <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+        </select></div>
+      <div class="fgroup"><label>Term</label>
+        <select id="s_term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+      <div class="fgroup"><label>Year</label><input id="s_year"></div>
+      <div class="fgroup"><label>Weeks in term</label><input id="s_weeks" type="number" min="1" max="16" value="13"></div>
+      <div class="fgroup"><label>Lessons per week</label><input id="s_lpw" type="number" min="1" max="12" value="4"></div>
+      <div class="fgroup full"><label>Common resources</label><input id="s_resources" placeholder="e.g. Textbook, charts, worksheets, calculators"></div>
+      <div class="fgroup full"><label>KICD reference (optional)</label><input id="s_ref" placeholder="e.g. KICD Core Mathematics Grade 10 Curriculum Design"></div>
+      <div class="fgroup full"><label>Topics / sub-strands — one per line <span class="req">*</span></label>
+        <textarea id="s_topics" rows="7" placeholder="Real Numbers&#10;Surds&#10;Indices&#10;Logarithms&#10;Quadratic Equations"></textarea></div>
+      <div class="full tk-check"><input type="checkbox" id="s_reserve" checked><label for="s_reserve">Reserve the final week for revision and the end-of-term exam</label></div>
+    </div>
+    <div class="tk-actions">
+      <button class="btn-gold" onclick="genScheme()">⚡ Generate Scheme of Work</button>
+      <button class="btn-line" onclick="sampleScheme()">Use sample (Grade 10 Maths)</button>
+    </div>
+  </section>
+
+  <!-- ═════════ LESSON PLAN ═════════ -->
+  <section class="tk-pane" id="pane-lesson">
+    <h2>Lesson Plan Generator</h2>
+    <p>Fill in the basics and get a complete five-phase CBC lesson plan with three-tier differentiation, assessment and a reflection section.</p>
+    <div class="tk-form">
+      <div class="fgroup"><label>School</label><input id="l_school"></div>
+      <div class="fgroup"><label>Teacher</label><input id="l_teacher"></div>
+      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="l_subject" placeholder="e.g. Computer Science"></div>
+      <div class="fgroup"><label>Grade <span class="req">*</span></label>
+        <select id="l_grade"><option value="">— Select —</option>
+          <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+          <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+        </select></div>
+      <div class="fgroup"><label>Strand</label><input id="l_strand" placeholder="e.g. Computational Thinking"></div>
+      <div class="fgroup"><label>Lesson topic / sub-strand <span class="req">*</span></label><input id="l_topic" placeholder="e.g. Python functions"></div>
+      <div class="fgroup"><label>Date</label><input id="l_date" type="date"></div>
+      <div class="fgroup"><label>Duration (minutes)</label><input id="l_duration" type="number" min="20" max="200" value="40"></div>
+      <div class="fgroup"><label>Class roll</label><input id="l_roll" placeholder="e.g. 45"></div>
+      <div class="fgroup"><label>Main assessment tool</label>
+        <select id="l_tool">
+          <option>Oral Questions &amp; Answers</option><option>Observation Schedule</option><option>Written Test</option>
+          <option>Checklist</option><option>Rating Scale</option><option>Rubric</option><option>Portfolio</option>
+          <option>Project</option><option>Anecdotal Records</option><option>Peer Assessment</option>
+          <option>Self-Assessment</option><option>Questionnaire</option><option>Interview</option>
+        </select></div>
+      <div class="fgroup full"><label>Specific learning outcomes — one per line (leave blank to auto-draft)</label>
+        <textarea id="l_outcomes" rows="3" placeholder="Define a function in Python using the def keyword&#10;Call a function with arguments in a program"></textarea></div>
+      <div class="fgroup full"><label>Learning resources</label><input id="l_resources" placeholder="e.g. Computers with Python, projector, worksheets"></div>
+      <div class="fgroup full"><label>KICD reference (optional)</label><input id="l_ref"></div>
+      <div class="fgroup full"><label>Tier 1 task — Support (optional)</label><input id="l_t1" placeholder="Leave blank for an auto-drafted task"></div>
+      <div class="fgroup full"><label>Tier 2 task — Core (optional)</label><input id="l_t2"></div>
+      <div class="fgroup full"><label>Tier 3 task — Extension (optional)</label><input id="l_t3"></div>
+      <div class="fgroup full"><label>Core competencies</label>
+        <div class="comp-row" id="compRow"></div></div>
+    </div>
+    <div class="tk-actions">
+      <button class="btn-gold" onclick="genLesson()">⚡ Generate Lesson Plan</button>
+    </div>
+  </section>
+
+  <!-- ═════════ OUTCOME WRITER ═════════ -->
+  <section class="tk-pane" id="pane-outcome">
+    <h2>Learning Outcome Writer</h2>
+    <p>Build a clean, observable outcome using the KICD VOC or ABCD model. Free, always.</p>
+    <div class="tk-form">
+      <div class="fgroup full"><label>Model</label>
+        <select id="o_model" onchange="toggleModel()"><option value="voc">VOC — Verb · Object · Context</option><option value="abcd">ABCD — Audience · Behaviour · Condition · Degree</option></select></div>
+    </div>
+    <div class="tk-form" id="o_voc" style="margin-top:1rem">
+      <div class="fgroup"><label>Verb (Bloom's)</label>
+        <select id="v_verb">
+          <optgroup label="Remember"><option>Define</option><option>List</option><option>Identify</option><option>State</option><option>Name</option></optgroup>
+          <optgroup label="Understand"><option>Explain</option><option>Describe</option><option>Classify</option><option>Summarise</option></optgroup>
+          <optgroup label="Apply"><option>Solve</option><option>Calculate</option><option>Demonstrate</option><option>Use</option><option>Construct</option></optgroup>
+          <optgroup label="Analyse"><option>Analyse</option><option>Compare</option><option>Investigate</option><option>Differentiate</option></optgroup>
+          <optgroup label="Evaluate"><option>Justify</option><option>Assess</option><option>Critique</option><option>Recommend</option></optgroup>
+          <optgroup label="Create"><option>Design</option><option>Develop</option><option>Create</option><option>Compose</option></optgroup>
+        </select></div>
+      <div class="fgroup"><label>Object (the concept)</label><input id="v_obj" placeholder="e.g. quadratic equations"></div>
+      <div class="fgroup"><label>Context</label><input id="v_ctx" placeholder="e.g. using the quadratic formula"></div>
+    </div>
+    <div class="tk-form" id="o_abcd" style="margin-top:1rem;display:none">
+      <div class="fgroup"><label>Audience</label><input id="a_a" placeholder="e.g. Grade 10 learners"></div>
+      <div class="fgroup"><label>Behaviour</label><input id="a_b" placeholder="e.g. solve quadratic equations"></div>
+      <div class="fgroup"><label>Condition</label><input id="a_c" placeholder="e.g. without a calculator"></div>
+      <div class="fgroup"><label>Degree</label><input id="a_d" placeholder="e.g. with at least 80% accuracy"></div>
+    </div>
+    <div class="tk-actions">
+      <button class="btn-gold" onclick="buildOutcome()">✍️ Build outcome</button>
+      <button class="btn-line" onclick="copyOutcome()">Copy</button>
+      <button class="btn-dark" onclick="sendOutcome()">Add to Lesson Plan →</button>
+    </div>
+    <div class="out-box" id="o_out">Your outcome will appear here.</div>
+  </section>
+
+  <!-- ═════════ GENERATED DOCUMENT ═════════ -->
+  <section id="docWrap">
+    <div class="doc-bar">
+      <div class="hint">✏️ Click any cell to edit before you export. <span id="freeLeft"></span></div>
+      <div class="left">
+        <button class="btn-dark" onclick="exportWord()">📄 Download Word</button>
+        <button class="btn-dark" onclick="exportPDF()">🖨️ Save as PDF</button>
+        <button class="btn-line" onclick="copyDoc()">Copy text</button>
+      </div>
+    </div>
+    <div id="docScroll"><div id="docArea"></div></div>
+  </section>
+
+</div>
+</main>
+
+<!-- PREMIUM WALL -->
+<div class="tk-modal" id="wall">
+  <div class="tk-modal-box">
+    <div style="font-size:2.4rem">⭐</div>
+    <h3 id="wallTitle">You've used today's free limit</h3>
+    <p id="wallText">Free plan: 2 schemes/lesson plans and 3 Word/PDF exports per day.</p>
+    <p><b>With CBC Best Premium you get:</b></p>
+    <ul>
+      <li>Unlimited scheme of work &amp; lesson plan generator</li>
+      <li>Unlimited Word &amp; PDF exports</li>
+      <li>Unlimited quizzes and past-paper answers with working</li>
+      <li>Premium templates and exam bundles, no ads</li>
+    </ul>
+    <div class="row">
+      <a class="wa-btn" id="waLink">See Premium plans</a>
+      <button class="btn-line" onclick="closeWall()">Maybe later</button>
+    </div>
+  </div>
+</div>
+<div class="tk-toast" id="tkToast"></div>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0">
+      <p>© 2026 CBC Best — Competency Based Curriculum Hub by Ronny Mwenda · ronnymwenda89@gmail.com</p>
+      <p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="resources.html">Resources</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ───────── helpers ───────── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const val = id => ($(id) ? $(id).value.trim() : '');
+let lastDoc = 'scheme';
+const FREE_LIMIT = 3;      /* exports per day */
+const GEN_LIMIT = 2;       /* schemes + lesson plans per day */
+
+function toast(msg){
+  const t = $('tkToast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+/* ───────── tabs ───────── */
+function showTab(t){
+  ['scheme','lesson','outcome'].forEach(x => {
+    $('pane-' + x).classList.toggle('active', x === t);
+    $('tab-' + x).classList.toggle('active', x === t);
+  });
+}
+
+/* ───────── data ───────── */
+const VERBS = [
+  ['Identify','Define'], ['Explain','Describe'], ['Apply','Demonstrate'],
+  ['Analyse','Compare'], ['Create','Design']
+];
+const CONTEXTS = [
+  'in real-life situations', 'using locally available materials', 'through group work',
+  'with accuracy', 'and appreciate its importance in daily life'
+];
+const EXPER = [
+  t => `Brainstorm prior knowledge on ${t}; teacher-led introduction using examples from the learners' environment.`,
+  t => `Guided demonstrations and worked examples on ${t}; learners practise in pairs and ask questions.`,
+  t => `Group activity applying ${t} to a real-life problem; groups present their findings.`,
+  t => `Learners investigate, compare and justify solutions on ${t} using charts, models or digital tools.`,
+  t => `Individual or group mini-project creating an original product or problem on ${t}.`
+];
+const TOOL_BY_LEVEL = [
+  ['Oral Questions & Answers','Questionnaire'],
+  ['Checklist','Written Test'],
+  ['Observation Schedule','Peer Assessment'],
+  ['Rating Scale','Self-Assessment'],
+  ['Rubric','Project']
+];
+const COMPS = ['Communication & Collaboration','Critical Thinking & Problem Solving','Creativity & Imagination',
+  'Digital Literacy','Citizenship','Learning to Learn','Self-Efficacy'];
+
+/* ───────── doc builders ───────── */
+function th(txt){ return `<th style="background:#0B1F2E;color:#FFE4C4;border:1px solid #0B1F2E;padding:6px">${esc(txt)}</th>`; }
+function td(html){ return `<td contenteditable="true">${html === '' ? '&nbsp;' : html}</td>`; }
+function table(headers, rows){
+  return '<table><thead><tr>' + headers.map(th).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.map(c => td(esc(c))).join('') + '</tr>').join('') + '</tbody></table>';
+}
+function metaTable(pairs){
+  let h = '<table>';
+  for (let i = 0; i < pairs.length; i += 2){
+    const a = pairs[i], b = pairs[i+1] || ['',''];
+    h += `<tr><th class="mk" style="background:#f3ead2;color:#0B1F2E;border:1px solid #bbb;padding:6px">${esc(a[0])}</th>${td(esc(a[1]))}` +
+         `<th class="mk" style="background:#f3ead2;color:#0B1F2E;border:1px solid #bbb;padding:6px">${esc(b[0])}</th>${td(esc(b[1]))}</tr>`;
+  }
+  return h + '</table>';
+}
+function showDoc(html, which){
+  lastDoc = which;
+  $('docArea').innerHTML = html;
+  $('docWrap').style.display = 'block';
+  updateFreeLeft();
+  $('docWrap').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ───────── scheme of work ───────── */
+function genScheme(){
+  const subject = val('s_subject'), grade = val('s_grade');
+  if (!subject || !grade){ toast('Please enter the subject and grade.'); return; }
+  if (!canGenerate()) return;
+  const topics = val('s_topics').split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+    const p = x.split('|'); return { t: p[0].trim(), o: (p[1] || '').trim() };
+  });
+  if (!topics.length){ toast('Add at least one topic (one per line).'); return; }
+
+  const weeks = Math.max(1, parseInt(val('s_weeks')) || 13);
+  const lpw   = Math.max(1, parseInt(val('s_lpw')) || 4);
+  const reserve = $('s_reserve').checked && weeks > 1;
+  const total = (weeks - (reserve ? 1 : 0)) * lpw;
+  if (total < topics.length){
+    toast(`You have ${topics.length} topics but only ${total} lessons. Add weeks/lessons or remove topics.`); return;
+  }
+  const base = Math.floor(total / topics.length), extra = total % topics.length;
+  const res = val('s_resources') || 'Textbook, charts, worksheets';
+
+  const rows = []; let idx = 0;
+  topics.forEach((tp, i) => {
+    const n = base + (i < extra ? 1 : 0);
+    for (let k = 0; k < n; k++){
+      const lvl = n === 1 ? 1 : Math.min(4, Math.floor(k / n * 5));
+      const slo = (k === 0 && tp.o) ? tp.o : `${VERBS[lvl][i % 2]} ${tp.t} ${CONTEXTS[idx % CONTEXTS.length]}`;
+      const tool = (i % 3 === 2 && k === n - 1) ? 'Written Test (CAT)' : TOOL_BY_LEVEL[lvl][i % 2];
+      rows.push([String(Math.floor(idx / lpw) + 1), String(idx + 1), tp.t, slo, EXPER[lvl](tp.t), tool, res, '']);
+      idx++;
+    }
+  });
+  if (reserve){
+    for (let j = 0; j < lpw; j++){
+      const isExam = j === lpw - 1;
+      rows.push([String(weeks), String(idx + 1), isExam ? 'End-of-Term Examination' : 'Revision',
+        isExam ? 'Demonstrate mastery of the term\'s content in a written examination' : 'Revise key concepts covered this term and correct common misconceptions',
+        isExam ? 'Learners sit the end-of-term examination under exam conditions' : 'Past-paper practice, peer marking and group remediation',
+        isExam ? 'Written Test (Exam)' : 'Checklist', 'Past papers, marking schemes', '']);
+      idx++;
+    }
+  }
+
+  const meta = [
+    ['School', val('s_school')], ['Teacher', val('s_teacher')],
+    ['Subject', subject], ['Grade', grade],
+    ['Term', val('s_term')], ['Year', val('s_year')],
+    ['Weeks', String(weeks)], ['Lessons / week', String(lpw)],
+    ['Reference', val('s_ref') || 'KICD Curriculum Design'], ['Total lessons', String(idx)]
+  ];
+  const html = `<h3>SCHEME OF WORK</h3><div class="sub">${esc(subject)} · ${esc(grade)} · ${esc(val('s_term'))} ${esc(val('s_year'))}</div>` +
+    metaTable(meta) +
+    table(['Wk','Lsn','Topic / Sub-strand','Specific Learning Outcomes','Learning Experiences','Assessment','Resources','Remarks'], rows) +
+    `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app · Edit to suit your class and the official KICD design.</div>`;
+  showDoc(html, 'scheme');
+}
+
+function sampleScheme(){
+  $('s_subject').value = 'Mathematics'; $('s_grade').value = 'Grade 10';
+  $('s_resources').value = 'Textbook, charts, worksheets, scientific calculators';
+  $('s_ref').value = 'KICD Core Mathematics Grade 10 Curriculum Design';
+  $('s_topics').value = ['Real Numbers','Surds','Indices','Logarithms','Quadratic Equations',
+    'Simultaneous Equations','Trigonometry','Data Handling','Probability'].join('\n');
+  toast('Sample loaded — now press Generate.');
+}
+
+/* ───────── lesson plan ───────── */
+function genLesson(){
+  const subject = val('l_subject'), grade = val('l_grade'), topic = val('l_topic');
+  if (!subject || !grade || !topic){ toast('Please enter the subject, grade and topic.'); return; }
+  if (!canGenerate()) return;
+  const dur = Math.max(20, parseInt(val('l_duration')) || 40);
+  const tool = val('l_tool');
+
+  let slos = val('l_outcomes').split('\n').map(x => x.trim()).filter(Boolean);
+  if (!slos.length) slos = [`Explain the key ideas of ${topic} in real-life situations`, `Apply ${topic} to solve problems with accuracy`];
+
+  const comps = COMPS.filter((c, i) => $('comp' + i) && $('comp' + i).checked);
+  const pct = [.12, .30, .25, .22]; const mins = pct.map(p => Math.round(dur * p));
+  mins.push(dur - mins.reduce((a, b) => a + b, 0));
+
+  const phases = [
+    ['1. Introduction', mins[0], `Greets learners, reviews prior knowledge through oral questions and presents a real-life scenario linked to ${topic}.`, 'Respond to questions, share what they already know and predict what today\'s lesson is about.'],
+    ['2. Main lesson — Part A', mins[1], `Introduces ${topic} step by step using demonstrations and worked examples; thinks aloud and checks understanding.`, 'Observe, take notes, ask questions and attempt guided examples.'],
+    ['3. Main lesson — Part B', mins[2], `Organises learners into groups for a guided activity on ${topic}; circulates, probes and corrects misconceptions.`, 'Discuss, perform the group task and present their findings.'],
+    ['4. Individual practice', mins[3], `Gives tiered individual tasks, observes and assesses using: ${tool}.`, 'Work independently on the task that matches their level.'],
+    ['5. Closure', mins[4], 'Summarises key points, collects exit slips and previews the next lesson.', 'Complete the exit slip, self-assess and ask outstanding questions.']
+  ].map(p => [p[0], p[1] + ' min', p[2], p[3]]);
+
+  const t1 = val('l_t1') || `Guided questions on ${topic} with a worked example, reference card and fewer items.`;
+  const t2 = val('l_t2') || `Standard grade-level task on ${topic}, completed independently.`;
+  const t3 = val('l_t3') || `Extension: apply ${topic} to a new situation, justify the method and create an original problem.`;
+
+  const meta = [
+    ['School', val('l_school')], ['Teacher', val('l_teacher')],
+    ['Subject', subject], ['Grade', grade],
+    ['Strand', val('l_strand')], ['Topic', topic],
+    ['Date', val('l_date')], ['Duration', dur + ' minutes'],
+    ['Class roll', val('l_roll')], ['Reference', val('l_ref') || 'KICD Curriculum Design']
+  ];
+
+  const html = `<h3>LESSON PLAN</h3><div class="sub">${esc(subject)} · ${esc(grade)} · ${esc(topic)}</div>` +
+    metaTable(meta) +
+    `<h4>1. Specific Learning Outcomes</h4><p>By the end of the lesson, the learner should be able to:</p><ul>` +
+      slos.map((s, i) => `<li contenteditable="true">${String.fromCharCode(97 + i)}) ${esc(s)}</li>`).join('') + `</ul>` +
+    `<h4>2. Core Competencies</h4><p contenteditable="true">${comps.length ? esc(comps.join('; ')) : '&nbsp;'}</p>` +
+    `<h4>3. Learning Resources</h4><p contenteditable="true">${esc(val('l_resources') || 'Textbook, charts, worksheets, whiteboard')}</p>` +
+    `<h4>4. Lesson Development</h4>` +
+      table(['Phase','Time','Teacher activity','Learner activity'], phases) +
+    `<h4>5. Differentiation (three tiers)</h4>` +
+      table(['Tier','Group','Task'], [['Tier 1','Support (scaffolded)', t1], ['Tier 2','Core (standard)', t2], ['Tier 3','Extension', t3]]) +
+    `<h4>6. Assessment</h4><p contenteditable="true">Tool: ${esc(tool)}. Exit slip: one thing I understood, one thing I am unsure about, confidence level.</p>` +
+    `<h4>7. Teacher Reflection (complete after the lesson)</h4>` +
+      table(['Question','Response'], [
+        ['Were the outcomes met? (Yes / Partially / No)',''], ['Most effective phase',''],
+        ['Most common misconception observed',''], ['Learners needing follow-up',''], ['Action for the next lesson','']]) +
+    `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app</div>`;
+  showDoc(html, 'lesson');
+}
+
+/* ───────── outcome writer ───────── */
+function toggleModel(){
+  const voc = $('o_model').value === 'voc';
+  $('o_voc').style.display = voc ? 'grid' : 'none';
+  $('o_abcd').style.display = voc ? 'none' : 'grid';
+}
+function buildOutcome(){
+  let out = '';
+  if ($('o_model').value === 'voc'){
+    if (!val('v_obj')){ toast('Enter the object (the concept).'); return; }
+    out = `${$('v_verb').value} ${val('v_obj')} ${val('v_ctx')}`.replace(/\s+/g, ' ').trim();
+  } else {
+    if (!val('a_b')){ toast('Enter the behaviour.'); return; }
+    out = `${val('a_a') || 'The learner'} will ${val('a_b')} ${val('a_c')} ${val('a_d')}`.replace(/\s+/g, ' ').trim();
+  }
+  $('o_out').textContent = out;
+}
+function copyOutcome(){
+  const t = $('o_out').textContent;
+  if (!t || t.startsWith('Your outcome')) { toast('Build an outcome first.'); return; }
+  navigator.clipboard.writeText(t).then(() => toast('Copied!'), () => toast('Copy failed.'));
+}
+function sendOutcome(){
+  const t = $('o_out').textContent;
+  if (!t || t.startsWith('Your outcome')) { toast('Build an outcome first.'); return; }
+  const box = $('l_outcomes');
+  box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + t;
+  showTab('lesson'); toast('Added to your lesson plan outcomes.');
+}
+
+/* ───────── free-usage limit (browser-based; real lock comes with login) ───────── */
+function getUse(){
+  const d = new Date().toDateString();
+  try {
+    const u = JSON.parse(localStorage.getItem('cbcToolkitUse') || '{}');
+    return u.d === d ? u : { d, n: 0 };
+  } catch (e) { return { d, n: 0 }; }
+}
+function saveUse(u){ try { localStorage.setItem('cbcToolkitUse', JSON.stringify(u)); } catch (e) {} }
+function genKey(){ return 'cbcGen_' + (window.CBC_USER ? window.CBC_USER.uid : 'x') + '_' + new Date().toDateString(); }
+function genUsed(){ try { return parseInt(localStorage.getItem(genKey()) || '0', 10) || 0; } catch (e) { return 0; } }
+function showWall(kind){
+  const link = $('waLink');
+  if (kind === 'login'){
+    $('wallTitle').textContent = 'Log in to generate';
+    $('wallText').innerHTML = 'Create a free account to generate <b>' + GEN_LIMIT + ' schemes of work or lesson plans every day</b>.';
+    link.textContent = 'Log in / Sign up free'; link.href = 'account.html';
+  } else if (kind === 'gen'){
+    $('wallTitle').textContent = "You've used today's " + GEN_LIMIT + ' free plans';
+    $('wallText').innerHTML = 'Free members can generate <b>' + GEN_LIMIT + ' schemes of work or lesson plans per day</b>. They come back tomorrow, or go Premium for unlimited.';
+    link.textContent = 'See Premium plans'; link.href = 'premium.html';
+  } else {
+    $('wallTitle').textContent = "You've used today's free exports";
+    $('wallText').innerHTML = 'Word/PDF exports are limited to <b>' + FREE_LIMIT + ' per day</b> on the free plan.';
+    link.textContent = 'See Premium plans'; link.href = 'premium.html';
+  }
+  $('wall').classList.add('show');
+}
+function canGenerate(){
+  if (window.CBC_PREMIUM) return true;
+  if (!window.CBC_READY){ toast('Checking your account… press Generate again in a second.'); return false; }
+  if (!window.CBC_USER){ showWall('login'); return false; }
+  const n = genUsed();
+  if (n >= GEN_LIMIT){ showWall('gen'); return false; }
+  try { localStorage.setItem(genKey(), String(n + 1)); } catch (e) {}
+  updateFreeLeft(); return true;
+}
+function updateFreeLeft(){
+  if (window.CBC_PREMIUM){ $('freeLeft').textContent = '⭐ Premium: unlimited plans and exports'; return; }
+  const left = Math.max(0, FREE_LIMIT - getUse().n);
+  const g = window.CBC_USER ? Math.max(0, GEN_LIMIT - genUsed()) : GEN_LIMIT;
+  $('freeLeft').textContent = `Free today: ${g}/${GEN_LIMIT} plans · ${left}/${FREE_LIMIT} exports`;
+}
+function canExport(){
+  if (window.CBC_PREMIUM) return true;
+  const u = getUse();
+  if (u.n >= FREE_LIMIT){ showWall('export'); return false; }
+  u.n++; saveUse(u); updateFreeLeft(); return true;
+}
+function closeWall(){ $('wall').classList.remove('show'); }
+$('wall').addEventListener('click', e => { if (e.target.id === 'wall') closeWall(); });
+
+/* ───────── export ───────── */
+function exportWord(){
+  if (!canExport()) return;
+  const land = lastDoc === 'scheme';
+  const body = $('docArea').innerHTML.replace(/ contenteditable="true"/g, '');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">
+<style>
+@page WordSection1{size:${land ? '841.9pt 595.3pt' : '595.3pt 841.9pt'};mso-page-orientation:${land ? 'landscape' : 'portrait'};margin:36pt}
+div.WordSection1{page:WordSection1}
+body{font-family:Calibri,Arial,sans-serif;font-size:10pt}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #666;padding:4px;vertical-align:top}
+h3{text-align:center;font-size:15pt;color:#0B1F2E} h4{font-size:11pt;color:#0B1F2E}
+.sub,.foot{text-align:center;color:#666;font-size:9pt}
+</style></head><body><div class="WordSection1">${body}</div><\/body><\/html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (lastDoc === 'scheme' ? 'CBC_Scheme_of_Work' : 'CBC_Lesson_Plan') + '.doc';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('📄 Word file downloaded.');
+}
+function exportPDF(){
+  if (!canExport()) return;
+  let st = $('pageStyle');
+  if (!st){ st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  st.textContent = `@page{size:A4 ${lastDoc === 'scheme' ? 'landscape' : 'portrait'};margin:12mm}`;
+  const old = document.title;
+  document.title = lastDoc === 'scheme' ? 'CBC_Scheme_of_Work' : 'CBC_Lesson_Plan';
+  window.print();
+  setTimeout(() => { document.title = old; }, 1000);
+  toast('In the print window, choose "Save as PDF".');
+}
+function copyDoc(){
+  navigator.clipboard.writeText($('docArea').innerText).then(() => toast('Copied to clipboard.'), () => toast('Copy failed.'));
+}
+
+/* ───────── init ───────── */
+(function init(){
+  const now = new Date();
+  $('s_year').value = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+  $('compRow').innerHTML = COMPS.map((c, i) =>
+    `<label class="tk-check"><input type="checkbox" id="comp${i}" ${i < 3 ? 'checked' : ''}> ${esc(c)}</label>`).join('');
+  const mb = $('mobileMenuBtn'), nl = $('navLinks');
+  mb.addEventListener('click', () => {
+    const open = nl.classList.toggle('show');
+    mb.textContent = open ? '✕ Close' : '☰ Menu';
+  });
+})();
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+<script type="module">
+import { watchPremium } from './cbc-premium.js';
+watchPremium(function (p) { window.CBC_READY = true; window.CBC_USER = p.user; window.CBC_PREMIUM = p.premium; updateFreeLeft(); });
+</script>
+<script src="cookie-consent.js" defer></script>
+</body>
+</html>

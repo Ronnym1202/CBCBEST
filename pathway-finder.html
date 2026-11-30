@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>CBC Pathway Finder — STEM, Social Sciences or Arts &amp; Sports? | CBC Best</title>
+  <meta name="description" content="Free CBC Pathway Finder for Grade 9 learners and parents: answer 12 quick questions and see which Senior School pathway (STEM, Social Sciences, Arts &amp; Sports Science) fits best, with careers and subjects. By Ronny Mwenda.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/pathway-finder.html">
+  <meta property="og:title" content="CBC Pathway Finder — Which pathway fits your child?">
+  <meta property="og:description" content="12 quick questions. A clear result with careers and subjects.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cbcbest.netlify.app/pathway-finder.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <style>
+    [hidden]{display:none!important}
+    .pf-wrap{max-width:760px;margin:0 auto}
+    .pf-card{background:var(--white);border-radius:var(--radius-xl);padding:1.6rem;box-shadow:var(--shadow-md);
+      border:1px solid rgba(0,0,0,.04);margin-bottom:1.2rem}
+    .pf-card h2{font-size:1.25rem;font-weight:800;color:var(--navy);margin-bottom:.4rem}
+    .muted{color:var(--muted);font-size:.88rem;line-height:1.65}
+    .pf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem}
+    .pf-f label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+    .pf-f input,.pf-f select{width:100%;background:rgba(11,31,46,.03);border:1.5px solid rgba(11,31,46,.15);
+      border-radius:14px;padding:12px 14px;font-family:var(--font);font-size:1rem;color:var(--text)}
+    .pf-q{padding:14px 0;border-bottom:1px solid rgba(0,0,0,.07)}
+    .pf-q:last-child{border-bottom:none}
+    .pf-q p{font-weight:700;color:var(--navy);margin-bottom:10px;font-size:.98rem;line-height:1.5}
+    .pf-q.missing{background:rgba(192,57,43,.06);border-radius:12px;padding:14px 12px}
+    .pf-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .pf-opts label{display:block;cursor:pointer}
+    .pf-opts input{position:absolute;opacity:0;pointer-events:none}
+    .pf-opts span{display:block;text-align:center;padding:12px 6px;border:2px solid rgba(11,31,46,.15);border-radius:12px;
+      font-size:.86rem;font-weight:700;color:var(--text);transition:var(--tr);min-height:48px}
+    .pf-opts input:checked + span{background:var(--navy);border-color:var(--gold);color:#fff}
+    .pf-opts input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+    .pf-subj{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:.8rem}
+    .pf-subj label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid rgba(11,31,46,.15);
+      border-radius:12px;font-size:.88rem;font-weight:600;cursor:pointer}
+    .pf-subj input{width:20px;height:20px}
+    .qbtn{border:none;border-radius:40px;padding:14px 28px;font-family:var(--font);font-weight:800;font-size:1rem;
+      cursor:pointer;transition:var(--tr);margin:4px 6px 4px 0}
+    .qbtn.gold{background:var(--gold);color:var(--navy)}
+    .qbtn.gold:hover{background:var(--gold2)}
+    .qbtn.dark{background:var(--navy);color:#fff}
+    .qbtn.line{background:var(--white);color:var(--navy);border:2px solid rgba(11,31,46,.18)}
+    #pfErr{color:#a93226;font-weight:700;font-size:.9rem;margin-top:.8rem;min-height:1.2em}
+    .res-top{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;font-size:.75rem;
+      letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:40px;margin-bottom:.6rem}
+    .res-h{font-size:1.7rem;font-weight:800;color:var(--navy);line-height:1.2}
+    .res-bar{margin:.9rem 0}
+    .res-bar .lab{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+    .res-bar .track{height:14px;background:rgba(11,31,46,.1);border-radius:10px;overflow:hidden}
+    .res-bar .fill{height:100%;background:var(--navy);border-radius:10px}
+    .res-bar.top .fill{background:var(--gold)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin:.6rem 0}
+    .chip{background:var(--cream);border:1px solid var(--border);color:var(--navy);font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:40px}
+    .lockbox{background:rgba(201,160,61,.1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:1rem;line-height:1.65;font-size:.92rem}
+    .lockbox a{color:var(--navy);font-weight:800;text-decoration:underline}
+    .disc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:1rem}
+    @media(max-width:560px){.pf-row{grid-template-columns:1fr}.pf-card{padding:1.2rem}}
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">CB</div>
+      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a><a href="pathways.html">Pathways</a><a href="premium.html">Premium</a>
+      <a href="account.html">My Account</a><a href="about-contact.html" class="nav-cta">Contact →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Pathway Finder</span></div>
+    <div class="hero-label">🧭 CBC Pathway Finder</div>
+    <h1>Which <em>Pathway</em> Fits Best?</h1>
+    <p class="hero-sub">Answer 12 short statements (a learner can do this alone, or with a parent). You will see which of the three Senior School pathways matches their interests, plus subjects and careers to explore.</p>
+  </div>
+</section>
+
+<div class="container" style="padding:2rem 0 4rem">
+<div class="pf-wrap">
+
+  <form id="pfForm" novalidate>
+    <div class="pf-card">
+      <h2>About the learner</h2>
+      <p class="muted">Optional. This stays on your device and is only used to personalise the report.</p>
+      <div class="pf-row">
+        <div class="pf-f"><label for="pfName">Learner's name</label><input id="pfName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Amina"></div>
+        <div class="pf-f"><label for="pfGrade">Grade</label>
+          <select id="pfGrade"><option>Grade 9</option><option>Grade 8</option><option>Grade 7</option><option>Grade 10</option></select></div>
+      </div>
+    </div>
+
+    <div class="pf-card">
+      <h2>How much is each sentence like the learner?</h2>
+      <p class="muted">There are no right or wrong answers. Choose the one that fits best.</p>
+      <div id="pfQs"></div>
+    </div>
+
+    <div class="pf-card">
+      <h2>Subjects the learner enjoys most</h2>
+      <p class="muted">Tick up to 4 (optional).</p>
+      <div class="pf-subj" id="pfSubj"></div>
+    </div>
+
+    <button type="submit" class="qbtn gold">See my result →</button>
+    <div id="pfErr" role="alert"></div>
+  </form>
+
+  <div id="result" hidden></div>
+
+</div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;padding-top:0">
+      <p>© 2026 CBC Best — Competency Based Curriculum Hub by Ronny Mwenda · ronnymwenda89@gmail.com</p>
+      <p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="pathways.html">Pathways</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+  /* ───── data ───── */
+  var ST = [
+    ['I enjoy solving maths puzzles and number problems.', 'stem'],
+    ['I enjoy reading about history, people and how societies work.', 'soc'],
+    ['I love music, drama, dance or acting.', 'arts'],
+    ['I like finding out how machines, phones or computers work.', 'stem'],
+    ['I like debating, discussing the news and giving my opinion.', 'soc'],
+    ['I enjoy drawing, designing, photography or making films.', 'arts'],
+    ['I like science experiments and asking "why does this happen?"', 'stem'],
+    ['I am curious about money, business and starting a business.', 'soc'],
+    ['I feel most alive when I play sport or train my body.', 'arts'],
+    ['I like building, coding or fixing things.', 'stem'],
+    ['I care about fairness, rights and helping my community.', 'soc'],
+    ['I like leading a team and encouraging others in games and activities.', 'arts']
+  ];
+  var SUBJ = {
+    'Mathematics':'stem','Physics':'stem','Chemistry':'stem','Biology':'stem','Computer Science':'stem','Agriculture':'stem',
+    'History':'soc','Geography':'soc','Business Studies':'soc','Citizenship':'soc','Religious Studies':'soc','Economics':'soc',
+    'Performing Arts':'arts','Visual Arts':'arts','Physical Education':'arts','Sports Science':'arts','Music':'arts','Film & Media':'arts'
+  };
+  var PATH = {
+    stem: {
+      name: 'STEM', full: 'Science, Technology, Engineering & Mathematics',
+      why: 'The STEM pathway suits learners who enjoy Mathematics, Science, technology and solving problems. It is demanding: it needs steady work in Mathematics and the sciences, and plenty of practical work.',
+      subjects: ['Mathematics','Physics','Chemistry','Biology','Computer Science','Agriculture'],
+      careers: ['Engineering','Medicine','Data Science','Artificial Intelligence','Aviation','Biotechnology','Software Development'],
+      combos: [
+        ['Mathematics + Physics + Computer Science','Computer engineering, software development, AI, networks'],
+        ['Mathematics + Biology + Chemistry','Medicine, pharmacy, biochemistry, nursing'],
+        ['Mathematics + Physics + Chemistry','Electrical, mechanical, chemical and civil engineering'],
+        ['Mathematics + Biology + Agriculture','Agronomy, veterinary science, food science, environmental science']
+      ]
+    },
+    soc: {
+      name: 'Social Sciences', full: 'Humanities, business, languages and civic studies',
+      why: 'The Social Sciences pathway suits learners who enjoy people, society, language, business and ideas. It builds strong reading, writing, reasoning and discussion skills.',
+      subjects: ['History','Geography','Business Studies','Citizenship','Religious Studies','Economics'],
+      careers: ['Law','Psychology','Public Administration','Teaching','NGO Leadership','Journalism','Diplomacy'],
+      combos: []
+    },
+    arts: {
+      name: 'Arts & Sports Science', full: 'Creative arts, performance and sports science',
+      why: 'The Arts and Sports Science pathway suits learners with talent and passion in creative arts, performance or sport. It is assessed through performances, portfolios and practicals as well as written work.',
+      subjects: ['Performing Arts','Visual Arts','Physical Education','Sports Science','Music','Film & Media'],
+      careers: ['Professional Sports','Coaching','Choreography','Film','Theatre','Creative Design','Sports Management'],
+      combos: []
+    }
+  };
+  var CHOICES = ['Not like me', 'Sometimes', 'Very like me'];
+  var R = null, PREMIUM = false;
+
+  /* ───── build the form ───── */
+  var qh = '';
+  ST.forEach(function (s, i) {
+    qh += '<div class="pf-q" id="q' + i + '"><p>' + (i + 1) + '. ' + esc(s[0]) + '</p><div class="pf-opts" role="radiogroup" aria-label="Statement ' + (i + 1) + '">';
+    CHOICES.forEach(function (c, v) {
+      qh += '<label><input type="radio" name="q' + i + '" value="' + v + '"><span>' + c + '</span></label>';
+    });
+    qh += '</div></div>';
+  });
+  $('pfQs').innerHTML = qh;
+  $('pfSubj').innerHTML = Object.keys(SUBJ).map(function (s) {
+    return '<label><input type="checkbox" value="' + esc(s) + '"> ' + esc(s) + '</label>';
+  }).join('');
+  $('pfSubj').addEventListener('change', function (e) {
+    if ($('pfSubj').querySelectorAll('input:checked').length > 4) { e.target.checked = false; $('pfErr').textContent = 'Please choose up to 4 subjects.'; }
+    else $('pfErr').textContent = '';
+  });
+
+  /* ───── calculate ───── */
+  $('pfForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var score = { stem: 0, soc: 0, arts: 0 }, firstMissing = -1;
+    ST.forEach(function (s, i) {
+      var sel = document.querySelector('input[name="q' + i + '"]:checked');
+      $('q' + i).classList.toggle('missing', !sel);
+      if (!sel) { if (firstMissing < 0) firstMissing = i; }
+      else score[s[1]] += parseInt(sel.value, 10);
+    });
+    if (firstMissing > -1) {
+      $('pfErr').textContent = 'Please answer all 12 statements. The first one missed is number ' + (firstMissing + 1) + '.';
+      $('q' + firstMissing).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    $('pfErr').textContent = '';
+    var pct = {}; Object.keys(score).forEach(function (k) { pct[k] = Math.round(score[k] / 8 * 100); });
+    var order = Object.keys(pct).sort(function (a, b) { return pct[b] - pct[a]; });
+    var picked = Array.prototype.map.call($('pfSubj').querySelectorAll('input:checked'), function (x) { return x.value; });
+    R = { name: $('pfName').value.trim(), grade: $('pfGrade').value, pct: pct, order: order, subjects: picked,
+          close: (pct[order[0]] - pct[order[1]]) <= 12 };
+    render();
+  });
+
+  function bar(k, top) {
+    return '<div class="res-bar' + (top ? ' top' : '') + '"><div class="lab"><span>' + esc(PATH[k].name) + '</span><span>' + R.pct[k] + '%</span></div>' +
+           '<div class="track"><div class="fill" style="width:' + R.pct[k] + '%"></div></div></div>';
+  }
+  function chips(a) { return '<div class="chips">' + a.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div>'; }
+
+  function render() {
+    var top = R.order[0], P = PATH[top];
+    var who = R.name ? esc(R.name) + '\'s' : 'The';
+    var h = '<div class="pf-card"><span class="res-top">Best match</span>' +
+      '<div class="res-h">' + who + ' strongest match: ' + esc(P.name) + '</div>' +
+      '<p class="muted" style="margin-top:.4rem">' + esc(P.full) + '</p>' +
+      '<div style="margin-top:1rem">' + R.order.map(function (k, i) { return bar(k, i === 0); }).join('') + '</div>' +
+      (R.close ? '<p class="muted"><b>Close result:</b> the top two scores are very near each other, so ' + esc(PATH[R.order[0]].name) + ' and ' + esc(PATH[R.order[1]].name) + ' could both suit. This is a good time to talk with a teacher or counsellor.</p>' : '') +
+      '<p style="margin-top:.8rem">' + esc(P.why) + '</p>' +
+      '<h3 style="margin-top:1rem;font-size:1rem;color:#0B1F2E">Subjects in this pathway</h3>' + chips(P.subjects) +
+      '<h3 style="margin-top:.8rem;font-size:1rem;color:#0B1F2E">Careers to explore</h3>' + chips(P.careers.slice(0, 4)) +
+      '<div id="dl"></div>' +
+      '<p class="disc">This tool shows interests, not ability, and it is not an official placement. Real placement follows the national process (KJSEA results, school aptitude assessment, learner and parent choice, and school capacity). Please confirm current rules with the school, the Ministry of Education, KNEC and KICD.</p></div>' +
+      '<p><button type="button" class="qbtn line" id="again">Start again</button> <a class="qbtn dark" href="pathways.html" style="display:inline-block">Read about the pathways</a></p>';
+    $('result').innerHTML = h; $('result').hidden = false;
+    $('pfForm').hidden = true;
+    $('again').addEventListener('click', function () { $('result').hidden = true; $('pfForm').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    updateDl();
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function updateDl() {
+    var el = $('dl'); if (!el) return;
+    el.innerHTML = PREMIUM
+      ? '<p style="margin-top:1rem"><button type="button" class="qbtn gold" id="pdfBtn">📄 Download full PDF report</button></p><p class="muted">Needs an internet connection.</p>'
+      : '<div class="lockbox">📄 <b>Full PDF report for parents</b> (Premium): your child\'s scores, best-fit pathway, subject combinations, the full careers list, how placement really works, and questions to ask the school. <a href="premium.html">See Premium ⭐</a></div>';
+    var b = $('pdfBtn'); if (b) b.addEventListener('click', makePDF);
+  }
+
+  /* ───── PDF report (Premium) ───── */
+  function makePDF() {
+    if (!window.jspdf) { alert('The PDF tool is still loading. Please try again in a moment.'); return; }
+    var jsPDF = window.jspdf.jsPDF, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    var PW = 210, M = 16, UW = PW - 2 * M, y = 0, NAVY = [11, 31, 46], GOLD = [201, 160, 61];
+    var top = R.order[0], P = PATH[top];
+    var date = new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function head() {
+      doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]); doc.rect(0, 0, PW, 16, 'F');
+      doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('CBC BEST', M, 10.5);
+      doc.setTextColor(255, 228, 196); doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      doc.text('Pathway Guidance Report', PW - M, 10.5, { align: 'right' });
+      y = 28;
+    }
+    function need(h) { if (y + h > 278) { doc.addPage(); head(); } }
+    function h2(t) {
+      need(16); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]); doc.text(t, M, y);
+      y += 2.5; doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]); doc.setLineWidth(0.7); doc.line(M, y, M + 28, y); y += 7;
+    }
+    function p(t, size) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(size || 10); doc.setTextColor(30, 47, 62);
+      doc.splitTextToSize(t, UW).forEach(function (l) { need(6); doc.text(l, M, y); y += 5.2; });
+      y += 2;
+    }
+    function bullets(arr) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 47, 62);
+      arr.forEach(function (t) {
+        doc.splitTextToSize(t, UW - 7).forEach(function (l, i) { need(6); if (i === 0) doc.text('\u2022', M + 1, y); doc.text(l, M + 7, y); y += 5.2; });
+        y += 0.8;
+      });
+      y += 2;
+    }
+    function bar(k, isTop) {
+      need(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+      doc.text(PATH[k].name, M, y); doc.text(R.pct[k] + '%', PW - M, y, { align: 'right' });
+      doc.setFillColor(225, 228, 232); doc.roundedRect(M, y + 2, UW, 5, 2.5, 2.5, 'F');
+      var w = Math.max(2, UW * R.pct[k] / 100);
+      if (isTop) doc.setFillColor(GOLD[0], GOLD[1], GOLD[2]); else doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]);
+      doc.roundedRect(M, y + 2, w, 5, 2.5, 2.5, 'F'); y += 14;
+    }
+
+    /* cover block */
+    head();
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(22); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+    doc.text('Pathway Guidance Report', M, y); y += 9;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(90, 114, 133);
+    doc.text('For parents and guardians', M, y); y += 10;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+    doc.text('Learner: ' + (R.name || 'Not given'), M, y); y += 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    doc.text('Grade: ' + R.grade + '     Date: ' + date, M, y); y += 12;
+
+    h2('1. Summary of results');
+    R.order.forEach(function (k, i) { bar(k, i === 0); });
+    p('Best match: ' + P.name + ' (' + P.full + ').', 11);
+    if (R.close) p('The top two scores are close (' + PATH[R.order[0]].name + ' and ' + PATH[R.order[1]].name + '), so both pathways could suit. Please discuss this with a teacher or school counsellor.');
+    p('How to read this: the scores come from 12 statements answered by the learner. They show interests, not ability, and they are not a guaranteed placement.');
+
+    h2('2. About the ' + P.name + ' pathway');
+    p(P.why);
+    if (R.order[1] && !R.close) p('Second strongest interest: ' + PATH[R.order[1]].name + '. It is worth keeping this in mind when choosing optional subjects and activities.');
+
+    h2('3. Subjects to consider');
+    p('Subjects offered in this pathway:');
+    bullets(P.subjects);
+    if (R.subjects.length) {
+      var inP = R.subjects.filter(function (s) { return SUBJ[s] === top; });
+      var other = R.subjects.filter(function (s) { return SUBJ[s] !== top; });
+      p('Subjects the learner said they enjoy: ' + R.subjects.join(', ') + '.');
+      if (inP.length) p('Of these, ' + inP.join(', ') + (inP.length === 1 ? ' belongs' : ' belong') + ' to the ' + P.name + ' pathway.');
+      if (other.length) p('Also noted: ' + other.join(', ') + ' (these sit mainly in other pathways).');
+    }
+    if (P.combos.length) {
+      p('Example subject combinations and where they can lead:');
+      var combos = P.combos.slice().sort(function (a, b) {
+        var sa = R.subjects.filter(function (s) { return a[0].indexOf(s) > -1; }).length;
+        var sb = R.subjects.filter(function (s) { return b[0].indexOf(s) > -1; }).length;
+        return sb - sa;
+      });
+      bullets(combos.map(function (c) { return c[0] + ': ' + c[1]; }));
+    } else {
+      p('Choose optional subjects from the list above that match the learner\'s strongest interests. Ask the school which subject combinations it offers.');
+    }
+
+    h2('4. Careers to explore');
+    p('Careers linked to this pathway (examples, not a promise of any one route):');
+    bullets(P.careers);
+
+    h2('5. How placement really works');
+    p('Placement is decided through the official process, and this report does not replace it. In general:');
+    bullets([
+      'KJSEA results at the end of Grade 9.',
+      'A school-based aptitude and career-interest assessment, usually with school counsellors.',
+      'The learner\'s and the parent or guardian\'s preference.',
+      'What the school can offer (laboratories, computers, specialist teachers).'
+    ]);
+    p('Rules can change, so please confirm the current process with the school, the Ministry of Education, KNEC and KICD.');
+
+    h2('6. Questions to ask the school');
+    bullets([
+      'Which pathways and subject combinations do you offer?',
+      'Do you have the laboratories, computers and specialist teachers for this pathway?',
+      'What happens if my child\'s first-choice pathway is not available here?',
+      'How are aptitude assessments and career counselling done?',
+      'What support is there if my child is weak in a core subject?'
+    ]);
+
+    h2('7. How to prepare');
+    bullets([
+      'Practise Mathematics, English and Kiswahili a little every day (free quizzes: cbcbest.netlify.app/quizzes.html).',
+      'Talk with teachers about the learner\'s strengths and where help is needed.',
+      'Try activities from the pathway: a club, a sport, coding, drama or a science project.',
+      'Look at the careers above together and ask professionals what the work is really like.'
+    ]);
+
+    need(24);
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(90, 114, 133);
+    doc.splitTextToSize('Guidance only. This report shows interests from a short questionnaire. It is not an official placement, a prediction of results, or professional counselling.', UW)
+       .forEach(function (l) { need(5); doc.text(l, M, y); y += 4.6; });
+
+    /* footer on every page */
+    var n = doc.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+      doc.text('CBC Best  |  cbcbest.netlify.app  |  Page ' + i + ' of ' + n, PW / 2, 289, { align: 'center' });
+    }
+    var fname = 'CBC_Pathway_Report' + (R.name ? '_' + R.name.replace(/[^\w]+/g, '_') : '') + '.pdf';
+    doc.save(fname);
+  }
+
+  /* ───── Premium check (optional; page works without it) ───── */
+  import('./cbc-premium.js').then(function (m) {
+    m.watchPremium(function (info) { PREMIUM = info.premium; updateDl(); });
+  }).catch(function () {});
+
+  /* mobile menu */
+  var mb = $('mobileMenuBtn'), nl = $('navLinks');
+  if (mb) mb.addEventListener('click', function () { var o = nl.classList.toggle('show'); mb.textContent = o ? '✕ Close' : '☰ Menu'; });
+})();
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+<script src="cookie-consent.js" defer></script>
+</body>
+</html>
