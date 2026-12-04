@@ -803,6 +803,44 @@ window.addEventListener('load', function() {
       .footer-top { grid-template-columns: 1fr; }
     }
   </style>
+<style>
+/* ── Home page: calm, simple, focused (Simplicity · Affordance · Figure/Ground · Proximity) ── */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hero{padding:4rem 0 3.5rem}
+.home-do{background:var(--cream);padding:2.6rem 0 1rem}
+.home-do h2,.home-learn h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;color:var(--navy);text-align:center;margin-bottom:1rem}
+.home-search{position:relative;max-width:640px;margin:0 auto 1.6rem}
+.home-search input{width:100%;border:2px solid #e3d9c6;border-radius:50px;padding:15px 22px;font:inherit;font-size:1rem;background:#fff;color:var(--navy);min-height:52px}
+.home-search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,160,61,.2)}
+.home-res{list-style:none;position:absolute;left:0;right:0;top:58px;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(11,31,46,.25);z-index:30;overflow:hidden;margin:0;padding:6px}
+.home-res a{display:block;padding:12px 16px;border-radius:10px;color:var(--navy);text-decoration:none;font-weight:700;min-height:44px}
+.home-res a small{display:block;font-weight:500;color:var(--muted)}
+.home-res a:hover,.home-res a:focus{background:#fff4dc}
+.home-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:980px;margin:0 auto}
+.hc{background:#fff;border:2px solid transparent;border-radius:20px;padding:22px 20px;text-decoration:none;color:var(--navy);box-shadow:0 6px 24px rgba(11,31,46,.08);display:flex;flex-direction:column;gap:6px;transition:transform .18s,border-color .18s,box-shadow .18s;min-height:150px}
+.hc:hover,.hc:focus-visible{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 32px rgba(11,31,46,.14)}
+.hc .hi{font-size:2rem}.hc b{font-size:1.08rem}.hc small{color:var(--muted);line-height:1.5;font-size:.88rem}
+.home-more{text-align:center;margin-top:1.4rem;font-size:.95rem}.home-more a{color:var(--navy);font-weight:700;padding:10px 6px;display:inline-block}
+.home-learn{background:var(--cream);padding:2.2rem 0 .6rem}
+.home-lead{text-align:center;color:var(--muted);margin:-.4rem 0 .4rem}
+.home-acc{background:#fff;border-radius:18px;margin:12px auto;max-width:980px;box-shadow:0 4px 18px rgba(11,31,46,.07);overflow:hidden}
+.home-acc>summary{cursor:pointer;list-style:none;padding:18px 22px;font-weight:800;font-size:1.05rem;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+.home-acc>summary::-webkit-details-marker{display:none}
+.home-acc>summary::after{content:"＋";font-size:1.4rem;color:var(--gold);font-weight:800}
+.home-acc[open]>summary::after{content:"−"}
+.home-acc>summary:hover,.home-acc>summary:focus-visible{background:#fff8ee;outline:none}
+.home-acc[open]>summary{border-bottom:2px solid var(--gold)}
+.home-acc>.section{padding-top:1.4rem;padding-bottom:1.4rem;background:#fff!important}
+.home-acc .section-label,.home-acc .divider{display:none}
+@media(max-width:820px){.home-cards{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.home-cards{grid-template-columns:1fr}.hc{min-height:0}}
+@media(prefers-reduced-motion:reduce){.hc{transition:none}}
+</style>
+<script type="application/ld+json" data-cbc-ld="1">
+{"@context":"https://schema.org","@graph":[
+{"@type":"EducationalOrganization","name":"CBC Best","url":"https://cbcbest.netlify.app/","logo":"https://cbcbest.netlify.app/images/icon-192.png","founder":{"@type":"Person","name":"Ronny Mwenda"},"areaServed":"KE","email":"ronnymwenda89@gmail.com","description":"Quizzes with solutions, past papers with answers, teacher toolkit and pathway guidance for Kenya's Competency Based Curriculum."},
+{"@type":"WebSite","name":"CBC Best","url":"https://cbcbest.netlify.app/","inLanguage":"en-KE"}]}
+</script>
 </head>
 <body>
 
@@ -826,7 +864,6 @@ window.addEventListener('load', function() {
       <a href="teacher-requirements.html">Teachers</a>
       <a href="mathematics-computer-science.html">Maths & CS</a>
       <a href="resources.html">Resources</a>
-      <a href="teacher-toolkit.html">Toolkit</a>
       <a href="past-papers-revision.html">Past Papers</a>
 <a href="forums.html">Forums</a>
       <a href="faq.html">FAQ</a>
@@ -845,42 +882,38 @@ window.addEventListener('load', function() {
     <h1>CBC <em>Demystified</em><br>for Every Kenyan Learner</h1>
     <p class="hero-sub">Kenya's transformative 2-6-3-3 education system — fully explained for students, teachers, and parents. Explore pathways, assessment tools, learning outcome models, and KICD-aligned content. <strong style="color:var(--gold);">Mathematics and Computer Science</strong> lead the STEM pathway.</p>
     <div class="hero-actions">
-      <a href="pathways.html" class="btn-primary">Explore Pathways →</a>
-      <a href="assessment-tools.html" class="btn-secondary">Assessment Tools</a>
-      <a href="mathematics-computer-science.html" class="btn-secondary">Maths & CS Hub</a>
-      <a href="forums.html" class="btn-secondary">Join Forums</a>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <span class="hero-stat-number" id="schoolsCount">35,200</span>
-        <span class="hero-stat-label">Schools implementing CBC</span>
-        <span class="hero-stat-badge">Nationwide</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number" id="learnersCount">12,500,000</span>
-        <span class="hero-stat-label">Learners enrolled</span>
-        <span class="hero-stat-badge">Grade 1–12</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number" id="teachersCount">246,000</span>
-        <span class="hero-stat-label">Teachers retooled</span>
-        <span class="hero-stat-badge">TSC & KICD</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number">3</span>
-        <span class="hero-stat-label">Senior school pathways</span>
-        <span class="hero-stat-badge">STEM · Social · Arts</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number">13</span>
-        <span class="hero-stat-label">KICD assessment tools</span>
-        <span class="hero-stat-badge">Formative & Summative</span>
-      </div>
+      <a href="quizzes.html" class="btn-primary">Start practising free →</a>
+      <a href="pathways.html" class="btn-secondary">Explore pathways</a>
     </div>
   </div>
 </section>
 
+
+<!-- WHAT DO YOU WANT TO DO? -->
+<section class="home-do" aria-labelledby="doTitle">
+  <div class="container">
+    <h2 id="doTitle">What would you like to do today?</h2>
+    <div class="home-search" role="search">
+      <label for="homeQ" class="sr-only">Search CBC Best</label>
+      <input id="homeQ" type="search" placeholder="🔍 Search: e.g. Grade 9 maths paper, scheme of work, pathways…" autocomplete="off">
+      <ul id="homeRes" class="home-res" hidden></ul>
+    </div>
+    <div class="home-cards">
+      <a class="hc" href="quizzes.html"><span class="hi" aria-hidden="true">🧠</span><b>Practise quizzes</b><small>Maths Grades 4 to 9 with step-by-step solutions</small></a>
+      <a class="hc" href="resources.html#pastPapersSection"><span class="hi" aria-hidden="true">📄</span><b>Past papers</b><small>2025 and 2026 papers with answers and working</small></a>
+      <a class="hc" href="teacher-toolkit.html"><span class="hi" aria-hidden="true">🧰</span><b>Teacher toolkit</b><small>Make a scheme of work or lesson plan in minutes</small></a>
+      <a class="hc" href="pathway-finder.html"><span class="hi" aria-hidden="true">🧭</span><b>Find my pathway</b><small>STEM, Social Sciences or Arts &amp; Sports?</small></a>
+      <a class="hc" href="resources.html"><span class="hi" aria-hidden="true">📚</span><b>Download resources</b><small>Notes, schemes, assessment tools</small></a>
+      <a class="hc" href="forums.html"><span class="hi" aria-hidden="true">💬</span><b>Ask a question</b><small>Students, teachers and parents help each other</small></a>
+    </div>
+    <p class="home-more"><a href="premium.html">⭐ See Premium</a> · <a href="#learn">📖 Learn about CBC ↓</a></p>
+  </div>
+</section>
+
+<div id="learn" class="home-learn"><div class="container"><h2>📖 Learn about CBC</h2><p class="home-lead">Tap a topic to open it. Everything is here when you need it.</p></div></div>
+
 <!-- WHAT IS CBC -->
+<div class="container"><details class="home-acc"><summary>Understanding Kenya's Competency Based Curriculum</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 01 · What is CBC</div>
@@ -922,8 +955,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- CURRICULUM STRUCTURE -->
+<div class="container"><details class="home-acc"><summary>The 2-6-3-3-3 Structure</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 02 · Curriculum Structure</div>
@@ -974,8 +1009,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- CORE COMPETENCIES -->
+<div class="container"><details class="home-acc"><summary>The 7 Core Competencies</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 03 · Core Competencies</div>
@@ -1023,8 +1060,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- PATHWAYS -->
+<div class="container"><details class="home-acc"><summary>The 3 Core Senior School Pathways</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 04 · Senior School Pathways</div>
@@ -1080,8 +1119,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- 13 ASSESSMENT TOOLS -->
+<div class="container"><details class="home-acc"><summary>All 13 CBC Assessment Tools</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 05 · KICD Assessment Tools</div>
@@ -1108,8 +1149,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- LEARNING OUTCOME MODELS -->
+<div class="container"><details class="home-acc"><summary>Writing Expected Learning Outcomes</summary>
 <section class="section" style="background: var(--cream);">
   <div class="container">
     <div class="section-label">// 06 · Learning Outcome Models</div>
@@ -1170,8 +1213,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- MATHS & CS FEATURED -->
+<div class="container"><details class="home-acc"><summary>🧮 Mathematics & 💻 Computer Science</summary>
 <section class="section" style="background:var(--cream);">
   <div class="container">
     <div class="featured-band">
@@ -1197,33 +1242,10 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
-
-<!-- TEACHER TOOLKIT PROMO -->
-<section class="section" style="background:var(--cream);">
-  <div class="container">
-    <div class="featured-band">
-      <div>
-        <div style="font-family:var(--mono); font-size:0.72rem; color:rgba(201,160,61,0.7); letter-spacing:2px; text-transform:uppercase; margin-bottom:0.7rem;">New · For Teachers</div>
-        <h2>🛠️ CBC Teacher <span>Toolkit</span></h2>
-        <p>Build a scheme of work or lesson plan in minutes, write learning outcomes with the VOC and ABCD models, then edit it on screen and download it as Word or PDF.</p>
-        <div style="margin-top:1.5rem;">
-          <a href="teacher-toolkit.html" class="btn-primary" style="font-size:0.88rem; padding:11px 24px;">Open the Toolkit →</a>
-        </div>
-      </div>
-      <div style="background:rgba(201,160,61,0.08); border:1px solid rgba(201,160,61,0.2); border-radius:var(--radius); padding:1.5rem; min-width:220px;">
-        <div style="font-size:0.75rem; color:rgba(255,228,196,0.5); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:1rem;">Inside the toolkit</div>
-        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
-          <li style="font-size:0.83rem; color:rgba(255,228,196,0.75);"><span style="color:var(--gold);">→</span> Scheme of work generator</li>
-          <li style="font-size:0.83rem; color:rgba(255,228,196,0.75);"><span style="color:var(--gold);">→</span> Lesson plan generator</li>
-          <li style="font-size:0.83rem; color:rgba(255,228,196,0.75);"><span style="color:var(--gold);">→</span> Learning outcome writer</li>
-          <li style="font-size:0.83rem; color:rgba(255,228,196,0.75);"><span style="color:var(--gold);">→</span> Word and PDF download</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
+</details></div>
 
 <!-- TEACHER SECTION -->
+<div class="container"><details class="home-acc"><summary>Professional Teacher Requirements</summary>
 <section class="section" style="background:var(--cream);">
   <div class="container">
     <div class="section-label">// 07 · Teacher Standards</div>
@@ -1241,6 +1263,7 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- FORUMS -->
 <section class="section" style="background:var(--cream);">
@@ -1257,6 +1280,7 @@ window.addEventListener('load', function() {
 </section>
 
 <!-- QUOTE -->
+<div class="container"><details class="home-acc"><summary>A word from Ronny</summary>
 <section class="section" style="background:var(--cream);">
   <div class="container">
     <div class="quote-section">
@@ -1265,6 +1289,7 @@ window.addEventListener('load', function() {
     </div>
   </div>
 </section>
+</details></div>
 
 <!-- RESOURCES BAR -->
 <section class="section" style="background:var(--cream); padding-top:0;">
@@ -1391,6 +1416,42 @@ window.addEventListener('load', function() {
   }
 </script>
 <script src="cookie-consent.js" defer></script>
- <script src="site-header.js" defer></script>
-<script src="accessibility.js" defer></script></body>      
+<script>
+/* Home search: finds pages by name or topic (Findability) */
+(function(){
+  var P=[['Maths quizzes with solutions','quizzes.html','quiz practice grade 4 5 6 7 8 9 maths mathematics streak'],
+  ['Past papers with answers (2025, 2026)','resources.html#pastPapersSection','past papers exam kjsea kpsea answers working marking scheme'],
+  ['KPSEA and KJSEA practice papers','past-papers-revision.html','kpsea kjsea revision all subjects english kiswahili science'],
+  ['Teacher Toolkit: scheme of work and lesson plan','teacher-toolkit.html','scheme of work lesson plan generator teacher'],
+  ['Pathway Finder (STEM, Social Sciences, Arts)','pathway-finder.html','pathway career choose subject combination parents report'],
+  ['Senior school pathways','pathways.html','pathways stem social sciences arts sports senior school grade 10'],
+  ['Subjects and skills','subjects-skills.html','subjects skills learning areas'],
+  ['Learning outcomes','learning-outcomes.html','learning outcomes slo how to write'],
+  ['Assessment tools','assessment-tools.html','assessment rubric checklist observation portfolio'],
+  ['Mathematics and Computer Science hub','mathematics-computer-science.html','maths computer science coding'],
+  ['Teacher requirements','teacher-requirements.html','teacher tsc requirements professional documents'],
+  ['Resources to download','resources.html','download notes schemes lesson plans resources'],
+  ['Premium Library (templates)','premium-library.html','templates record forms premium printable'],
+  ['Forums: ask a question','forums.html','forum ask question discuss community students teachers parents'],
+  ['Frequently asked questions','faq.html','faq questions answers help'],
+  ['News and updates','blog.html','news blog updates'],
+  ['Premium plans','premium.html','premium price pay mpesa pochi unlimited'],
+  ['My account / log in','account.html','login sign up account password'],
+  ['Contact Ronny','about-contact.html','contact email phone whatsapp']];
+  var q=document.getElementById('homeQ'),r=document.getElementById('homeRes');
+  if(!q)return;
+  q.addEventListener('input',function(){
+    var t=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if(!t.length){r.hidden=true;return;}
+    var m=P.filter(function(p){var h=(p[0]+' '+p[2]).toLowerCase();return t.every(function(w){return h.indexOf(w)>-1;});}).slice(0,6);
+    r.innerHTML=m.length?m.map(function(p){return '<li><a href="'+p[1]+'">'+p[0]+'</a></li>';}).join(''):'<li><a href="forums.html">No page found. Ask it in the forums →<small>Someone will help you</small></a></li>';
+    r.hidden=false;
+  });
+  document.addEventListener('click',function(e){if(!r.contains(e.target)&&e.target!==q)r.hidden=true;});
+  q.addEventListener('keydown',function(e){if(e.key==='Escape')r.hidden=true;});
+})();
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+</body>
 </html>

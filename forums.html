@@ -334,6 +334,22 @@
     }
     @media (max-width: 480px) { .container { padding: 0 18px; } .footer-top { grid-template-columns: 1fr; } .forum-tabs { flex-direction: column; } }
   </style>
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ask-first{background:var(--cream);padding:1.6rem 0 .4rem}
+.ask-card{background:#fff;border:2px solid var(--gold);border-radius:22px;padding:24px;box-shadow:0 10px 36px rgba(11,31,46,.12);max-width:900px;margin:-2.6rem auto 0;position:relative}
+.ask-card h2{font-size:1.35rem;font-weight:800;color:var(--navy);margin-bottom:4px}.ask-card p{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.ask-row{display:grid;grid-template-columns:1fr 220px auto;gap:10px}
+.ask-row input,.ask-row select{border:2px solid #e3d9c6;border-radius:14px;padding:14px 16px;font:inherit;font-size:.98rem;min-height:52px;background:#fff;color:var(--navy);width:100%}
+.ask-row input:focus,.ask-row select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,160,61,.2)}
+.ask-btn{background:var(--gold);color:var(--navy);border:none;border-radius:14px;padding:0 26px;font-weight:800;font-size:1rem;min-height:52px;cursor:pointer}
+.ask-btn:hover,.ask-btn:focus-visible{background:var(--gold2)}
+.ask-err{color:#b3261e;font-size:.88rem;min-height:1.2em;margin-top:8px}
+.ask-card .ask-sub{margin:6px 0 0;font-size:.88rem}.ask-sub a{color:var(--navy);font-weight:700;padding:8px 4px;display:inline-block}
+.ask-fab{position:fixed;right:16px;bottom:78px;z-index:7900;background:var(--gold);color:var(--navy);border:none;border-radius:40px;padding:13px 20px;min-height:48px;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.3);display:none}
+.ask-fab.show{display:block}
+@media(max-width:760px){.ask-row{grid-template-columns:1fr}.ask-card{margin-top:-2rem;padding:18px}}
+</style>
 </head>
 <body>
 
@@ -372,12 +388,37 @@
   <div class="container">
     <div class="hero-label"><span></span> Live Community · Powered by Firebase</div>
     <h1>CBC <em>Questions</em>, Answered — Plus Live Discussion</h1>
-    <p>Below: real answers to the questions Kenyan students, teachers, and parents ask most often about CBC. Further down, join a live, moderated forum by pathway and role to ask your own.</p>
+    <p>Ask your own question right below, or read what other learners, teachers and parents are discussing. Common questions are answered at the bottom of the page.</p>
   </div>
 </section>
 
+<!-- ASK FIRST: the main task of this page -->
+<section class="ask-first" id="askFirst" aria-labelledby="askT">
+  <div class="container">
+    <div class="ask-card">
+      <h2 id="askT">✍️ Ask your question or share an idea</h2>
+      <p>Free. You do not need an account. Type it, choose who it is for, and press Continue.</p>
+      <div class="ask-row">
+        <label for="askQ" class="sr-only">Your question</label>
+        <input id="askQ" type="text" maxlength="120" placeholder="e.g. How do I choose between STEM and Social Sciences?" autocomplete="off">
+        <label for="askF" class="sr-only">Who is it for</label>
+        <select id="askF">
+          <option value="stem-student">🔬 STEM · Students</option><option value="stem-teacher">🔬 STEM · Teachers</option>
+          <option value="social-student">⚖️ Social Sciences · Students</option><option value="social-teacher">⚖️ Social Sciences · Teachers</option>
+          <option value="arts-student">🎨 Arts &amp; Sports · Students</option><option value="arts-teacher">🎨 Arts &amp; Sports · Teachers</option>
+          <option value="parents-general">👨‍👩‍👧 Parents &amp; Community</option><option value="policy-general">🏛️ CBC Policy &amp; News</option>
+        </select>
+        <button type="button" class="ask-btn" id="askGo">Continue →</button>
+      </div>
+      <div class="ask-err" id="askErr" role="alert"></div>
+      <p class="ask-sub"><a href="#forumsWrap">Read what others are discussing ↓</a> · <a href="#faqSection">See common answers ↓</a></p>
+    </div>
+  </div>
+</section>
+
+
 <!-- STATIC Q&A — real content, crawlable without JS -->
-<section class="section" style="padding-bottom:2rem;">
+<section class="section" id="faqSection" style="padding-bottom:2rem;">
   <div class="container">
     <div class="section-label">// Frequently Asked, Honestly Answered</div>
     <div class="divider"></div>
@@ -440,7 +481,7 @@
   </div>
 </section>
 
-<div class="container" style="padding-top:0; padding-bottom:3rem;">
+<div class="container" id="forumsWrap" style="padding-top:0; padding-bottom:3rem;">
 
   <div class="notice-bar">
     <div class="notice-icon">📌</div>
@@ -1161,5 +1202,33 @@ if ('serviceWorker' in navigator) {
 <script src="cookie-consent.js"></script>
 
  <script src="site-header.js" defer></script>
-<script src="accessibility.js" defer></script></body>      
+<script src="accessibility.js" defer></script><script>
+/* Forums: the main task (asking) comes first; questions already asked come next; FAQ last */
+(function(){
+  var wrap=document.getElementById('forumsWrap'),faq=document.getElementById('faqSection');
+  if(wrap&&faq&&wrap.parentNode)wrap.parentNode.insertBefore(faq,wrap.nextSibling);
+  var q=document.getElementById('askQ'),f=document.getElementById('askF'),go=document.getElementById('askGo'),er=document.getElementById('askErr');
+  function start(){
+    var t=q.value.trim();er.textContent='';
+    if(t.length<10){er.textContent='Please write your question in at least 10 characters, so people can understand it.';q.focus();return;}
+    if(window.switchForum)window.switchForum(f.value);
+    if(window.openModal){
+      window.openModal(f.value);
+      var ti=document.getElementById('postTitleInput');
+      if(ti){ti.value=t;ti.dispatchEvent(new Event('input',{bubbles:true}));}
+      setTimeout(function(){var b=document.getElementById('postBodyInput');if(b)b.focus();},180);
+    }
+  }
+  go.addEventListener('click',start);
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();start();}});
+  /* floating "Ask a question" button appears when the ask box is out of view */
+  var fab=document.createElement('button');fab.type='button';fab.className='ask-fab';fab.textContent='✍️ Ask a question';
+  fab.onclick=function(){document.getElementById('askFirst').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){q.focus();},400);};
+  document.body.appendChild(fab);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){fab.classList.toggle('show',!en[0].isIntersecting);},{threshold:0}).observe(document.getElementById('askFirst'));
+  }
+})();
+</script>
+</body>      
 </html>

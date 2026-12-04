@@ -8,6 +8,9 @@ Disallow: /admin.html
 Disallow: /resource-admin.html
 Disallow: /generate-icons.html
 Disallow: /generate-maskable-icons.html
+Disallow: /premium-admin.html
+Disallow: /account.html
+Disallow: /share-target.html
 
 # Block common junk/scraper bots
 User-agent: AhrefsBot

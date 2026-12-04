@@ -108,8 +108,10 @@
   <div class="pm-card">
     <h2>What Premium gives you</h2>
     <ul class="inc">
-      <li>✅ <span><b>Unlimited Maths quizzes</b>, Grades 4–9, with step-by-step solutions and streak tracking (free: 2 quizzes a day)</span></li>
-      <li>✅ <span><b>Unlimited Teacher Toolkit exports</b> to Word and PDF (free: 3 a day)</span></li>
+      <li>✅ <span><b>Unlimited Maths quizzes</b>, Grades 4–9, with step-by-step solutions and streak tracking <em>(free: 2 a day)</em></span></li>
+      <li>✅ <span><b>Answers and step-by-step working for past papers</b> (KPSEA, KJSEA, Grade 7–10) <em>(free: 2 papers a day)</em></span></li>
+      <li>✅ <span><b>Unlimited scheme of work and lesson plan generator</b> in the Teacher Toolkit <em>(free: 2 a day)</em></span></li>
+      <li>✅ <span><b>Unlimited Word and PDF exports</b> <em>(free: 3 a day)</em></span></li>
       <li>✅ <span><b>Full Pathway Report PDF</b> for parents: scores, subject combinations, careers, questions for the school</span></li>
       <li>✅ <span><b>Premium Library:</b> 15 printable assessment and record templates, plus exam bundles and papers as we add them</span></li>
       <li>✅ <span><b>Ad-free browsing</b> on this site</span></li>
@@ -123,12 +125,12 @@
     <p class="muted">Pay once for the time you choose. There is no automatic renewal, so nothing is taken from you later.</p>
   </div>
 
-  <div class="pm-card">
+  <div class="pm-card" id="howto">
     <h2>How to pay with M-Pesa</h2>
     <ol class="steps">
       <li>Choose your plan above.</li>
-      <li>On your phone open <b>M-Pesa → Lipa na M-Pesa → Pochi la Biashara</b>. (You can also use <b>Send Money</b> to the same number.)</li>
-      <li>Enter this Pochi la Biashara number, then the amount shown: <div class="till">Pochi la Biashara: <b id="till">…</b><br><span id="tillName" class="muted"></span><br>Amount: <b id="amt">KSh 0</b></div></li>
+      <li>On your phone open <b>M-Pesa → Lipa na M-Pesa → Pochi la Biashara</b>.</li>
+      <li>Enter this Pochi la Biashara number, then the amount shown: <div class="till">Pochi number: <b id="till">…</b><br><span id="tillName" class="muted"></span><br>Amount: <b id="amt">KSh 0</b></div></li>
       <li>You will get an M-Pesa message with a <b>confirmation code</b> (10 letters and numbers, like <i>QGH7ABC123</i>). Type it below.</li>
       <li>We check your payment against our M-Pesa statement and switch Premium on. This is done by hand, usually within a day.</li>
     </ol>
@@ -174,8 +176,8 @@ import { doc, setDoc, collection, query, where, getDocs, serverTimestamp }
 
 /* ⚠️ EDIT THESE THREE THINGS ───────────────────────────── */
 const PAY = {
-  till: '0799188900',          // your M-Pesa Till (Buy Goods) number
-  name: 'Ronny Muliuki'   // the name people will see when they pay
+  till: '0799188900',                      // your Pochi la Biashara number
+  name: 'Ronny Mwenda (Pochi la Biashara)' // the name people will see when they pay
 };
 const PLANS = [                             // change prices here any time
   { id: 'month', label: '1 Month',          price: 99,  note: 'Try it' },
@@ -221,7 +223,10 @@ async function loadPayments() {
 watchPremium(info => {
   USER = info.user;
   const st = $('state');
-  if (info.premium) {
+  if (info.admin) {
+    st.innerHTML = '<div class="banner">👑 <b>Owner account.</b> Every Premium feature is unlocked for you, free and with no limits. The payment section below is hidden because you do not need to pay.</div>';
+    $('buy').style.display = 'none'; $('howto').style.display = 'none';
+  } else if (info.premium) {
     st.innerHTML = `<div class="banner">⭐ You are Premium${info.until ? ' until <b>' + fmt(info.until) + '</b>' : ''}. Thank you for supporting CBC Best! You can renew below at any time.</div>`;
   } else if (USER) {
     st.innerHTML = `<div class="banner">Signed in as ${esc(USER.email || '')}. You are on the Free plan.</div>`;
@@ -261,7 +266,6 @@ $('payForm').addEventListener('submit', async e => {
 const mb = $('mobileMenuBtn'), nl = $('navLinks');
 mb.addEventListener('click', () => { const o = nl.classList.toggle('show'); mb.textContent = o ? '✕ Close' : '☰ Menu'; });
 </script>
-<script src="site-header.js" defer></script>
 <script src="site-header.js" defer></script>
 <script src="accessibility.js" defer></script>
 <script src="cookie-consent.js" defer></script>

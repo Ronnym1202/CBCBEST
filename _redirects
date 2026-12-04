@@ -21,6 +21,12 @@
 /blog                          /blog.html                          200
 /about                         /about-contact.html                 200
 /contact                       /about-contact.html                 200
+/quizzes                       /quizzes.html                       200
+/premium                       /premium.html                       200
+/pathway-finder                /pathway-finder.html                200
+/teacher-toolkit               /teacher-toolkit.html               200
+/premium-library               /premium-library.html               200
+/past-papers                   /past-papers-revision.html          200
 
 # ── Catch-all 404 (must be last) ────────────
 /*  /404.html  404

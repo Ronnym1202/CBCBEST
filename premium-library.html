@@ -178,7 +178,7 @@
 
   function openTpl(i) {
     var x = TPL[i]; CUR = x;
-    var h = '<h3>' + esc(x.t.toUpperCase()) + '</h3><div class="sub">CBC Best · cbcbest.netlify.app</div>' +
+    var h = '<h3>' + esc(x.t.toUpperCase()) + '</h3>' +
       '<table class="meta"><tr><td>School: ____________________</td><td>Teacher: ____________________</td></tr>' +
       '<tr><td>Class / Grade: ______________</td><td>Subject: ____________________</td></tr>' +
       '<tr><td>Strand / Topic: _____________</td><td>Date: ________  Term: ______</td></tr></table>' +
@@ -186,8 +186,7 @@
     for (var r = 0; r < x.rows; r++) {
       h += '<tr>' + x.cols.map(function () { return '<td contenteditable="true" style="border:1px solid #888;height:28px">&nbsp;</td>'; }).join('') + '</tr>';
     }
-    h += '</tbody></table>' + (x.note ? '<div class="note">' + esc(x.note) + '</div>' : '') +
-         '<div class="foot">Template by Ronny Mwenda, CBC Best Premium. For classroom use.</div>';
+    h += '</tbody></table>' + (x.note ? '<div class="note">' + esc(x.note) + '</div>' : '');
     $('tplArea').innerHTML = h; $('vTitle').textContent = x.t;
     $('viewer').hidden = false; $('viewer').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -197,7 +196,7 @@
     var st = $('pgStyle');
     if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
     st.textContent = '@page{size:A4 ' + (CUR.cols.length > 6 ? 'landscape' : 'portrait') + ';margin:12mm}';
-    var old = document.title; document.title = 'CBC_' + CUR.t.replace(/[^\w]+/g, '_');
+    var old = document.title; document.title = CUR.t.replace(/[^\w]+/g, '_');
     window.print(); setTimeout(function () { document.title = old; }, 1000);
   });
   $('bWord').addEventListener('click', function () {
@@ -211,30 +210,47 @@
       'h3{text-align:center;color:#0B1F2E}.sub,.foot{text-align:center;color:#666;font-size:9pt}</style></head><body><div class="WordSection1">' + body + '</div></body></html>';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
-    a.download = 'CBC_' + CUR.t.replace(/[^\w]+/g, '_') + '.doc';
+    a.download = CUR.t.replace(/[^\w]+/g, '_') + '.doc';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   });
 
   /* ───── premium files from Firestore ───── */
   var CATS = [['all','All'],['exam','Exam papers'],['scheme','Schemes'],['notes','Notes'],['other','Other']];
+  var BUILTIN = [
+    { category: 'exam', title: 'Past papers with answers and working (2025 and 2026)', grade: 'Grade 7 to 10', subject: 'Mathematics and Science', href: 'resources.html#pastPapersSection', cta: 'Open papers' },
+    { category: 'exam', title: 'KPSEA and KJSEA practice papers, all subjects', grade: 'Grade 6 to 9', subject: 'All subjects', href: 'past-papers-revision.html', cta: 'Open papers' },
+    { category: 'scheme', title: 'Scheme of work generator', grade: 'Any grade', subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a scheme' },
+    { category: 'scheme', title: 'Lesson plan generator', grade: 'Any grade', subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a lesson plan' },
+    { category: 'notes', title: 'Student notes and community resources', grade: 'Grade 4 to 12', subject: 'All subjects', href: 'resources.html', cta: 'Open resources' },
+    { category: 'other', title: 'Maths quizzes with step-by-step solutions', grade: 'Grade 4 to 9', subject: 'Mathematics', href: 'quizzes.html', cta: 'Start a quiz' },
+    { category: 'other', title: 'Pathway Finder and parent report (PDF)', grade: 'Grade 7 to 9', subject: 'Guidance', href: 'pathway-finder.html', cta: 'Find my pathway' }
+  ];
   function safe(u) { return typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : ''; }
   function renderFiles() {
     $('fileTabs').innerHTML = CATS.map(function (c) {
       return '<button type="button" class="tab" data-c="' + c[0] + '" aria-pressed="' + (CAT === c[0]) + '">' + c[1] + '</button>';
     }).join('');
     if (!PREMIUM) { $('fileGrid').innerHTML = '<p class="muted">🔒 Premium members can see and open the exam bundles and papers here.</p>'; return; }
-    var list = FILES.filter(function (f) { return CAT === 'all' || f.category === CAT; });
-    if (!list.length) { $('fileGrid').innerHTML = '<p class="muted">Nothing here yet. New files are added regularly.</p>'; return; }
-    $('fileGrid').innerHTML = list.map(function (f) {
+    var ALL = BUILTIN.concat(FILES);
+    var list = ALL.filter(function (f) { return CAT === 'all' || f.category === CAT; });
+    var lab = { all: 'All', exam: 'Exam papers', scheme: 'Schemes', notes: 'Notes', other: 'Other' };
+    $('fileTabs').innerHTML = CATS.map(function (c) {
+      var n = ALL.filter(function (f) { return c[0] === 'all' || f.category === c[0]; }).length;
+      return '<button type="button" class="tab" data-c="' + c[0] + '" aria-pressed="' + (CAT === c[0]) + '">' + c[1] + ' (' + n + ')</button>';
+    }).join('');
+    if (!list.length) { $('fileGrid').innerHTML = '<p class="muted">Nothing in this group yet. New files are added regularly.</p>'; return; }
+    $('fileGrid').innerHTML = '<p class="muted" style="grid-column:1/-1">Showing: <b>' + esc(lab[CAT] || 'All') + '</b> · ' + list.length + ' item' + (list.length === 1 ? '' : 's') + '</p>' + list.map(function (f) {
       var u = safe(f.fileURL);
+      var act = f.href ? '<a class="btn dark" href="' + esc(f.href) + '">' + esc(f.cta || 'Open') + ' →</a>'
+        : (u ? '<a class="btn dark" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Open file</a>' : '<span class="muted">Link unavailable</span>');
       return '<div class="card"><span class="tag">' + esc(f.category || 'file') + '</span><h3>' + esc(f.title) + '</h3>' +
-        '<p>' + esc([f.grade, f.subject].filter(Boolean).join(' · ')) + '</p>' +
-        (u ? '<a class="btn dark" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Open file</a>' : '<span class="muted">Link unavailable</span>') + '</div>';
+        '<p>' + esc([f.grade, f.subject].filter(Boolean).join(' · ')) + '</p>' + act + '</div>';
     }).join('');
   }
   $('fileTabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-c]'); if (!b) return; CAT = b.getAttribute('data-c'); renderFiles();
+    var t = $('fileTabs').querySelector('[data-c="' + CAT + '"]'); if (t) t.focus();
   });
 
   function applyState(info) {

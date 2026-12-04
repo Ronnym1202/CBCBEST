@@ -88,6 +88,8 @@
     <button class="tab on" data-t="pay">Payments <span class="badge" id="payBadge" hidden>0</span></button>
     <button class="tab" data-t="users">Users</button>
     <button class="tab" data-t="files">Premium files</button>
+    <button class="tab" data-t="fb">Feedback <span class="badge" id="fbBadge" hidden>0</span></button>
+    <button class="tab" data-t="notify">Notify users</button>
   </div>
   <main>
     <section id="t-pay">
@@ -120,6 +122,34 @@
       <h2 style="margin-top:1.6rem">Files in the library</h2>
       <div id="fileList"></div>
     </section>
+
+    <section id="t-fb" hidden>
+      <h2>Feedback and complaints from visitors</h2>
+      <p style="font-size:.82rem;color:rgba(255,228,196,.55);margin-bottom:1rem">Messages sent with the 💬 Feedback button. Reply by email if the person left one. Mark as done when handled.</p>
+      <div id="fbList"><div class="empty">Loading…</div></div>
+    </section>
+
+    <section id="t-notify" hidden>
+      <h2>Send a notification to all visitors</h2>
+      <p style="font-size:.82rem;color:rgba(255,228,196,.55);margin-bottom:1rem">It appears in the 🔔 bell on every page, and pops up for people who are on the site. Use it for new papers, new quizzes, new features and changes.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="tab" type="button" data-q="0">📄 New past papers</button>
+        <button class="tab" type="button" data-q="1">🧠 New quizzes</button>
+        <button class="tab" type="button" data-q="2">📢 Site improved</button>
+        <button class="tab" type="button" data-q="3">📚 New resources</button>
+      </div>
+      <form class="card" id="nForm">
+        <label for="nTitle">Title (short)</label><input id="nTitle" maxlength="90" placeholder="e.g. New 2026 past papers with answers">
+        <label for="nBody">Message</label><input id="nBody" maxlength="220" placeholder="e.g. Grade 7 to 10 papers now include step-by-step working.">
+        <div class="row2">
+          <div><label for="nType">Type</label><select id="nType"><option value="update">📢 Update</option><option value="paper">📄 Past paper</option><option value="quiz">🧠 Quiz</option><option value="resource">📚 Resource</option><option value="premium">⭐ Premium</option><option value="forum">💬 Forum</option></select></div>
+          <div><label for="nLink">Opens page</label><select id="nLink"><option value="index.html">Home</option><option value="resources.html#pastPapersSection">Past papers (Resources)</option><option value="past-papers-revision.html">KPSEA/KJSEA papers</option><option value="quizzes.html">Quizzes</option><option value="teacher-toolkit.html">Teacher Toolkit</option><option value="pathway-finder.html">Pathway Finder</option><option value="premium-library.html">Premium Library</option><option value="forums.html">Forums</option><option value="premium.html">Premium</option><option value="blog.html">News</option></select></div>
+        </div>
+        <button class="btn gold" style="margin-top:1rem" type="submit">Send notification</button>
+      </form>
+      <h2 style="margin-top:1.6rem">Recent notifications</h2>
+      <div id="nList"></div>
+    </section>
   </main>
 </div>
 <div id="toast"></div>
@@ -128,7 +158,7 @@
 import { auth, db, checkAdmin, isActive } from './cbc-premium.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
-import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp }
+import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -153,14 +183,67 @@ let started = false;
 onAuthStateChanged(auth, async user => {
   const admin = !!user && await checkAdmin(user);
   $('login').hidden = !!user; $('denied').hidden = !(user && !admin); $('app').hidden = !admin;
-  if (admin) { $('who').textContent = user.email; if (!started) { started = true; listenPayments(); listenFiles(); loadUsers(); } }
+  if (admin) { $('who').textContent = user.email; if (!started) { started = true; listenPayments(); listenFiles(); loadUsers(); listenFeedback(); listenNotes(); } }
 });
 
 /* ── tabs ── */
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
-  ['pay', 'users', 'files'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+document.querySelectorAll('.tabs .tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs .tab').forEach(x => x.classList.toggle('on', x === b));
+  ['pay', 'users', 'files', 'fb', 'notify'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
 }));
+
+/* ── feedback inbox ── */
+const FB_ICON = { suggestion: '💡', complaint: '😞', bug: '🐞', praise: '❤️' };
+function listenFeedback() {
+  onSnapshot(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100)), snap => {
+    const f = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const n = f.filter(x => x.status !== 'done').length;
+    $('fbBadge').hidden = !n; $('fbBadge').textContent = n;
+    $('fbList').innerHTML = f.length ? f.map(x => `<div class="card ${x.status === 'done' ? '' : 'pend'}">
+      <div class="top"><b>${FB_ICON[x.type] || '💬'} ${esc(x.type || 'message')}</b><span class="pill p">${x.status === 'done' ? 'done' : 'new'}</span></div>
+      <p style="margin:.5rem 0;line-height:1.6;white-space:pre-wrap">${esc(x.message)}</p>
+      <div class="meta"><span>📄 ${esc(x.page || '')}</span><span>🕐 ${x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('en-KE') : ''}</span>${x.contact ? `<span>✉️ ${esc(x.contact)}</span>` : ''}</div>
+      <div class="acts">${x.status === 'done' ? '' : `<button class="btn gold" data-fd="${esc(x.id)}">✅ Mark done</button>`}<button class="btn red" data-fx="${esc(x.id)}">🗑 Delete</button></div></div>`).join('') : '<div class="empty">No feedback yet.</div>';
+  }, e => console.error(e));
+}
+$('fbList').addEventListener('click', async e => {
+  const d = e.target.closest('[data-fd]'), x = e.target.closest('[data-fx]');
+  try {
+    if (d) { await updateDoc(doc(db, 'feedback', d.dataset.fd), { status: 'done' }); toast('Marked as done.'); }
+    if (x && confirm('Delete this message?')) { await deleteDoc(doc(db, 'feedback', x.dataset.fx)); toast('Deleted.'); }
+  } catch (err) { toast('Could not do that: ' + err.message); }
+});
+
+/* ── notifications ── */
+const QUICK = [
+  ['New past papers added 📄', 'Fresh practice papers with step-by-step answers are now on the site.', 'paper', 'resources.html#pastPapersSection'],
+  ['New quizzes added 🧠', 'More Maths quizzes with full solutions. Try one today.', 'quiz', 'quizzes.html'],
+  ['CBC Best has been improved 📢', 'We made the site faster and easier to use. Tell us what you think with the Feedback button.', 'update', 'index.html'],
+  ['New resources uploaded 📚', 'New schemes of work, notes and lesson plans are available.', 'resource', 'resources.html']
+];
+document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+  const q = QUICK[+b.dataset.q];
+  $('nTitle').value = q[0]; $('nBody').value = q[1]; $('nType').value = q[2]; $('nLink').value = q[3];
+}));
+$('nForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('nTitle').value.trim(), body = $('nBody').value.trim();
+  if (title.length < 5) { toast('Please type a title.'); return; }
+  try {
+    await addDoc(collection(db, 'notifications'), { title, body, type: $('nType').value, link: $('nLink').value, createdAt: serverTimestamp() });
+    $('nForm').reset(); toast('🔔 Notification sent to everyone.');
+  } catch (err) { toast('Could not send: ' + err.message); }
+});
+function listenNotes() {
+  onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(30)), snap => {
+    $('nList').innerHTML = snap.docs.length ? snap.docs.map(d => { const x = d.data(); return `<div class="card"><div class="top"><b>${esc(x.title)}</b><span class="pill p">${esc(x.type || 'update')}</span></div>
+      <div class="meta"><span>${esc(x.body || '')}</span></div><div class="acts"><button class="btn red" data-nx="${esc(d.id)}">🗑 Delete</button></div></div>`; }).join('') : '<div class="empty">None yet.</div>';
+  }, e => console.error(e));
+}
+$('nList').addEventListener('click', async e => {
+  const x = e.target.closest('[data-nx]'); if (!x || !confirm('Delete this notification?')) return;
+  try { await deleteDoc(doc(db, 'notifications', x.dataset.nx)); toast('Deleted.'); } catch (err) { toast('Could not delete.'); }
+});
 
 /* ── activate Premium for a user (extends if already active) ── */
 async function activate(uid, days) {

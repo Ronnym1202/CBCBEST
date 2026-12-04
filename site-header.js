@@ -90,4 +90,11 @@
     pb.type = 'module'; pb.src = 'premium-banner.js';
     document.head.appendChild(pb);
   }
+
+  /* Feedback panel, notifications bell, first-visit guide, SEO helper (not on admin pages) */
+  if (!/admin|404|offline/.test(file)) {
+    var sx = document.createElement('script');
+    sx.type = 'module'; sx.src = 'site-extras.js';
+    document.head.appendChild(sx);
+  }
 })();

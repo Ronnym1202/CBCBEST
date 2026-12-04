@@ -425,7 +425,7 @@ function genScheme(){
   const html = `<h3>SCHEME OF WORK</h3><div class="sub">${esc(subject)} · ${esc(grade)} · ${esc(val('s_term'))} ${esc(val('s_year'))}</div>` +
     metaTable(meta) +
     table(['Wk','Lsn','Topic / Sub-strand','Specific Learning Outcomes','Learning Experiences','Assessment','Resources','Remarks'], rows) +
-    `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app · Edit to suit your class and the official KICD design.</div>`;
+    (window.CBC_PREMIUM ? '' : `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app · Edit to suit your class and the official KICD design.</div>`);
   showDoc(html, 'scheme');
 }
 
@@ -488,7 +488,7 @@ function genLesson(){
       table(['Question','Response'], [
         ['Were the outcomes met? (Yes / Partially / No)',''], ['Most effective phase',''],
         ['Most common misconception observed',''], ['Learners needing follow-up',''], ['Action for the next lesson','']]) +
-    `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app</div>`;
+    (window.CBC_PREMIUM ? '' : `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app</div>`);
   showDoc(html, 'lesson');
 }
 
@@ -592,7 +592,7 @@ h3{text-align:center;font-size:15pt;color:#0B1F2E} h4{font-size:11pt;color:#0B1F
   const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (lastDoc === 'scheme' ? 'CBC_Scheme_of_Work' : 'CBC_Lesson_Plan') + '.doc';
+  a.download = (lastDoc === 'scheme' ? (window.CBC_PREMIUM ? 'Scheme_of_Work' : 'CBC_Scheme_of_Work') : (window.CBC_PREMIUM ? 'Lesson_Plan' : 'CBC_Lesson_Plan')) + '.doc';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('📄 Word file downloaded.');
@@ -603,7 +603,7 @@ function exportPDF(){
   if (!st){ st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
   st.textContent = `@page{size:A4 ${lastDoc === 'scheme' ? 'landscape' : 'portrait'};margin:12mm}`;
   const old = document.title;
-  document.title = lastDoc === 'scheme' ? 'CBC_Scheme_of_Work' : 'CBC_Lesson_Plan';
+  document.title = (window.CBC_PREMIUM ? '' : 'CBC_') + (lastDoc === 'scheme' ? 'Scheme_of_Work' : 'Lesson_Plan');
   window.print();
   setTimeout(() => { document.title = old; }, 1000);
   toast('In the print window, choose "Save as PDF".');
