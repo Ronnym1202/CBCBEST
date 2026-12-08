@@ -221,7 +221,25 @@
   });
 
   /* ───── calculate ───── */
+  /* Free plan: ONE pathway result per day. Premium and the owner: unlimited. */
+  var USER = null, READY = false;
+  function pfKey() { return 'cbcPF_' + (USER ? USER.uid : 'x') + '_' + new Date().toDateString(); }
+  function pfWall(title, text, btns) {
+    var o = document.createElement('div'); o.id = 'pfWall'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(11,31,46,.8);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = '<div style="background:#fff;color:#1E2F3E;border-radius:18px;max-width:440px;width:100%;padding:26px 22px;text-align:center;font-family:inherit"><div style="font-size:2.3rem">⭐</div><h3 style="margin:8px 0">' + title + '</h3><p style="color:#5a7285;line-height:1.6;margin-bottom:16px">' + text + '</p>' + btns + '<button type="button" id="pfWx" style="margin:4px;border:none;border-radius:40px;padding:12px 22px;font-weight:800;background:#eef2f5;min-height:44px;cursor:pointer">Close</button></div>';
+    document.body.appendChild(o); o.querySelector('#pfWx').onclick = function () { o.remove(); };
+  }
+  function pfUse() { if (!PREMIUM && USER) { try { localStorage.setItem(pfKey(), '1'); } catch (e) {} } }
+  function pfAllowed() {
+    if (PREMIUM) return true;
+    if (!READY) return true;
+    if (!USER) { pfWall('Log in to use the Pathway Finder', 'Create a free account to get <b>1 full pathway result every day</b>.', '<a href="account.html" style="margin:4px;display:inline-block;border-radius:40px;padding:12px 22px;font-weight:800;background:#C9A03D;color:#0B1F2E;text-decoration:none">Log in / Sign up free</a>'); return false; }
+    if (localStorage.getItem(pfKey())) { pfWall('Your free pathway result is used', 'Free members get <b>1 result per day</b>. Go Premium for unlimited results and the parent PDF report, or come back tomorrow.', '<a href="premium.html" style="margin:4px;display:inline-block;border-radius:40px;padding:12px 22px;font-weight:800;background:#C9A03D;color:#0B1F2E;text-decoration:none">See Premium plans</a>'); return false; }
+    return true;
+  }
   $('pfForm').addEventListener('submit', function (e) {
+    if (!pfAllowed()) { e.preventDefault(); return; }
     e.preventDefault();
     var score = { stem: 0, soc: 0, arts: 0 }, firstMissing = -1;
     ST.forEach(function (s, i) {
@@ -241,7 +259,7 @@
     var picked = Array.prototype.map.call($('pfSubj').querySelectorAll('input:checked'), function (x) { return x.value; });
     R = { name: $('pfName').value.trim(), grade: $('pfGrade').value, pct: pct, order: order, subjects: picked,
           close: (pct[order[0]] - pct[order[1]]) <= 12 };
-    render();
+    pfUse(); render();
   });
 
   function bar(k, top) {
@@ -412,7 +430,7 @@
 
   /* ───── Premium check (optional; page works without it) ───── */
   import('./cbc-premium.js').then(function (m) {
-    m.watchPremium(function (info) { PREMIUM = info.premium; updateDl(); });
+    m.watchPremium(function (info) { PREMIUM = info.premium; USER = info.user; READY = true; updateDl(); });
   }).catch(function () {});
 
   /* mobile menu */

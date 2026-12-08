@@ -5,7 +5,7 @@
 // ============================================
 
 // ⚠️ Change this number every time you update site files (v6, v7 ...)
-const CACHE_NAME = 'cbcbest-v10';
+const CACHE_NAME = 'cbcbest-v11';
 const OFFLINE_PAGE = '/404.html';
 
 // Pages and files to pre-cache on install
@@ -29,6 +29,10 @@ const PRECACHE_URLS = [
   '/site-extras.js',
   '/member-dashboard.js',
   '/papers-data.js',
+  '/papers-bank.js',
+  '/mobile.css',
+  '/tools.html',
+  '/paper-library.html',
   '/pathway-finder.html',
   '/premium.html',
   '/premium-library.html',
@@ -122,4 +126,25 @@ self.addEventListener('fetch', event => {
         });
     })
   );
+});
+
+
+// ── PUSH: phone alerts that arrive even when the site is closed ──
+self.addEventListener('push', event => {
+  let d = {};
+  try { const p = event.data ? event.data.json() : {}; d = p.data || p.notification || p; } catch (e) {}
+  const title = d.title || 'CBC Best';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || 'Something new on CBC Best', icon: '/images/icon-192.png', badge: '/images/icon-192.png',
+    data: { link: d.link || 'index.html' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const link = (event.notification.data && event.notification.data.link) || 'index.html';
+  const url = new URL(link, self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.split('#')[0] === url.split('#')[0] && 'focus' in c) return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });

@@ -2,7 +2,7 @@
    Adds the 2025/2026 practice papers and the "Answers & Workings" button.
    Free rule: logged-in members see 2 answer sheets per day. Premium/owner: unlimited. */
 import { watchPremium } from './cbc-premium.js';
-import { NEW_PAPERS } from './papers-data.js';
+import { ALL_PAPERS as NEW_PAPERS } from './papers-bank.js';
 
 var FREE_PER_DAY = 2;
 var state = { ready: false, user: null, premium: false };

@@ -3,17 +3,20 @@
 # Ronny Mwenda (Ronny Best) · https://cbcbest.netlify.app
 # ============================================
 
-# ============================================
-# BUILD SETTINGS
-# ============================================
 [build]
   publish = "."
 
 [build.environment]
-  NODE_VERSION = "18"
+  NODE_VERSION = "20"
+
+# Phone-alert function (netlify/functions/send-push.js)
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin"]
 
 # ============================================
-# SECURITY & PERFORMANCE HEADERS
+# SECURITY HEADERS (all pages)
 # ============================================
 [[headers]]
   for = "/*"
@@ -22,61 +25,76 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=15768000; includeSubDomains"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.googleapis.com https://*.googleapis.com https://cdnjs.cloudflare.com https://pagead2.googlesyndication.com https://fonts.googleapis.com https://*.firebaseapp.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.anthropic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.adtrafficquality.google wss://*.firebaseio.com; frame-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://cbc-best.firebaseapp.com https://*.adtrafficquality.google https://www.google.com;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.googleapis.com https://*.googleapis.com https://cdnjs.cloudflare.com https://pagead2.googlesyndication.com https://fonts.googleapis.com https://*.firebaseapp.com https://*.adtrafficquality.google https://translate.google.com https://translate.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://www.gstatic.com https://translate.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://*.adtrafficquality.google https://translate.google.com https://formsubmit.co wss://*.firebaseio.com; frame-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://cbc-best.firebaseapp.com https://*.adtrafficquality.google https://www.google.com https://translate.google.com;"
 
-# HTML - no caching (always serve fresh content)
+# ============================================
+# CACHING - visitors always get updates automatically
+# "must-revalidate" = the browser asks Netlify "has this changed?"
+# every time. If not, it uses its saved copy (fast). If yes, it
+# downloads the new one at once.
+# ============================================
 [[headers]]
   for = "/*.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# ============================================
-# CACHE HEADERS FOR STATIC ASSETS
-# ============================================
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
-# Images - 1 year (immutable)
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Images - 1 day (so a replaced picture shows up the next day)
 [[headers]]
   for = "/*.png"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/*.jpg"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/*.jpeg"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/*.webp"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/*.svg"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/*.ico"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=86400"
 
-# CSS & JS - 1 month
-[[headers]]
-  for = "/*.css"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-[[headers]]
-  for = "/*.js"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-# Fonts - 1 year
+# Fonts - 1 year (they never change)
 [[headers]]
   for = "/*.woff"
   [headers.values]
@@ -87,24 +105,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# PWA manifest & service worker - always fresh
-[[headers]]
-  for = "/manifest.json"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
-
-[[headers]]
-  for = "/sw.js"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
-
 [[headers]]
   for = "/ads.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
     Cache-Control = "public, max-age=3600"
-    
-# XSL stylesheet - required for styled sitemap to render in browser
+
+# XSL stylesheet - required for the styled sitemap to render in the browser
 [[headers]]
   for = "/*.xsl"
   [headers.values]
@@ -122,14 +129,14 @@
 # REDIRECTS
 # ============================================
 
-# WWW → non-WWW (must come first)
+# WWW -> non-WWW (must come first)
 [[redirects]]
   from = "https://www.cbcbest.netlify.app/*"
   to = "https://cbcbest.netlify.app/:splat"
   status = 301
   force = true
 
-# Clean URLs (extensionless → .html)
+# Clean URLs (extensionless -> .html)
 [[redirects]]
   from = "/pathways"
   to = "/pathways.html"
@@ -178,6 +185,16 @@
 [[redirects]]
   from = "/blog"
   to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/tools"
+  to = "/tools.html"
+  status = 200
+
+[[redirects]]
+  from = "/paper-library"
+  to = "/paper-library.html"
   status = 200
 
 [[redirects]]

@@ -77,3 +77,16 @@ export async function listPremiumFiles() {
   const s = await getDocs(collection(db, 'premiumfiles'));
   return s.docs.map(d => ({ id: d.id, ...d.data() }));
 }
+
+
+/* Owner only: send a phone alert (push) to everyone who turned alerts on.
+   Needs the Netlify function netlify/functions/send-push.js (see setup notes). */
+export async function sendPush(title, body, link) {
+  try {
+    const u = auth.currentUser; if (!u) return { ok: false, error: 'not signed in' };
+    const token = await u.getIdToken();
+    const r = await fetch('/.netlify/functions/send-push', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ title, body, link }) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+}

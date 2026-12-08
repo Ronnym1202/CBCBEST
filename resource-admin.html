@@ -310,7 +310,8 @@ import { getFirestore, collection, doc, updateDoc, deleteDoc, addDoc, serverTime
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
-import { checkAdmin } from './cbc-premium.js';
+import { checkAdmin, sendPush } from './cbc-premium.js';
+async function notifyAll(o) { await addDoc(collection(db, 'notifications'), o); try { await sendPush(o.title, o.body, o.link); } catch (e) {} }
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1seov0YM0ysvqGMkcrxqPcYhAk7K3IJo",
@@ -465,7 +466,7 @@ window.approvePaper = async function(id) {
   try {
     await updateDoc(doc(db, 'pastpapers', id), { status: 'approved' });
     const p = allPapers.find(x => x.id === id);
-    try { await addDoc(collection(db, 'notifications'), { title: 'New past paper: ' + ((p && p.title) || 'added').slice(0, 70), body: ((p && [p.grade, p.subject, p.year].filter(Boolean).join(' · ')) || 'Now on the Resources page.'), type: 'paper', link: 'resources.html#pastPapersSection', createdAt: serverTimestamp() }); } catch (n) {}
+    try { await notifyAll({ title: 'New past paper: ' + ((p && p.title) || 'added').slice(0, 70), body: ((p && [p.grade, p.subject, p.year].filter(Boolean).join(' · ')) || 'Now on the Resources page.'), type: 'paper', link: 'resources.html#pastPapersSection', createdAt: serverTimestamp() }); } catch (n) {}
     showToast('✅ Past paper approved. Visitors were notified.');
   }
   catch (e) { showToast('⚠️ Failed to approve.'); }
@@ -577,7 +578,7 @@ window.approveResource = async function(id) {
   try {
     await updateDoc(doc(db, 'resources', id), { status: 'approved' });
     const r = allResources.find(x => x.id === id);
-    try { await addDoc(collection(db, 'notifications'), { title: 'New resource: ' + ((r && r.title) || 'added').slice(0, 70), body: ((r && [r.grade, r.subject].filter(Boolean).join(' · ')) || 'Now available on the Resources page.'), type: 'resource', link: 'resources.html', createdAt: serverTimestamp() }); } catch (n) {}
+    try { await notifyAll({ title: 'New resource: ' + ((r && r.title) || 'added').slice(0, 70), body: ((r && [r.grade, r.subject].filter(Boolean).join(' · ')) || 'Now available on the Resources page.'), type: 'resource', link: 'resources.html', createdAt: serverTimestamp() }); } catch (n) {}
     showToast('✅ Resource approved and now live! Visitors were notified.');
   } catch(e) { showToast('⚠️ Failed to approve.'); }
 };

@@ -308,7 +308,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp
 const val = id => ($(id) ? $(id).value.trim() : '');
 let lastDoc = 'scheme';
 const FREE_LIMIT = 3;      /* exports per day */
-const GEN_LIMIT = 2;       /* schemes + lesson plans per day */
+const GEN_LIMIT = 1;       /* schemes + lesson plans per day */
 
 function toast(msg){
   const t = $('tkToast'); t.textContent = msg; t.classList.add('show');

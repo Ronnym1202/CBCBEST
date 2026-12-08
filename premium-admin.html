@@ -145,6 +145,7 @@
           <div><label for="nType">Type</label><select id="nType"><option value="update">📢 Update</option><option value="paper">📄 Past paper</option><option value="quiz">🧠 Quiz</option><option value="resource">📚 Resource</option><option value="premium">⭐ Premium</option><option value="forum">💬 Forum</option></select></div>
           <div><label for="nLink">Opens page</label><select id="nLink"><option value="index.html">Home</option><option value="resources.html#pastPapersSection">Past papers (Resources)</option><option value="past-papers-revision.html">KPSEA/KJSEA papers</option><option value="quizzes.html">Quizzes</option><option value="teacher-toolkit.html">Teacher Toolkit</option><option value="pathway-finder.html">Pathway Finder</option><option value="premium-library.html">Premium Library</option><option value="forums.html">Forums</option><option value="premium.html">Premium</option><option value="blog.html">News</option></select></div>
         </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:.9rem;font-size:.88rem"><input type="checkbox" id="nPush" checked style="width:auto"> Also send a phone alert (works when the site is closed, for people who turned alerts on)</label>
         <button class="btn gold" style="margin-top:1rem" type="submit">Send notification</button>
       </form>
       <h2 style="margin-top:1.6rem">Recent notifications</h2>
@@ -155,7 +156,7 @@
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, checkAdmin, isActive } from './cbc-premium.js';
+import { auth, db, checkAdmin, isActive, sendPush } from './cbc-premium.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
 import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit }
@@ -204,7 +205,7 @@ function listenFeedback() {
       <p style="margin:.5rem 0;line-height:1.6;white-space:pre-wrap">${esc(x.message)}</p>
       <div class="meta"><span>📄 ${esc(x.page || '')}</span><span>🕐 ${x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('en-KE') : ''}</span>${x.contact ? `<span>✉️ ${esc(x.contact)}</span>` : ''}</div>
       <div class="acts">${x.status === 'done' ? '' : `<button class="btn gold" data-fd="${esc(x.id)}">✅ Mark done</button>`}<button class="btn red" data-fx="${esc(x.id)}">🗑 Delete</button></div></div>`).join('') : '<div class="empty">No feedback yet.</div>';
-  }, e => console.error(e));
+  }, e => { console.error(e); $('fbList').innerHTML = '<div class="empty">⚠️ Could not read the feedback: ' + esc(e.message) + '<br>Open Firebase → Firestore → Rules, paste the newest rules (with the feedback and notifications blocks) and press Publish. Also check that you are signed in as the owner.</div>'; });
 }
 $('fbList').addEventListener('click', async e => {
   const d = e.target.closest('[data-fd]'), x = e.target.closest('[data-fx]');
@@ -231,7 +232,9 @@ $('nForm').addEventListener('submit', async e => {
   if (title.length < 5) { toast('Please type a title.'); return; }
   try {
     await addDoc(collection(db, 'notifications'), { title, body, type: $('nType').value, link: $('nLink').value, createdAt: serverTimestamp() });
-    $('nForm').reset(); toast('🔔 Notification sent to everyone.');
+    let msg = '🔔 Notification sent to everyone.';
+    if ($('nPush').checked) { const r = await sendPush(title, body, $('nLink').value); msg += r && r.ok ? ' Phone alerts sent to ' + r.sent + ' device(s).' : ' (Phone alerts are not set up yet.)'; }
+    $('nForm').reset(); toast(msg);
   } catch (err) { toast('Could not send: ' + err.message); }
 });
 function listenNotes() {
@@ -358,6 +361,7 @@ $('fileList').addEventListener('click', async e => {
   if (!confirm('Delete this file from the library?')) return;
   try { await deleteDoc(doc(db, 'premiumfiles', b.dataset.f)); toast('Deleted.'); } catch (_) { toast('⚠️ Failed.'); }
 });
+if (location.hash === '#fb') { const t = document.querySelector('[data-t="fb"]'); if (t) t.click(); }
 </script>
 </body>
 </html>

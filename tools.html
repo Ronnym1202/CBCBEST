@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en-KE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B1F2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CBC Best">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+
+  <title>Free File Tools — Compress, Merge, Split, Convert PDF, Word, Images | CBC Best</title>
+  <meta name="description" content="Free online file tools for teachers and learners: compress PDF and images, merge and split PDF, PDF to Word, Word to PDF, images to PDF, Excel to CSV, ZIP, QR codes and study tools. Files never leave your device.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://cbcbest.netlify.app/tools.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources.css">
+
+  <style>
+[hidden]{display:none!important}
+.tw{max-width:1100px;margin:0 auto}
+.note{background:#fff8e6;border:1px solid rgba(201,160,61,.4);border-radius:14px;padding:12px 16px;font-size:.88rem;line-height:1.6;color:#3b3b3b}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
+.chip{background:#fff;border:1.5px solid rgba(11,31,46,.14);border-radius:40px;padding:9px 16px;font:700 .85rem var(--font);cursor:pointer;color:var(--muted);min-height:44px}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tc{background:#fff;border:1.5px solid rgba(11,31,46,.08);border-radius:18px;padding:1rem;text-align:left;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);min-height:120px}
+.tc:hover,.tc:focus-visible{border-color:var(--gold);transform:translateY(-2px)}
+.tc .ic{font-size:1.7rem}.tc b{color:var(--navy);font-size:.98rem}.tc span{color:var(--muted);font-size:.8rem;line-height:1.5}
+#ws{background:#fff;border-radius:20px;box-shadow:var(--shadow-md);padding:1.2rem;margin:1.4rem 0;border:2px solid var(--gold)}
+#ws h2{font-size:1.25rem;color:var(--navy);margin-bottom:.3rem}
+.drop{border:2px dashed rgba(11,31,46,.3);border-radius:16px;padding:22px 14px;text-align:center;background:#f8fafc;cursor:pointer;margin:.8rem 0;color:var(--muted);font-weight:600}
+.drop.over{background:#fff8e6;border-color:var(--gold)}
+.fl{list-style:none;margin:.5rem 0;display:grid;gap:6px}
+.fl li{display:flex;align-items:center;gap:8px;background:#f3f6f9;border-radius:10px;padding:6px 10px;font-size:.84rem}
+.fl li span{flex:1;word-break:break-all}
+.ib{background:#fff;border:1px solid rgba(11,31,46,.2);border-radius:8px;min-width:36px;min-height:36px;cursor:pointer}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:.6rem 0}
+.opt label{font-size:.8rem;font-weight:700;color:var(--navy);display:flex;flex-direction:column;gap:4px}
+.opt input,.opt select,.opt textarea,#ws textarea,#ws input[type=text],#ws input[type=number]{padding:10px;border-radius:10px;border:1.5px solid rgba(11,31,46,.18);font:600 .9rem var(--font);width:100%;min-height:44px;background:#fff}
+.b{border:none;border-radius:40px;padding:12px 20px;font:800 .9rem var(--font);cursor:pointer;min-height:46px}
+.b.d{background:var(--navy);color:#fff}.b.g{background:var(--gold);color:var(--navy)}.b.l{background:#fff;color:var(--navy);border:2px solid rgba(11,31,46,.18)}
+.b:disabled{opacity:.5;cursor:not-allowed}
+.pr{height:12px;background:#e6ebf0;border-radius:8px;overflow:hidden;margin:.8rem 0 .3rem}.pr i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.res{display:grid;gap:8px;margin-top:.8rem}
+.res .r{display:flex;gap:10px;align-items:center;background:#edf9f0;border:1px solid #bfe3c9;border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.res .r span{flex:1;min-width:140px;font-size:.86rem;word-break:break-all}
+.err{background:#fdecea;border:1px solid #f1b0a8;color:#8a1f12;border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:.8rem}
+.big{font-size:2.4rem;font-weight:800;color:var(--navy);text-align:center;font-family:var(--mono)}
+.muted{color:var(--muted);font-size:.88rem;line-height:1.65}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+<a href="index.html" class="logo"><div class="logo-icon">CB</div><div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div></a>
+<button class="menu-toggle" id="mobileMenuBtn" type="button">☰ Menu</button>
+<nav class="nav-links" id="navLinks"><a href="index.html">Home</a><a href="premium.html">Premium</a><a href="account.html">My Account</a></nav></div></header>
+<main id="main">
+<section class="page-hero"><div class="container">
+<div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Free Tools</span></div>
+<div class="hero-label">🧰 100% free · no login</div>
+<h1>Free File <em>Tools</em></h1>
+<p class="hero-sub">Compress, merge, split and convert PDF, Word, Excel, images and ZIP files. Everything runs on your own phone or computer, so your files are never uploaded.</p>
+</div></section>
+<div class="container" style="padding:1.6rem 0 4rem"><div class="tw">
+<div class="note"><b>How small can a file get?</b> Scans, photos and image-heavy PDFs often shrink by 80–95% (a 200&nbsp;MB scan can become a few MB). A PDF that is already mostly text is small to begin with and cannot shrink much without changing it. Strong compression lowers picture sharpness a little, so pick the level you need. Big files use your device memory: up to about 300&nbsp;MB works on most computers and about 80&nbsp;MB on phones. For multi-gigabyte files, split them first.</div>
+<div class="chips" id="cats" role="group" aria-label="Tool groups"></div>
+<div class="tg" id="tg"></div>
+<section id="ws" hidden aria-live="polite"></section>
+</div></div>
+</main>
+<footer><div class="container"><div class="footer-bottom" style="border-top:none;padding-top:0"><p>© 2026 CBC Best — Ronny Mwenda</p><p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a></p></div></div></footer>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  var LIB = {
+    pdflib: CDN + 'pdf-lib/1.17.1/pdf-lib.min.js', pdfjs: CDN + 'pdf.js/3.11.174/pdf.min.js',
+    jszip: CDN + 'jszip/3.10.1/jszip.min.js', mammoth: CDN + 'mammoth/1.6.0/mammoth.browser.min.js',
+    xlsx: CDN + 'xlsx/0.18.5/xlsx.full.min.js', jspdf: CDN + 'jspdf/2.5.1/jspdf.umd.min.js',
+    h2c: CDN + 'html2canvas/1.4.1/html2canvas.min.js', qr: CDN + 'qrcode-generator/1.4.4/qrcode.min.js'
+  };
+  var WORKER = CDN + 'pdf.js/3.11.174/pdf.worker.min.js';
+  var loaded = {};
+  function load(k) {
+    if (loaded[k]) return loaded[k];
+    loaded[k] = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = LIB[k]; s.onload = ok;
+      s.onerror = function () { delete loaded[k]; no(new Error('Could not load a helper library. Check your internet connection and try again.')); };
+      document.head.appendChild(s);
+    });
+    return loaded[k];
+  }
+  async function pdfjs() {
+    await load('pdfjs');
+    if (!window.__pdfWorker) {
+      var r = await fetch(WORKER); var b = await r.blob();
+      window.__pdfWorker = URL.createObjectURL(b);
+    }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.__pdfWorker;
+    return window.pdfjsLib;
+  }
+  function mb(n) { return n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function baseName(n) { return n.replace(/\.[^.]+$/, ''); }
+  function canvasBlob(c, type, q) { return new Promise(function (ok) { c.toBlob(ok, type, q); }); }
+  function newCanvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  function ranges(txt, n) {
+    var out = [];
+    String(txt || '').split(',').forEach(function (part) {
+      part = part.trim(); if (!part) return;
+      var m = part.match(/^(\d*)\s*-\s*(\d*)$/);
+      if (m) { var a = m[1] ? +m[1] : 1, b = m[2] ? +m[2] : n; for (var i = Math.max(1, a); i <= Math.min(n, b); i++) out.push(i - 1); }
+      else if (/^\d+$/.test(part) && +part >= 1 && +part <= n) out.push(+part - 1);
+    });
+    return out;
+  }
+  function xmlEsc(s) { return String(s).replace(/[&<>]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; }).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+
+  /* ───────── tool definitions ───────── */
+  var T = [];
+  function tool(o) { T.push(o); }
+
+  tool({ id: 'merge', cat: 'pdf', ic: '🧩', t: 'Merge PDF', d: 'Join several PDFs into one, in the order you choose.', accept: '.pdf,application/pdf', multi: true, min: 2,
+    run: async function (files, o, ui) {
+      await load('pdflib'); var P = PDFLib.PDFDocument, out = await P.create();
+      for (var i = 0; i < files.length; i++) {
+        ui.p(i / files.length, 'Adding ' + files[i].name);
+        var src = await P.load(await files[i].arrayBuffer(), { ignoreEncryption: true });
+        (await out.copyPages(src, src.getPageIndices())).forEach(function (p) { out.addPage(p); });
+      }
+      ui.add('merged.pdf', new Blob([await out.save()], { type: 'application/pdf' }));
+    } });
+
+  tool({ id: 'split', cat: 'pdf', ic: '✂️', t: 'Split / Extract pages', d: 'Keep only some pages, or save every page as its own PDF.', accept: '.pdf,application/pdf', multi: false,
+    opts: '<label>Pages to keep (e.g. 1-3,5,8-)<input type="text" id="o_r" value="1-3"></label><label>Mode<select id="o_m"><option value="keep">One PDF with these pages</option><option value="each">Every page as a separate PDF (ZIP)</option></select></label>',
+    run: async function (files, o, ui) {
+      await load('pdflib'); var P = PDFLib.PDFDocument, src = await P.load(await files[0].arrayBuffer(), { ignoreEncryption: true }), n = src.getPageCount();
+      if (o.m === 'each') {
+        await load('jszip'); var z = new JSZip();
+        for (var i = 0; i < n; i++) { ui.p(i / n, 'Page ' + (i + 1)); var d = await P.create(); (await d.copyPages(src, [i])).forEach(function (p) { d.addPage(p); }); z.file('page-' + (i + 1) + '.pdf', await d.save()); }
+        ui.add(baseName(files[0].name) + '-pages.zip', await z.generateAsync({ type: 'blob' }));
+      } else {
+        var idx = ranges(o.r, n); if (!idx.length) throw new Error('No valid page numbers. This PDF has ' + n + ' pages.');
+        var d2 = await P.create(); (await d2.copyPages(src, idx)).forEach(function (p) { d2.addPage(p); });
+        ui.add(baseName(files[0].name) + '-extract.pdf', new Blob([await d2.save()], { type: 'application/pdf' }));
+      }
+    } });
+
+  tool({ id: 'compress', cat: 'pdf', ic: '🗜️', t: 'Compress PDF', d: 'Make big or scanned PDFs much smaller. Choose how strong.', accept: '.pdf,application/pdf', multi: true,
+    opts: '<label>Compression<select id="o_l"><option value="0">Lossless clean-up (keeps text and quality)</option><option value="1">Light (sharp, smaller)</option><option value="2" selected>Recommended (small, still clear)</option><option value="3">Strong (smallest)</option><option value="4">Extreme (tiny, for sharing on WhatsApp)</option></select></label>',
+    run: async function (files, o, ui) {
+      await load('pdflib'); var P = PDFLib.PDFDocument, lvl = +o.l;
+      var SET = { 1: [1.6, .8], 2: [1.25, .62], 3: [1.0, .45], 4: [.8, .32] };
+      for (var f = 0; f < files.length; f++) {
+        var file = files[f], ab = await file.arrayBuffer(), outBytes;
+        if (lvl === 0) {
+          ui.p(f / files.length, 'Cleaning ' + file.name);
+          var d = await P.load(ab, { ignoreEncryption: true }); d.setProducer(''); d.setCreator('');
+          outBytes = await d.save({ useObjectStreams: true });
+        } else {
+          var lib = await pdfjs(), pdf = await lib.getDocument({ data: ab.slice(0) }).promise, out = await P.create(), n = pdf.numPages;
+          for (var i = 1; i <= n; i++) {
+            ui.p((f + (i - 1) / n) / files.length, file.name + ': page ' + i + ' of ' + n);
+            var page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: SET[lvl][0] * 1.333 });
+            var c = newCanvas(vp.width, vp.height), ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            var jb = await canvasBlob(c, 'image/jpeg', SET[lvl][1]), img = await out.embedJpg(await jb.arrayBuffer());
+            out.addPage([v1.width, v1.height]).drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+            c.width = c.height = 0; page.cleanup();
+          }
+          outBytes = await out.save({ useObjectStreams: true });
+        }
+        if (outBytes.length >= file.size) { ui.note(file.name + ' is already well compressed, so the original is kept (' + mb(file.size) + '). Try a stronger level.'); ui.add(baseName(file.name) + '-original.pdf', new Blob([ab], { type: 'application/pdf' })); }
+        else ui.add(baseName(file.name) + '-compressed.pdf', new Blob([outBytes], { type: 'application/pdf' }), 'Was ' + mb(file.size) + ' → now ' + mb(outBytes.length) + ' (' + Math.round((1 - outBytes.length / file.size) * 100) + '% smaller)');
+      }
+    } });
+
+  tool({ id: 'rotate', cat: 'pdf', ic: '🔄', t: 'Rotate PDF', d: 'Turn all pages sideways or upside down.', accept: '.pdf,application/pdf', multi: false,
+    opts: '<label>Rotate by<select id="o_a"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° anticlockwise</option></select></label>',
+    run: async function (files, o, ui) {
+      await load('pdflib'); var d = await PDFLib.PDFDocument.load(await files[0].arrayBuffer(), { ignoreEncryption: true });
+      d.getPages().forEach(function (p) { p.setRotation(PDFLib.degrees((p.getRotation().angle + +o.a) % 360)); });
+      ui.add(baseName(files[0].name) + '-rotated.pdf', new Blob([await d.save()], { type: 'application/pdf' }));
+    } });
+
+  tool({ id: 'pdf2img', cat: 'convert', ic: '🖼️', t: 'PDF to Images', d: 'Save every PDF page as a JPG or PNG picture.', accept: '.pdf,application/pdf', multi: false,
+    opts: '<label>Format<select id="o_f"><option value="jpg">JPG</option><option value="png">PNG</option></select></label><label>Quality<select id="o_s"><option value="1.5">Normal</option><option value="2.2">High</option></select></label>',
+    run: async function (files, o, ui) {
+      var lib = await pdfjs(); await load('jszip');
+      var pdf = await lib.getDocument({ data: await files[0].arrayBuffer() }).promise, z = new JSZip(), n = pdf.numPages;
+      for (var i = 1; i <= n; i++) {
+        ui.p((i - 1) / n, 'Page ' + i + ' of ' + n);
+        var pg = await pdf.getPage(i), vp = pg.getViewport({ scale: +o.s * 1.333 }), c = newCanvas(vp.width, vp.height), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: x, viewport: vp }).promise;
+        var b = await canvasBlob(c, o.f === 'png' ? 'image/png' : 'image/jpeg', .9); z.file('page-' + i + '.' + o.f, b); c.width = c.height = 0;
+      }
+      ui.add(baseName(files[0].name) + '-images.zip', await z.generateAsync({ type: 'blob' }));
+    } });
+
+  tool({ id: 'img2pdf', cat: 'convert', ic: '📸', t: 'Images to PDF', d: 'Turn photos or scans (JPG, PNG, WEBP) into one PDF.', accept: 'image/*', multi: true,
+    opts: '<label>Page size<select id="o_p"><option value="a4">A4 page (picture centred)</option><option value="img">Same size as the picture</option></select></label>',
+    run: async function (files, o, ui) {
+      await load('pdflib'); var d = await PDFLib.PDFDocument.create();
+      for (var i = 0; i < files.length; i++) {
+        ui.p(i / files.length, files[i].name);
+        var buf = await files[i].arrayBuffer(), img;
+        if (/jpe?g$/i.test(files[i].type) || /\.jpe?g$/i.test(files[i].name)) img = await d.embedJpg(buf);
+        else if (/png$/i.test(files[i].type)) img = await d.embedPng(buf);
+        else { var bm = await createImageBitmap(files[i]), c = newCanvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); img = await d.embedJpg(await (await canvasBlob(c, 'image/jpeg', .92)).arrayBuffer()); }
+        var W = img.width, H = img.height, pw = W, ph = H, dw = W, dh = H, dx = 0, dy = 0;
+        if (o.p === 'a4') { pw = 595; ph = 842; var s = Math.min((pw - 40) / W, (ph - 40) / H); dw = W * s; dh = H * s; dx = (pw - dw) / 2; dy = (ph - dh) / 2; }
+        d.addPage([pw, ph]).drawImage(img, { x: dx, y: dy, width: dw, height: dh });
+      }
+      ui.add('images.pdf', new Blob([await d.save()], { type: 'application/pdf' }));
+    } });
+
+  tool({ id: 'pdf2word', cat: 'convert', ic: '📝', t: 'PDF to Word', d: 'Extract the text of a PDF into an editable Word (.docx) file.', accept: '.pdf,application/pdf', multi: false,
+    run: async function (files, o, ui) {
+      var lib = await pdfjs(); await load('jszip');
+      var pdf = await lib.getDocument({ data: await files[0].arrayBuffer() }).promise, n = pdf.numPages, body = '', total = 0;
+      for (var i = 1; i <= n; i++) {
+        ui.p((i - 1) / n, 'Reading page ' + i + ' of ' + n);
+        var tc = await (await pdf.getPage(i)).getTextContent(), lines = [], last = null, cur = '';
+        tc.items.forEach(function (it) {
+          var y = Math.round(it.transform[5]);
+          if (last !== null && Math.abs(y - last) > 3) { lines.push(cur); cur = ''; }
+          cur += it.str + (it.hasEOL ? ' ' : ''); last = y;
+        });
+        if (cur) lines.push(cur);
+        lines.forEach(function (l) { if (l.trim()) { total += l.length; body += '<w:p><w:r><w:t xml:space="preserve">' + xmlEsc(l) + '</w:t></w:r></w:p>'; } });
+        if (i < n) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      }
+      if (total < 20) throw new Error('This PDF has no selectable text (it looks like a scan or photo). Converting scans needs OCR, which is not available here. Use "PDF to Images" instead.');
+      var z = new JSZip();
+      z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>');
+      ui.add(baseName(files[0].name) + '.docx', await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), 'Text is extracted; complex layouts, tables and pictures are not kept.');
+    } });
+
+  tool({ id: 'word2pdf', cat: 'convert', ic: '📄', t: 'Word to PDF', d: 'Turn a Word (.docx) file into a PDF.', accept: '.docx', multi: false,
+    run: async function (files, o, ui) {
+      await Promise.all([load('mammoth'), load('jspdf'), load('h2c')]);
+      ui.p(.1, 'Reading Word file');
+      var r = await mammoth.convertToHtml({ arrayBuffer: await files[0].arrayBuffer() });
+      var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;padding:56px;background:#fff;color:#000;font:14px/1.6 Arial,sans-serif;box-sizing:border-box';
+      host.innerHTML = '<style>table{border-collapse:collapse}td,th{border:1px solid #444;padding:4px 6px}img{max-width:100%}</style>' + r.value; document.body.appendChild(host);
+      try {
+        ui.p(.4, 'Making pages');
+        var cv = await html2canvas(host, { scale: 2, backgroundColor: '#fff' }), jsPDF = window.jspdf.jsPDF, pdf = new jsPDF('p', 'pt', 'a4');
+        var pw = 595.28, ph = 841.89, ratio = pw / cv.width, pageH = Math.floor(ph / ratio), y = 0, first = true;
+        while (y < cv.height) {
+          var h = Math.min(pageH, cv.height - y), pc = newCanvas(cv.width, h), px = pc.getContext('2d'); px.fillStyle = '#fff'; px.fillRect(0, 0, pc.width, pc.height); px.drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+          if (!first) pdf.addPage(); first = false;
+          pdf.addImage(pc.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, pw, h * ratio); y += h;
+        }
+        ui.add(baseName(files[0].name) + '.pdf', pdf.output('blob'), 'Pages are saved as pictures. For selectable text, open the Word file and use Print → Save as PDF.');
+      } finally { host.remove(); }
+    } });
+
+  tool({ id: 'sheet', cat: 'convert', ic: '📊', t: 'Excel / CSV Converter', d: 'Convert between Excel (.xlsx/.xls), CSV, JSON and HTML table.', accept: '.xlsx,.xls,.csv,.ods,.tsv', multi: false,
+    opts: '<label>Convert to<select id="o_f"><option value="csv">CSV</option><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON</option><option value="html">HTML table</option></select></label>',
+    run: async function (files, o, ui) {
+      await load('xlsx'); var wb = XLSX.read(await files[0].arrayBuffer(), { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], nm = baseName(files[0].name);
+      if (o.f === 'csv') ui.add(nm + '.csv', new Blob([XLSX.utils.sheet_to_csv(ws)], { type: 'text/csv' }));
+      else if (o.f === 'json') ui.add(nm + '.json', new Blob([JSON.stringify(XLSX.utils.sheet_to_json(ws), null, 2)], { type: 'application/json' }));
+      else if (o.f === 'html') ui.add(nm + '.html', new Blob(['<!doctype html><meta charset="utf-8">' + XLSX.utils.sheet_to_html(ws)], { type: 'text/html' }));
+      else ui.add(nm + '.xlsx', new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/octet-stream' }));
+    } });
+
+  tool({ id: 'image', cat: 'images', ic: '🏞️', t: 'Compress / Convert / Resize Images', d: 'Shrink photos to a target size in KB, or change the format.', accept: 'image/*', multi: true,
+    opts: '<label>Format<select id="o_f"><option value="keep">Keep same</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></label><label>Quality (1-100)<input type="number" id="o_q" value="75" min="5" max="100"></label><label>Longest side (px, 0 = keep)<input type="number" id="o_w" value="0" min="0"></label><label>Target size in KB (0 = off)<input type="number" id="o_k" value="0" min="0"></label>',
+    run: async function (files, o, ui) {
+      for (var i = 0; i < files.length; i++) {
+        ui.p(i / files.length, files[i].name);
+        var bm = await createImageBitmap(files[i]), fmt = o.f === 'keep' ? (/png/i.test(files[i].type) ? 'png' : /webp/i.test(files[i].type) ? 'webp' : 'jpg') : o.f;
+        var mime = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : 'image/jpeg', scale = 1, maxS = +o.w || 0;
+        if (maxS && Math.max(bm.width, bm.height) > maxS) scale = maxS / Math.max(bm.width, bm.height);
+        var target = (+o.k || 0) * 1024, q = Math.min(1, Math.max(.05, (+o.q || 75) / 100)), blob, tries = 0;
+        for (;;) {
+          var c = newCanvas(bm.width * scale, bm.height * scale), x = c.getContext('2d'); if (mime === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+          x.drawImage(bm, 0, 0, c.width, c.height);
+          if (target && mime !== 'image/png') {
+            var lo = .05, hi = .95, best = null;
+            for (var k = 0; k < 7; k++) { var mid = (lo + hi) / 2, b = await canvasBlob(c, mime, mid); if (b.size <= target) { best = b; lo = mid; } else hi = mid; }
+            blob = best || await canvasBlob(c, mime, .05);
+          } else blob = await canvasBlob(c, mime, q);
+          if (!target || blob.size <= target || tries > 7) break;
+          scale *= .8; tries++;
+        }
+        ui.add(baseName(files[i].name) + '-small.' + fmt, blob, 'Was ' + mb(files[i].size) + ' → now ' + mb(blob.size));
+      }
+    } });
+
+  tool({ id: 'zip', cat: 'files', ic: '📦', t: 'Create ZIP', d: 'Put many files into one compressed ZIP file.', accept: '*/*', multi: true,
+    run: async function (files, o, ui) {
+      await load('jszip'); var z = new JSZip(); files.forEach(function (f) { z.file(f.name, f); });
+      ui.add('files.zip', await z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 9 } }, function (m) { ui.p(m.percent / 100, 'Zipping'); }));
+    } });
+
+  tool({ id: 'unzip', cat: 'files', ic: '📂', t: 'Open ZIP', d: 'See what is inside a ZIP and download the files.', accept: '.zip', multi: false,
+    run: async function (files, o, ui) {
+      await load('jszip'); var z = await JSZip.loadAsync(files[0]), names = Object.keys(z.files).filter(function (n) { return !z.files[n].dir; });
+      if (!names.length) throw new Error('This ZIP is empty.');
+      for (var i = 0; i < names.length; i++) { ui.p(i / names.length, names[i]); ui.add(names[i].split('/').pop(), await z.files[names[i]].async('blob')); }
+    } });
+
+  /* ───────── study tools (no file needed) ───────── */
+  var STUDY = {
+    level: { cat: 'study', ic: '🎯', t: 'Marks to CBC Level', d: 'Type a score and see EE, ME, AE or BE.',
+      html: '<div class="opt"><label>Marks scored<input type="number" id="s1" value="38" min="0"></label><label>Out of<input type="number" id="s2" value="50" min="1"></label></div><div class="big" id="sOut"></div><p class="muted" id="sTxt" style="text-align:center"></p>',
+      init: function () { function go() { var a = +$('s1').value, b = +$('s2').value || 1, p = Math.round(a / b * 1000) / 10, l = p >= 75 ? ['EE', 'Exceeding Expectations'] : p >= 50 ? ['ME', 'Meeting Expectations'] : p >= 25 ? ['AE', 'Approaching Expectations'] : ['BE', 'Below Expectations']; $('sOut').textContent = p + '% · ' + l[0]; $('sTxt').textContent = l[1]; } $('s1').oninput = $('s2').oninput = go; go(); } },
+    pomo: { cat: 'study', ic: '⏱️', t: 'Study Timer (Pomodoro)', d: '25 minutes focus, 5 minutes rest.',
+      html: '<div class="big" id="pT">25:00</div><p class="muted" id="pM" style="text-align:center">Focus time</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="b d" id="pS" type="button">Start</button><button class="b l" id="pR" type="button">Reset</button></div>',
+      init: function () { var focus = true, left = 1500, iv = null; function show() { $('pT').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); $('pM').textContent = focus ? 'Focus time' : 'Rest time'; }
+        function beep() { try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); setTimeout(function () { o.stop(); }, 400); } catch (e) {} }
+        $('pS').onclick = function () { if (iv) { clearInterval(iv); iv = null; this.textContent = 'Start'; return; } this.textContent = 'Pause'; iv = setInterval(function () { left--; if (left <= 0) { beep(); focus = !focus; left = focus ? 1500 : 300; } show(); }, 1000); };
+        $('pR').onclick = function () { clearInterval(iv); iv = null; focus = true; left = 1500; $('pS').textContent = 'Start'; show(); }; show(); } },
+    unit: { cat: 'study', ic: '📏', t: 'Unit Converter', d: 'Length, mass, volume and temperature.',
+      html: '<div class="opt"><label>Type<select id="uT"><option value="len">Length</option><option value="mas">Mass</option><option value="vol">Volume</option><option value="tmp">Temperature</option></select></label><label>Value<input type="number" id="uV" value="1"></label><label>From<select id="uF"></select></label><label>To<select id="uO"></select></label></div><div class="big" id="uR"></div>',
+      init: function () { var U = { len: { mm: .001, cm: .01, m: 1, km: 1000, inch: .0254, ft: .3048, mile: 1609.344 }, mas: { mg: 1e-6, g: .001, kg: 1, tonne: 1000, lb: .45359237, oz: .0283495 }, vol: { ml: .001, l: 1, 'm³': 1000, 'gallon (US)': 3.78541, cup: .24 }, tmp: { '°C': 1, '°F': 1, K: 1 } };
+        function fill() { var k = Object.keys(U[$('uT').value]).map(function (u) { return '<option>' + u + '</option>'; }).join(''); $('uF').innerHTML = k; $('uO').innerHTML = k; $('uO').selectedIndex = 1; go(); }
+        function go() { var t = $('uT').value, v = +$('uV').value, a = $('uF').value, b = $('uO').value, r; if (t === 'tmp') { var c = a === '°C' ? v : a === '°F' ? (v - 32) * 5 / 9 : v - 273.15; r = b === '°C' ? c : b === '°F' ? c * 9 / 5 + 32 : c + 273.15; } else r = v * U[t][a] / U[t][b]; $('uR').textContent = (Math.round(r * 1e6) / 1e6) + ' ' + b; }
+        $('uT').onchange = fill; ['uV', 'uF', 'uO'].forEach(function (i) { $(i).oninput = $(i).onchange = go; }); fill(); } },
+    qr: { cat: 'study', ic: '🔳', t: 'QR Code Maker', d: 'Make a QR code for a link or text.',
+      html: '<label class="muted">Link or text<input type="text" id="qT" value="https://cbcbest.netlify.app"></label><div id="qO" style="text-align:center;margin:1rem 0"></div><button class="b d" id="qD" type="button">Download PNG</button>',
+      init: function () { load('qr').then(function () { function go() { var q = qrcode(0, 'M'); q.addData($('qT').value || ' '); q.make(); $('qO').innerHTML = q.createImgTag(6, 8); } $('qT').oninput = go; go();
+        $('qD').onclick = function () { var im = $('qO').querySelector('img'); if (!im) return; var a = document.createElement('a'); a.href = im.src; a.download = 'qr-code.png'; a.click(); }; }).catch(function (e) { $('qO').textContent = e.message; }); } },
+    words: { cat: 'study', ic: '🔤', t: 'Word Counter', d: 'Count words, characters and reading time.',
+      html: '<textarea id="wT" rows="7" placeholder="Paste or type your text here"></textarea><p class="muted" id="wO"></p>',
+      init: function () { function go() { var t = $('wT').value, w = (t.trim().match(/\S+/g) || []).length; $('wO').textContent = w + ' words · ' + t.length + ' characters · about ' + Math.max(1, Math.round(w / 200)) + ' min to read'; } $('wT').oninput = go; go(); } },
+    txt2pdf: { cat: 'convert', ic: '🖨️', t: 'Text to PDF', d: 'Type or paste text and save it as a PDF.',
+      html: '<textarea id="tP" rows="9" placeholder="Type or paste your text here"></textarea><button class="b d" id="tPB" type="button" style="margin-top:10px">Make PDF</button>',
+      init: function () { $('tPB').onclick = function () { load('jspdf').then(function () { var d = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), L = d.splitTextToSize($('tP').value || ' ', 500), y = 56; d.setFontSize(12); L.forEach(function (l) { if (y > 790) { d.addPage(); y = 56; } d.text(l, 48, y); y += 17; }); d.save('text.pdf'); }).catch(function (e) { alert(e.message); }); }; } }
+  };
+
+  /* ───────── page ───────── */
+  var CATS = [['all', 'All tools'], ['pdf', 'PDF'], ['convert', 'Convert'], ['images', 'Images'], ['files', 'ZIP files'], ['study', 'Study tools']];
+  var cat = 'all', cur = null, queue = [];
+  var ALL = T.map(function (x) { return { id: x.id, cat: x.cat, ic: x.ic, t: x.t, d: x.d }; });
+  Object.keys(STUDY).forEach(function (k) { var s = STUDY[k]; ALL.push({ id: k, cat: s.cat, ic: s.ic, t: s.t, d: s.d }); });
+
+  function drawCats() { $('cats').innerHTML = CATS.map(function (c) { return '<button type="button" class="chip" data-c="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>'; }).join(''); }
+  function drawGrid() {
+    $('tg').innerHTML = ALL.filter(function (x) { return cat === 'all' || x.cat === cat; }).map(function (x) { return '<button type="button" class="tc" data-t="' + x.id + '"><span class="ic" aria-hidden="true">' + x.ic + '</span><b>' + esc(x.t) + '</b><span>' + esc(x.d) + '</span></button>'; }).join('');
+  }
+  $('cats').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; cat = b.getAttribute('data-c'); drawCats(); drawGrid(); });
+  $('tg').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) openTool(b.getAttribute('data-t')); });
+
+  function openTool(id) {
+    var ws = $('ws'); ws.hidden = false; queue = [];
+    var def = T.filter(function (x) { return x.id === id; })[0];
+    if (!def) { var s = STUDY[id]; cur = null; ws.innerHTML = '<h2>' + s.ic + ' ' + esc(s.t) + '</h2><p class="muted">' + esc(s.d) + '</p>' + s.html; s.init(); }
+    else {
+      cur = def;
+      ws.innerHTML = '<h2>' + def.ic + ' ' + esc(def.t) + '</h2><p class="muted">' + esc(def.d) + ' Your files stay on this device.</p>' +
+        '<label class="drop" id="drop" tabindex="0">Tap to choose ' + (def.multi ? 'files' : 'a file') + ' or drop here<input type="file" id="fi" hidden accept="' + def.accept + '"' + (def.multi ? ' multiple' : '') + '></label>' +
+        '<ul class="fl" id="fl"></ul>' + (def.opts ? '<div class="opt">' + def.opts + '</div>' : '') +
+        '<button class="b g" id="go" type="button" disabled>Start</button> <button class="b l" id="cl" type="button">Close</button>' +
+        '<div class="pr" id="pr" hidden><i id="pb"></i></div><p class="muted" id="pm"></p><div id="out" class="res"></div>';
+      var fi = $('fi'), drop = $('drop');
+      fi.onchange = function () { add(fi.files); fi.value = ''; };
+      drop.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } };
+      ['dragover', 'dragenter'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+      ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+      drop.addEventListener('drop', function (e) { add(e.dataTransfer.files); });
+      $('go').onclick = run; $('cl').onclick = function () { ws.hidden = true; };
+    }
+    ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function add(list) {
+    if (!cur) return; var arr = Array.prototype.slice.call(list);
+    queue = cur.multi ? queue.concat(arr) : arr.slice(0, 1); drawList();
+  }
+  function drawList() {
+    $('fl').innerHTML = queue.map(function (f, i) { return '<li><span>' + esc(f.name) + ' · ' + mb(f.size) + '</span>' + (cur.multi ? '<button class="ib" type="button" data-u="' + i + '" aria-label="Move up">↑</button><button class="ib" type="button" data-d="' + i + '" aria-label="Move down">↓</button>' : '') + '<button class="ib" type="button" data-x="' + i + '" aria-label="Remove">✕</button></li>'; }).join('');
+    $('go').disabled = queue.length < (cur.min || 1);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#fl button'); if (!b || !cur) return; var i;
+    if (b.hasAttribute('data-x')) queue.splice(+b.getAttribute('data-x'), 1);
+    else if (b.hasAttribute('data-u')) { i = +b.getAttribute('data-u'); if (i > 0) queue.splice(i - 1, 0, queue.splice(i, 1)[0]); }
+    else if (b.hasAttribute('data-d')) { i = +b.getAttribute('data-d'); if (i < queue.length - 1) queue.splice(i + 1, 0, queue.splice(i, 1)[0]); }
+    drawList();
+  });
+  async function run() {
+    var o = {}; $('ws').querySelectorAll('[id^="o_"]').forEach(function (el) { o[el.id.slice(2)] = el.value; });
+    var out = $('out'); out.innerHTML = ''; var results = [];
+    var ui = {
+      p: function (f, t) { $('pr').hidden = false; $('pb').style.width = Math.round(f * 100) + '%'; if (t) $('pm').textContent = t; },
+      note: function (t) { out.insertAdjacentHTML('beforeend', '<div class="note">' + esc(t) + '</div>'); },
+      add: function (name, blob, info) {
+        var url = URL.createObjectURL(blob); results.push({ name: name, blob: blob });
+        out.insertAdjacentHTML('beforeend', '<div class="r"><span>✅ <b>' + esc(name) + '</b> · ' + mb(blob.size) + (info ? '<br><small>' + esc(info) + '</small>' : '') + '</span><a class="b d" href="' + url + '" download="' + esc(name) + '">Download</a></div>');
+      }
+    };
+    $('go').disabled = true; $('pm').textContent = 'Working… please keep this page open.'; ui.p(0);
+    try {
+      await cur.run(queue.slice(), o, ui); ui.p(1, 'Done.');
+      if (results.length > 3) {
+        await load('jszip'); var z = new JSZip(); results.forEach(function (r) { z.file(r.name, r.blob); });
+        var zb = await z.generateAsync({ type: 'blob' }); out.insertAdjacentHTML('afterbegin', '<div class="r"><span><b>All files together (ZIP)</b></span><a class="b g" href="' + URL.createObjectURL(zb) + '" download="cbcbest-files.zip">Download all</a></div>');
+      }
+    } catch (e) {
+      $('pm').textContent = ''; $('pr').hidden = true;
+      out.innerHTML = '<div class="err">⚠️ ' + esc(e && e.message ? e.message : 'Something went wrong. The file may be damaged or password-protected.') + '</div>';
+    }
+    $('go').disabled = queue.length < (cur.min || 1);
+  }
+  drawCats(); drawGrid();
+  var mb2 = $('mobileMenuBtn'), nl = $('navLinks'); if (mb2) mb2.addEventListener('click', function () { var o = nl.classList.toggle('show'); mb2.textContent = o ? '✕ Close' : '☰ Menu'; });
+  if (location.hash.length > 1) setTimeout(function () { openTool(location.hash.slice(1)); }, 200);
+})();
+
+</script>
+<script src="site-header.js" defer></script>
+<script src="accessibility.js" defer></script>
+</body>
+</html>

@@ -122,9 +122,10 @@
     <div id="tplScroll"><div id="tplArea"></div></div>
   </div>
 
-  <h2 class="sec">Exam bundles &amp; papers</h2>
-  <p class="muted">Exam papers, marking schemes and bundles added by Ronny. New items appear here as they are added.</p>
-  <div class="tabs" id="fileTabs"></div>
+  <h2 class="sec">Resource centre</h2>
+  <p class="muted">Pick a grade, then a type. Notes show only notes, past papers only past papers, and so on.</p>
+  <div class="tabs" id="gradeTabs" role="group" aria-label="Grade"></div>
+  <div class="tabs" id="fileTabs" role="group" aria-label="Type"></div>
   <div class="grid" id="fileGrid"><p class="muted">Sign in with a Premium account to see the files.</p></div>
 </div>
 </div>
@@ -216,41 +217,56 @@
   });
 
   /* ───── premium files from Firestore ───── */
-  var CATS = [['all','All'],['exam','Exam papers'],['scheme','Schemes'],['notes','Notes'],['other','Other']];
-  var BUILTIN = [
-    { category: 'exam', title: 'Past papers with answers and working (2025 and 2026)', grade: 'Grade 7 to 10', subject: 'Mathematics and Science', href: 'resources.html#pastPapersSection', cta: 'Open papers' },
-    { category: 'exam', title: 'KPSEA and KJSEA practice papers, all subjects', grade: 'Grade 6 to 9', subject: 'All subjects', href: 'past-papers-revision.html', cta: 'Open papers' },
-    { category: 'scheme', title: 'Scheme of work generator', grade: 'Any grade', subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a scheme' },
-    { category: 'scheme', title: 'Lesson plan generator', grade: 'Any grade', subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a lesson plan' },
-    { category: 'notes', title: 'Student notes and community resources', grade: 'Grade 4 to 12', subject: 'All subjects', href: 'resources.html', cta: 'Open resources' },
-    { category: 'other', title: 'Maths quizzes with step-by-step solutions', grade: 'Grade 4 to 9', subject: 'Mathematics', href: 'quizzes.html', cta: 'Start a quiz' },
-    { category: 'other', title: 'Pathway Finder and parent report (PDF)', grade: 'Grade 7 to 9', subject: 'Guidance', href: 'pathway-finder.html', cta: 'Find my pathway' }
-  ];
+  var CATS = [['all','All'],['notes','Notes'],['exam','Past papers'],['scheme','Schemes of work'],['lesson','Lesson plans'],['tpl','Templates'],['other','Quizzes & tools']];
+  var GR = 'all', BUILTIN = [];
+  [4,5,6,7,8,9].forEach(function (g) {
+    var gl = 'Grade ' + g;
+    BUILTIN.push({ category: 'notes', title: gl + ' notes and revision resources', grade: gl, subject: 'All subjects', href: 'resources.html', cta: 'Open notes' });
+    BUILTIN.push({ category: 'exam', title: gl + ' past papers with step-by-step answers', grade: gl, subject: 'All subjects', href: 'paper-library.html#g=' + encodeURIComponent(gl), cta: 'Open papers' });
+    BUILTIN.push({ category: 'scheme', title: gl + ' scheme of work', grade: gl, subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a scheme' });
+    BUILTIN.push({ category: 'lesson', title: gl + ' lesson plan', grade: gl, subject: 'Any subject', href: 'teacher-toolkit.html', cta: 'Make a lesson plan' });
+  });
+  BUILTIN.push({ category: 'tpl', title: '15 printable assessment and record templates', grade: 'Any grade', subject: 'Any subject', href: '#tplGrid', cta: 'Jump to templates' });
+  BUILTIN.push({ category: 'other', title: 'Maths quizzes with step-by-step solutions', grade: 'Grade 4 to 9', subject: 'Mathematics', href: 'quizzes.html', cta: 'Start a quiz' });
+  BUILTIN.push({ category: 'other', title: 'Pathway Finder and parent report (PDF)', grade: 'Grade 7 to 9', subject: 'Guidance', href: 'pathway-finder.html', cta: 'Find my pathway' });
+  BUILTIN.push({ category: 'other', title: 'Free file tools: compress, merge, convert', grade: 'Any grade', subject: 'Tools', href: 'tools.html', cta: 'Open tools' });
   function safe(u) { return typeof u === 'string' && /^https:\/\/(drive|docs)\.google\.com\//.test(u) ? u : ''; }
+  function gradeOk(f) {
+    if (GR === 'all') return true;
+    var g = String(f.grade || ''); if (!/\d/.test(g)) return true;
+    var nums = g.match(/\d+/g).map(Number);
+    if (/to|-/.test(g) && nums.length > 1) return +GR >= nums[0] && +GR <= nums[1];
+    return nums.indexOf(+GR) >= 0;
+  }
   function renderFiles() {
+    var ALL = BUILTIN.concat(FILES.map(function (f) { if (f.category === 'bundle') f.category = 'exam'; return f; }));
+    var inGr = ALL.filter(gradeOk);
     $('fileTabs').innerHTML = CATS.map(function (c) {
-      return '<button type="button" class="tab" data-c="' + c[0] + '" aria-pressed="' + (CAT === c[0]) + '">' + c[1] + '</button>';
-    }).join('');
-    if (!PREMIUM) { $('fileGrid').innerHTML = '<p class="muted">🔒 Premium members can see and open the exam bundles and papers here.</p>'; return; }
-    var ALL = BUILTIN.concat(FILES);
-    var list = ALL.filter(function (f) { return CAT === 'all' || f.category === CAT; });
-    var lab = { all: 'All', exam: 'Exam papers', scheme: 'Schemes', notes: 'Notes', other: 'Other' };
-    $('fileTabs').innerHTML = CATS.map(function (c) {
-      var n = ALL.filter(function (f) { return c[0] === 'all' || f.category === c[0]; }).length;
+      var n = inGr.filter(function (f) { return c[0] === 'all' || f.category === c[0]; }).length;
       return '<button type="button" class="tab" data-c="' + c[0] + '" aria-pressed="' + (CAT === c[0]) + '">' + c[1] + ' (' + n + ')</button>';
     }).join('');
-    if (!list.length) { $('fileGrid').innerHTML = '<p class="muted">Nothing in this group yet. New files are added regularly.</p>'; return; }
-    $('fileGrid').innerHTML = '<p class="muted" style="grid-column:1/-1">Showing: <b>' + esc(lab[CAT] || 'All') + '</b> · ' + list.length + ' item' + (list.length === 1 ? '' : 's') + '</p>' + list.map(function (f) {
+    $('gradeTabs').innerHTML = ['all', 4, 5, 6, 7, 8, 9].map(function (g) {
+      return '<button type="button" class="tab" data-g="' + g + '" aria-pressed="' + (String(GR) === String(g)) + '">' + (g === 'all' ? 'All grades' : 'Grade ' + g) + '</button>';
+    }).join('');
+    if (!PREMIUM) { $('fileGrid').innerHTML = '<p class="muted">🔒 Premium members can open everything here. <a href="premium.html"><b>See Premium</b></a></p>'; return; }
+    var list = inGr.filter(function (f) { return CAT === 'all' || f.category === CAT; });
+    var lab = {}; CATS.forEach(function (c) { lab[c[0]] = c[1]; });
+    if (!list.length) { $('fileGrid').innerHTML = '<p class="muted">Nothing here yet for this grade. New files are added regularly.</p>'; return; }
+    $('fileGrid').innerHTML = '<p class="muted" style="grid-column:1/-1">Showing <b>' + esc(lab[CAT] || 'All') + '</b>' + (GR === 'all' ? ' for all grades' : ' for Grade ' + GR) + ' · ' + list.length + ' item' + (list.length === 1 ? '' : 's') + '</p>' + list.map(function (f) {
       var u = safe(f.fileURL);
       var act = f.href ? '<a class="btn dark" href="' + esc(f.href) + '">' + esc(f.cta || 'Open') + ' →</a>'
         : (u ? '<a class="btn dark" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Open file</a>' : '<span class="muted">Link unavailable</span>');
-      return '<div class="card"><span class="tag">' + esc(f.category || 'file') + '</span><h3>' + esc(f.title) + '</h3>' +
+      return '<div class="card"><span class="tag">' + esc(lab[f.category] || f.category || 'file') + '</span><h3>' + esc(f.title) + '</h3>' +
         '<p>' + esc([f.grade, f.subject].filter(Boolean).join(' · ')) + '</p>' + act + '</div>';
     }).join('');
   }
   $('fileTabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-c]'); if (!b) return; CAT = b.getAttribute('data-c'); renderFiles();
     var t = $('fileTabs').querySelector('[data-c="' + CAT + '"]'); if (t) t.focus();
+  });
+  $('gradeTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g]'); if (!b) return; GR = b.getAttribute('data-g'); renderFiles();
+    var t = $('gradeTabs').querySelector('[data-g="' + GR + '"]'); if (t) t.focus();
   });
 
   function applyState(info) {

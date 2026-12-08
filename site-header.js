@@ -9,6 +9,10 @@
   if (window.__cbcNav) return;
   window.__cbcNav = true;
 
+  /* phone-friendly layout on every page */
+  if (!document.querySelector('meta[name="viewport"]')) { var vm = document.createElement('meta'); vm.name = 'viewport'; vm.content = 'width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(vm); }
+  if (!document.getElementById('cbc-mobile-css')) { var ml = document.createElement('link'); ml.rel = 'stylesheet'; ml.id = 'cbc-mobile-css'; ml.href = 'mobile.css'; document.head.appendChild(ml); }
+
   var nav = document.getElementById('navLinks') || document.querySelector('.site-header .nav-links');
   if (!nav) return;
 
@@ -18,7 +22,9 @@
       ['Learning Outcomes', 'learning-outcomes.html'], ['Maths &amp; CS', 'mathematics-computer-science.html'],
       ['Pathway Finder', 'pathway-finder.html']]],
     ['Practise', [
-      ['Quizzes', 'quizzes.html'], ['Past Papers', 'past-papers-revision.html'], ['Resources', 'resources.html']]],
+      ['Quizzes', 'quizzes.html'], ['Past Papers Library', 'paper-library.html'], ['Past Papers (KNEC style)', 'past-papers-revision.html'], ['Resources', 'resources.html']]],
+    ['Free Tools', [
+      ['Compress / Merge / Split PDF', 'tools.html#compress'], ['PDF ⇄ Word, Images, Excel', 'tools.html#pdf2word'], ['Study tools', 'tools.html#level']]],
     ['Teachers', [
       ['Teacher Hub', 'teacher-requirements.html'], ['Assessment Tools', 'assessment-tools.html'],
       ['Teacher Toolkit', 'teacher-toolkit.html'], ['Premium Library', 'premium-library.html']]],

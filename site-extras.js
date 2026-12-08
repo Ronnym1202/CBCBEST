@@ -6,10 +6,13 @@
    4) 🔍 SEO helper                      (structured data + fallbacks on every page)
    Loaded automatically by site-header.js. Not used on admin pages.
 ════════════════════════════════════════════════════════════ */
-import { watchPremium, db } from './cbc-premium.js';
-import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot }
+import { watchPremium, db, app } from './cbc-premium.js';
+import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, getDocs, where, setDoc, doc }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 
+/* Phone alerts: paste your Firebase Web Push key (VAPID) here. See the setup notes. */
+var VAPID_KEY = 'PASTE_YOUR_VAPID_PUBLIC_KEY_HERE';
+var OWNER_EMAIL = 'ronnymwenda89@gmail.com';
 var ME = null, PREMIUM = false;
 var file = location.pathname.split('/').pop() || 'index.html';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
@@ -91,7 +94,7 @@ function toast(msg, actionLabel, action) {
       '<label class="l" for="cbx-e">Email or phone (optional)</label>' +
       '<input id="cbx-e" type="email" maxlength="120" autocomplete="email" placeholder="Only if you want a reply" value="' + esc(d.email || '') + '">' +
       '<div class="cbx-hp" aria-hidden="true"><input id="cbx-h" tabindex="-1" autocomplete="off"></div>' +
-      '<div class="cbx-hint">We save the page you are on so we can find the problem. We never share your message.</div>' +
+      '<div class="cbx-hint">We save the page you are on so we can find the problem. Your message goes to the site owner only.</div>' +
       '<div class="cbx-err" id="cbx-x" role="alert"></div>' +
       '<div class="cbx-row"><button type="button" class="cbx-btn alt" id="cbx-cancel">Close</button><button type="submit" class="cbx-btn" id="cbx-send">Send message</button></div></form>';
     document.body.appendChild(o);
@@ -111,9 +114,14 @@ function toast(msg, actionLabel, action) {
       if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) && !/^[0-9+ ]{9,15}$/.test(em)) { err.textContent = 'That email or phone number does not look right. Please check it or leave it empty.'; return; }
       var last = Number(lsGet('cbcFbLast', 0)); if (Date.now() - last < 30000) { err.textContent = 'Please wait a few seconds before sending another message.'; return; }
       btn.disabled = true; btn.textContent = 'Sending…';
-      addDoc(collection(db, 'feedback'), {
-        type: f.fbtype.value || 'suggestion', message: msg, contact: em,
-        page: (location.pathname || '/').slice(0, 100), uid: ME ? ME.uid : '', status: 'new', createdAt: serverTimestamp()
+      var payload = { type: f.fbtype.value || 'suggestion', message: msg, contact: em, page: (location.pathname || '/').slice(0, 100), uid: ME ? ME.uid : '' };
+      var pSave = addDoc(collection(db, 'feedback'), Object.assign({}, payload, { status: 'new', createdAt: serverTimestamp() }));
+      var pMail = fetch('https://formsubmit.co/ajax/' + OWNER_EMAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: 'CBC Best ' + payload.type + ': ' + msg.slice(0, 50), _captcha: 'false', _template: 'table', type: payload.type, message: msg, contact: em || '(none)', page: payload.page }) })
+        .then(function (r) { if (!r.ok) throw new Error('mail'); return r; });
+      Promise.allSettled([pSave, pMail]).then(function (r) {
+        if (r[0].status !== 'fulfilled' && r[1].status !== 'fulfilled') throw new Error('both failed');
+        return r;
       }).then(function () {
         lsSet('cbcFbLast', String(Date.now())); try { sessionStorage.removeItem(DRAFT); } catch (e) {}
         f.innerHTML = '<div class="cbx-ok"><div class="ic">✅</div><h3>Thank you!</h3><p class="sub">Your message was sent. We read every one and use it to make CBC Best better.</p><div class="cbx-row" style="justify-content:center"><button type="button" class="cbx-btn" id="cbx-done">Close</button></div></div>';
@@ -172,13 +180,30 @@ function toast(msg, actionLabel, action) {
         return '<' + tag + ' class="cbx-it' + (n.ts > prevSeen ? ' new' : '') + '"><span class="ic" aria-hidden="true">' + (ICON[n.type] || '📢') + '</span><div><b>' + esc(n.title) + '</b>' +
           (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.ts) + '</small></div></' + (n.link ? 'a' : 'div') + '>';
       }).join('') : '<div class="cbx-empty">🎉 You are all caught up.<br>New resources, papers and updates will appear here.</div>') +
-      '</div><div class="cbx-pf">' + (canAlert ? '<button class="cbx-lnk" id="cbx-al" type="button">🔔 Turn on alerts on this device</button>' : '<span class="cbx-hint">Alerts show while CBC Best is open.</span>') +
+      '</div><div class="cbx-pf">' + (canAlert ? '<button class="cbx-lnk" id="cbx-al" type="button">🔔 Get alerts even when the site is closed</button>' : '<span class="cbx-hint">' + (lsGet('cbcPush', '') ? '✅ Phone alerts are on.' : 'Alerts are on.') + '</span>') +
       '<button class="cbx-lnk" id="cbx-mr" type="button">Mark all as read</button></div>';
     var c = panel.querySelector('#cbx-pc'); if (c) c.onclick = closeP;
     var mr = panel.querySelector('#cbx-mr'); if (mr) mr.onclick = function () { markRead(); prevSeen = Date.now(); render(); };
     var al = panel.querySelector('#cbx-al');
-    if (al) al.onclick = function () { Notification.requestPermission().then(function (p) { if (p === 'granted') { lsSet('cbcAlerts', '1'); toast('Alerts are on. You will be told about new content while the site is open.'); } render(); }); };
+    if (al) al.onclick = enablePush;
   }
+  function enablePush() {
+    if (!('Notification' in window)) { toast('This browser cannot show alerts.'); return Promise.resolve(); }
+    return Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { toast('Alerts were not allowed. You can allow them in your browser settings.'); return; }
+      lsSet('cbcAlerts', '1');
+      if (VAPID_KEY.indexOf('PASTE') === 0 || !('serviceWorker' in navigator) || !('PushManager' in window)) { toast('Alerts are on while CBC Best is open.'); render(); return; }
+      return Promise.all([import('https://www.gstatic.com/firebasejs/11.9.0/firebase-messaging.js'), navigator.serviceWorker.ready]).then(function (a) {
+        return a[0].getToken(a[0].getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: a[1] });
+      }).then(function (token) {
+        if (!token) throw new Error('no token');
+        lsSet('cbcPush', '1');
+        return setDoc(doc(db, 'pushTokens', token), { token: token, uid: ME ? ME.uid : '', ua: navigator.userAgent.slice(0, 120), createdAt: serverTimestamp() });
+      }).then(function () { toast('✅ Alerts are on, even when CBC Best is closed.'); render(); })
+        .catch(function () { toast('Alerts are on while CBC Best is open.'); render(); });
+    });
+  }
+  window.cbcEnablePush = enablePush;
   function markRead() { lsSet('cbcNotifSeen', String(Date.now())); }
   function openP() { panel.classList.add('open'); bell.setAttribute('aria-expanded', 'true'); render(); setTimeout(function () { markRead(); }, 600); var f = panel.querySelector('a,button'); if (f) f.focus(); }
   function closeP() { panel.classList.remove('open'); bell.setAttribute('aria-expanded', 'false'); prevSeen = Number(lsGet('cbcNotifSeen', Date.now())); render(); bell.focus(); }
@@ -240,7 +265,25 @@ watchPremium(function (info) {
   if (window.cbcPersonalHook) window.cbcPersonalHook(info);
   var a = document.querySelector('.nv-premium');
   if (a && info.premium) a.textContent = info.admin ? '👑 Owner' : '⭐ My Premium';
+  if (info.admin && !window.__inboxDone) {
+    window.__inboxDone = true;
+    var nav = document.getElementById('navLinks') || document.querySelector('.site-header .nav-links');
+    getDocs(query(collection(db, 'feedback'), where('status', '==', 'new'), limit(50))).then(function (snap) {
+      var n = snap.size;
+      if (nav) { var l = document.createElement('a'); l.href = 'premium-admin.html#fb'; l.innerHTML = '📥 Inbox' + (n ? ' <b style="background:#c0392b;color:#fff;border-radius:20px;padding:1px 8px;font-size:.72rem">' + n + '</b>' : ''); nav.insertBefore(l, nav.firstChild.nextSibling); }
+      if (n) toast('📥 You have ' + n + ' new feedback message' + (n === 1 ? '' : 's'), 'Open inbox', function () { location.href = 'premium-admin.html#fb'; });
+    }).catch(function () {});
+  }
 });
+
+/* soft invitation to turn on alerts (only on a later visit, only once) */
+setTimeout(function () {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'default' || lsGet('cbcPushAsked', '') || !lsGet('cbcTourSeen', '')) return;
+    lsSet('cbcPushAsked', '1');
+    toast('🔔 Want a message when new papers or notes are added?', 'Turn on alerts', function () { window.cbcEnablePush && window.cbcEnablePush(); });
+  } catch (e) {}
+}, 9000);
 
 /* ═════════════ 5. SEO helper (structured data + fallbacks) ═════════════ */
 (function seo() {

@@ -6,3 +6,25 @@ android.keystore
 .gradle/
 build/
 app/build/
+# Secrets: never commit these
+.env
+.env.*
+*.pem
+*serviceAccount*.json
+*service-account*.json
+*-firebase-adminsdk-*.json
+
+# Node / Netlify
+node_modules/
+.netlify/
+npm-debug.log*
+
+# Files that are not part of the website
+firestore-rules-additions.txt
+*.zip
+
+# System and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

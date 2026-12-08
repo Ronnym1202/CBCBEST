@@ -28,10 +28,11 @@ watchPremium(function (info) {
     : '⭐ Premium is active until <b>' + (info.until ? fmt(info.until) : '—') + '</b>' + (info.until ? ' (' + days + (days === 1 ? ' day' : ' days') + ' left)' : '') + '.';
   var T = [
     ['🧠', 'Maths quizzes', 'Unlimited, with step-by-step solutions', 'quizzes.html'],
-    ['🔑', 'Past paper answers', 'Full working for 2025 and 2026 papers', 'resources.html#pastPapersSection'],
+    ['🔑', 'Past papers library', 'All grades and subjects, answers unlocked', 'paper-library.html'],
     ['📄', 'KPSEA and KJSEA papers', 'All subjects, answers unlocked', 'past-papers-revision.html'],
     ['🧰', 'Teacher Toolkit', 'Unlimited schemes, lesson plans and exports', 'teacher-toolkit.html'],
-    ['🗂️', 'Premium Library', 'Printable templates and bundles', 'premium-library.html'],
+    ['🗂️', 'Premium Library', 'Notes, papers, schemes and lesson plans by grade', 'premium-library.html'],
+    ['🗜️', 'Free file tools', 'Compress, merge and convert files', 'tools.html'],
     ['🧭', 'Pathway report', 'PDF for parents', 'pathway-finder.html']
   ];
   var d = document.createElement('section'); d.id = 'mdash'; d.setAttribute('aria-label', 'Your Premium');

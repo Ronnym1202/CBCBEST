@@ -1,0 +1,7 @@
+{
+  "name": "cbcbest",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CBC Best static site with one Netlify function for phone alerts",
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}
