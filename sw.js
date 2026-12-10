@@ -5,7 +5,7 @@
 // ============================================
 
 // ⚠️ Change this number every time you update site files (v6, v7 ...)
-const CACHE_NAME = 'cbcbest-v11';
+const CACHE_NAME = 'cbcbest-v13';
 const OFFLINE_PAGE = '/404.html';
 
 // Pages and files to pre-cache on install
@@ -30,6 +30,8 @@ const PRECACHE_URLS = [
   '/member-dashboard.js',
   '/papers-data.js',
   '/papers-bank.js',
+  '/kicd-data.js',
+  '/auto-claim.js',
   '/mobile.css',
   '/tools.html',
   '/paper-library.html',

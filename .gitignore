@@ -6,7 +6,7 @@ android.keystore
 .gradle/
 build/
 app/build/
-# Secrets: never commit these
+# Secrets
 .env
 .env.*
 *.pem
@@ -18,10 +18,6 @@ app/build/
 node_modules/
 .netlify/
 npm-debug.log*
-
-# Files that are not part of the website
-firestore-rules-additions.txt
-*.zip
 
 # System and editor files
 .DS_Store

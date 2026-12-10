@@ -157,7 +157,7 @@
     <div class="tk-form">
       <div class="fgroup"><label>School</label><input id="s_school" placeholder="e.g. Embu Boys High School"></div>
       <div class="fgroup"><label>Teacher</label><input id="s_teacher" placeholder="Your name"></div>
-      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="s_subject" placeholder="e.g. Mathematics"></div>
+      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="s_subject" list="kSubjects" placeholder="e.g. Mathematics" autocomplete="off"><datalist id="kSubjects"><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Science and Technology</option><option>Integrated Science</option><option>Social Studies</option><option>CRE</option><option>Agriculture and Nutrition</option><option>Pre-Technical Studies</option><option>Computer Science</option><option>Business Studies</option></datalist></div>
       <div class="fgroup"><label>Grade <span class="req">*</span></label>
         <select id="s_grade"><option value="">— Select —</option>
           <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
@@ -170,6 +170,7 @@
       <div class="fgroup"><label>Lessons per week</label><input id="s_lpw" type="number" min="1" max="12" value="4"></div>
       <div class="fgroup full"><label>Common resources</label><input id="s_resources" placeholder="e.g. Textbook, charts, worksheets, calculators"></div>
       <div class="fgroup full"><label>KICD reference (optional)</label><input id="s_ref" placeholder="e.g. KICD Core Mathematics Grade 10 Curriculum Design"></div>
+      <div class="fgroup full kbox"><button type="button" class="btn-gold" onclick="schemePick()">📚 Load KICD strands &amp; sub-strands for this subject and grade</button><div id="s_pick"></div></div>
       <div class="fgroup full"><label>Topics / sub-strands — one per line <span class="req">*</span></label>
         <textarea id="s_topics" rows="7" placeholder="Real Numbers&#10;Surds&#10;Indices&#10;Logarithms&#10;Quadratic Equations"></textarea></div>
       <div class="full tk-check"><input type="checkbox" id="s_reserve" checked><label for="s_reserve">Reserve the final week for revision and the end-of-term exam</label></div>
@@ -187,12 +188,13 @@
     <div class="tk-form">
       <div class="fgroup"><label>School</label><input id="l_school"></div>
       <div class="fgroup"><label>Teacher</label><input id="l_teacher"></div>
-      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="l_subject" placeholder="e.g. Computer Science"></div>
+      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="l_subject" list="kSubjects" placeholder="e.g. Computer Science" autocomplete="off"></div>
       <div class="fgroup"><label>Grade <span class="req">*</span></label>
         <select id="l_grade"><option value="">— Select —</option>
           <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
           <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
         </select></div>
+      <div class="fgroup full kbox"><button type="button" class="btn-gold" onclick="lessonPick()">📚 Pick strand &amp; sub-strand from the KICD design (auto-fills outcomes, resources, assessment)</button><div id="l_pick"></div></div>
       <div class="fgroup"><label>Strand</label><input id="l_strand" placeholder="e.g. Computational Thinking"></div>
       <div class="fgroup"><label>Lesson topic / sub-strand <span class="req">*</span></label><input id="l_topic" placeholder="e.g. Python functions"></div>
       <div class="fgroup"><label>Date</label><input id="l_date" type="date"></div>
@@ -301,6 +303,7 @@
   </div>
 </footer>
 
+<style>.kbox{grid-column:1/-1}.kbox select{width:100%;margin-top:6px}#s_pick,#l_pick{margin-top:10px;font-size:14px}.kst{display:grid;gap:6px;margin:8px 0}.kst label{display:flex;gap:8px;align-items:flex-start;font-weight:500}.kn{color:#b45309}</style>
 <script>
 /* ───────── helpers ───────── */
 const $ = id => document.getElementById(id);
@@ -320,6 +323,55 @@ function showTab(t){
   ['scheme','lesson','outcome'].forEach(x => {
     $('pane-' + x).classList.toggle('active', x === t);
     $('tab-' + x).classList.toggle('active', x === t);
+  });
+}
+
+
+/* ───────── KICD curriculum data ───────── */
+const SUBJ_ALIAS = {maths:'Mathematics',math:'Mathematics',mathematics:'Mathematics',english:'English',kiswahili:'Kiswahili',cre:'CRE','christian religious education':'CRE',agriculture:'Agriculture and Nutrition','agriculture and nutrition':'Agriculture and Nutrition','pre-technical studies':'Pre-Technical Studies','pre technical studies':'Pre-Technical Studies','pretechnical studies':'Pre-Technical Studies','pre-tech':'Pre-Technical Studies',computer:'Computer Science','computer science':'Computer Science',business:'Business Studies','business studies':'Business Studies','science and technology':'Science and Technology','integrated science':'Integrated Science',science:'*sci','social studies':'Social Studies'};
+function kFind(subj, grade){
+  if (!window.KICD) return null;
+  let s = SUBJ_ALIAS[(subj || '').toLowerCase().trim()]; const g = (grade || '').replace(/\D/g, '');
+  if (s === '*sci') s = (+g >= 7) ? 'Integrated Science' : 'Science and Technology';
+  if (!s || !KICD[s] || !KICD[s][g]) return null;
+  return { subject: s, grade: g, strands: KICD[s][g] };
+}
+function loadK(cb){
+  if (window.KICD) return cb();
+  const sc = document.createElement('script'); sc.src = 'kicd-data.js'; sc.onload = cb;
+  sc.onerror = () => toast('Could not load the curriculum data. Check your connection.'); document.head.appendChild(sc);
+}
+let S_SUBS = {}, SF = null, LK = null;
+function schemePick(){
+  if (!val('s_subject') || !val('s_grade')){ toast('Choose the subject and grade first.'); return; }
+  loadK(() => {
+    const f = kFind(val('s_subject'), val('s_grade')); SF = f;
+    if (!f){ $('s_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–9). Type your own topics below instead.</p>'; return; }
+    $('s_pick').innerHTML = '<b>' + esc(f.subject) + ' · Grade ' + f.grade + ' — tick the strands you will teach this term</b><div class="kst">' +
+      f.strands.map((st, i) => `<label><input type="checkbox" class="s_st" value="${i}" ${i === 0 ? 'checked' : ''}> <span>${esc(st.strand)} <small>(${st.subs.length} sub-strands · ${st.subs.reduce((a, b) => a + b.lessons, 0)} lessons)</small></span></label>`).join('') +
+      '</div><small>The topics box below fills automatically. Each sub-strand brings its own learning outcomes, experiences, inquiry question, assessment and resources.</small>';
+    $('s_pick').querySelectorAll('.s_st').forEach(c => c.onchange = fillTopics); fillTopics();
+  });
+}
+function fillTopics(){
+  if (!SF) return; S_SUBS = {}; const lines = [];
+  $('s_pick').querySelectorAll('.s_st').forEach(c => { if (!c.checked) return; const st = SF.strands[+c.value];
+    st.subs.forEach(sb => { S_SUBS[sb.name.toLowerCase()] = { strand: st.strand, sb }; lines.push(sb.name); }); });
+  $('s_topics').value = lines.join('\n');
+}
+function lessonPick(){
+  if (!val('l_subject') || !val('l_grade')){ toast('Choose the subject and grade first.'); return; }
+  loadK(() => {
+    const f = kFind(val('l_subject'), val('l_grade'));
+    if (!f){ $('l_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–9). Type the strand and topic yourself.</p>'; return; }
+    $('l_pick').innerHTML = '<select id="lk_st">' + f.strands.map((s, i) => `<option value="${i}">${esc(s.strand)}</option>`).join('') + '</select><select id="lk_sb"></select>';
+    const fillSub = () => { const st = f.strands[+$('lk_st').value]; $('lk_sb').innerHTML = st.subs.map((b, i) => `<option value="${i}">${esc(b.name)}</option>`).join(''); apply(); };
+    const apply = () => {
+      const st = f.strands[+$('lk_st').value], sb = st.subs[+$('lk_sb').value]; LK = { strand: st.strand, sb };
+      $('l_strand').value = st.strand; $('l_topic').value = sb.name; $('l_outcomes').value = sb.slos.join('\n');
+      $('l_resources').value = sb.res.join(', ');
+    };
+    $('lk_st').onchange = fillSub; $('lk_sb').onchange = apply; fillSub();
   });
 }
 
@@ -393,14 +445,34 @@ function genScheme(){
   const base = Math.floor(total / topics.length), extra = total % topics.length;
   const res = val('s_resources') || 'Textbook, charts, worksheets';
 
-  const rows = []; let idx = 0;
+  const rows = [], kiqs = []; let idx = 0;
+  const kd = topics.map(tp => SF ? (S_SUBS[tp.t.toLowerCase()] || null) : null), anyK = kd.some(Boolean);
+  let counts = topics.map((_, i) => base + (i < extra ? 1 : 0));
+  if (anyK){
+    const w = topics.map((tp, i) => kd[i] ? kd[i].sb.lessons : Math.max(1, Math.round(total / topics.length)));
+    const sw = w.reduce((a, b) => a + b, 0), raw = w.map(x => x * total / sw);
+    counts = raw.map(x => Math.max(1, Math.floor(x)));
+    let diff = total - counts.reduce((a, b) => a + b, 0);
+    const ord = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]); let j = 0;
+    while (diff > 0){ counts[ord[j % ord.length][1]]++; diff--; j++; }
+    while (diff < 0){ const m = Math.max(...counts); if (m <= 1) break; counts[counts.indexOf(m)]--; diff++; }
+  }
   topics.forEach((tp, i) => {
-    const n = base + (i < extra ? 1 : 0);
+    const n = counts[i], K = kd[i];
     for (let k = 0; k < n; k++){
       const lvl = n === 1 ? 1 : Math.min(4, Math.floor(k / n * 5));
-      const slo = (k === 0 && tp.o) ? tp.o : `${VERBS[lvl][i % 2]} ${tp.t} ${CONTEXTS[idx % CONTEXTS.length]}`;
-      const tool = (i % 3 === 2 && k === n - 1) ? 'Written Test (CAT)' : TOOL_BY_LEVEL[lvl][i % 2];
-      rows.push([String(Math.floor(idx / lpw) + 1), String(idx + 1), tp.t, slo, EXPER[lvl](tp.t), tool, res, '']);
+      if (K){
+        const sb = K.sb, cyc = Math.floor(k / sb.slos.length), s0 = sb.slos[k % sb.slos.length];
+        const slo = (k === 0 && tp.o) ? tp.o : (cyc ? 'Consolidate and apply: ' + s0.charAt(0).toLowerCase() + s0.slice(1) : s0);
+        const last = k === n - 1;
+        const tool = last && n > 2 ? 'Written test / quiz; ' + sb.assess[0] : sb.assess[k % sb.assess.length];
+        rows.push([String(Math.floor(idx / lpw) + 1), String(idx + 1), K.strand + ' — ' + sb.name, slo, sb.exp[k % sb.exp.length], tool, sb.res.join('; ') + (val('s_resources') ? '; ' + val('s_resources') : ''), '']);
+        kiqs.push(k === 0 ? sb.kiq[0] : '');
+      } else {
+        const slo = (k === 0 && tp.o) ? tp.o : `${VERBS[lvl][i % 2]} ${tp.t} ${CONTEXTS[idx % CONTEXTS.length]}`;
+        const tool = (i % 3 === 2 && k === n - 1) ? 'Written Test (CAT)' : TOOL_BY_LEVEL[lvl][i % 2];
+        rows.push([String(Math.floor(idx / lpw) + 1), String(idx + 1), tp.t, slo, EXPER[lvl](tp.t), tool, res, '']); kiqs.push('');
+      }
       idx++;
     }
   });
@@ -411,6 +483,7 @@ function genScheme(){
         isExam ? 'Demonstrate mastery of the term\'s content in a written examination' : 'Revise key concepts covered this term and correct common misconceptions',
         isExam ? 'Learners sit the end-of-term examination under exam conditions' : 'Past-paper practice, peer marking and group remediation',
         isExam ? 'Written Test (Exam)' : 'Checklist', 'Past papers, marking schemes', '']);
+      kiqs.push('');
       idx++;
     }
   }
@@ -420,11 +493,12 @@ function genScheme(){
     ['Subject', subject], ['Grade', grade],
     ['Term', val('s_term')], ['Year', val('s_year')],
     ['Weeks', String(weeks)], ['Lessons / week', String(lpw)],
-    ['Reference', val('s_ref') || 'KICD Curriculum Design'], ['Total lessons', String(idx)]
+    ['Reference', val('s_ref') || (anyK ? 'KICD ' + SF.subject + ' Grade ' + SF.grade + ' Curriculum Design' : 'KICD Curriculum Design')], ['Total lessons', String(idx)]
   ];
   const html = `<h3>SCHEME OF WORK</h3><div class="sub">${esc(subject)} · ${esc(grade)} · ${esc(val('s_term'))} ${esc(val('s_year'))}</div>` +
     metaTable(meta) +
-    table(['Wk','Lsn','Topic / Sub-strand','Specific Learning Outcomes','Learning Experiences','Assessment','Resources','Remarks'], rows) +
+    (anyK ? table(['Wk','Lsn','Strand / Sub-strand','Specific Learning Outcomes','Learning Experiences','Key Inquiry Question','Assessment','Learning Resources','Remarks'], rows.map((r, i) => { const c = r.slice(); c.splice(5, 0, kiqs[i]); return c; }))
+      : table(['Wk','Lsn','Topic / Sub-strand','Specific Learning Outcomes','Learning Experiences','Assessment','Resources','Remarks'], rows)) +
     (window.CBC_PREMIUM ? '' : `<div class="foot">Generated with CBC Best Teacher Toolkit · cbcbest.netlify.app · Edit to suit your class and the official KICD design.</div>`);
   showDoc(html, 'scheme');
 }
@@ -449,15 +523,16 @@ function genLesson(){
   let slos = val('l_outcomes').split('\n').map(x => x.trim()).filter(Boolean);
   if (!slos.length) slos = [`Explain the key ideas of ${topic} in real-life situations`, `Apply ${topic} to solve problems with accuracy`];
 
+  const lk = (LK && LK.sb.name === topic) ? LK : null, sbk = lk ? lk.sb : null;
   const comps = COMPS.filter((c, i) => $('comp' + i) && $('comp' + i).checked);
   const pct = [.12, .30, .25, .22]; const mins = pct.map(p => Math.round(dur * p));
   mins.push(dur - mins.reduce((a, b) => a + b, 0));
 
   const phases = [
-    ['1. Introduction', mins[0], `Greets learners, reviews prior knowledge through oral questions and presents a real-life scenario linked to ${topic}.`, 'Respond to questions, share what they already know and predict what today\'s lesson is about.'],
+    ['1. Introduction', mins[0], `Greets learners, reviews prior knowledge through oral questions and presents a real-life scenario linked to ${topic}${sbk ? ' and poses the key inquiry question: “' + sbk.kiq[0] + '”' : ''}.`, 'Respond to questions, share what they already know and predict what today\'s lesson is about.'],
     ['2. Main lesson — Part A', mins[1], `Introduces ${topic} step by step using demonstrations and worked examples; thinks aloud and checks understanding.`, 'Observe, take notes, ask questions and attempt guided examples.'],
-    ['3. Main lesson — Part B', mins[2], `Organises learners into groups for a guided activity on ${topic}; circulates, probes and corrects misconceptions.`, 'Discuss, perform the group task and present their findings.'],
-    ['4. Individual practice', mins[3], `Gives tiered individual tasks, observes and assesses using: ${tool}.`, 'Work independently on the task that matches their level.'],
+    ['3. Main lesson — Part B', mins[2], sbk ? `Guides learners through the learning experience: ${sbk.exp[0]}. Circulates, probes and corrects misconceptions.` : `Organises learners into groups for a guided activity on ${topic}; circulates, probes and corrects misconceptions.`, sbk ? 'Carry out the learning experience in groups, discuss, record and present their findings.' : 'Discuss, perform the group task and present their findings.'],
+    ['4. Individual practice', mins[3], sbk && sbk.exp[1] ? `Gives tiered individual tasks, including: ${sbk.exp[1]}. Observes and assesses using: ${tool}.` : `Gives tiered individual tasks, observes and assesses using: ${tool}.`, 'Work independently on the task that matches their level.'],
     ['5. Closure', mins[4], 'Summarises key points, collects exit slips and previews the next lesson.', 'Complete the exit slip, self-assess and ask outstanding questions.']
   ].map(p => [p[0], p[1] + ' min', p[2], p[3]]);
 
@@ -470,20 +545,20 @@ function genLesson(){
     ['Subject', subject], ['Grade', grade],
     ['Strand', val('l_strand')], ['Topic', topic],
     ['Date', val('l_date')], ['Duration', dur + ' minutes'],
-    ['Class roll', val('l_roll')], ['Reference', val('l_ref') || 'KICD Curriculum Design']
+    ['Class roll', val('l_roll')], ['Reference', val('l_ref') || (sbk ? 'KICD ' + (kFind(subject, grade) || {subject: subject}).subject + ' Curriculum Design' : 'KICD Curriculum Design')]
   ];
 
   const html = `<h3>LESSON PLAN</h3><div class="sub">${esc(subject)} · ${esc(grade)} · ${esc(topic)}</div>` +
     metaTable(meta) +
     `<h4>1. Specific Learning Outcomes</h4><p>By the end of the lesson, the learner should be able to:</p><ul>` +
-      slos.map((s, i) => `<li contenteditable="true">${String.fromCharCode(97 + i)}) ${esc(s)}</li>`).join('') + `</ul>` +
+      slos.map((s, i) => `<li contenteditable="true">${String.fromCharCode(97 + i)}) ${esc(s)}</li>`).join('') + `</ul>` + (sbk ? `<p><b>Key Inquiry Question:</b> <span contenteditable="true">${esc(sbk.kiq[0])}</span></p>` : '') +
     `<h4>2. Core Competencies</h4><p contenteditable="true">${comps.length ? esc(comps.join('; ')) : '&nbsp;'}</p>` +
     `<h4>3. Learning Resources</h4><p contenteditable="true">${esc(val('l_resources') || 'Textbook, charts, worksheets, whiteboard')}</p>` +
     `<h4>4. Lesson Development</h4>` +
       table(['Phase','Time','Teacher activity','Learner activity'], phases) +
     `<h4>5. Differentiation (three tiers)</h4>` +
       table(['Tier','Group','Task'], [['Tier 1','Support (scaffolded)', t1], ['Tier 2','Core (standard)', t2], ['Tier 3','Extension', t3]]) +
-    `<h4>6. Assessment</h4><p contenteditable="true">Tool: ${esc(tool)}. Exit slip: one thing I understood, one thing I am unsure about, confidence level.</p>` +
+    `<h4>6. Assessment</h4><p contenteditable="true">Tool: ${esc(tool)}.${sbk ? ' Suggested KICD assessment methods: ' + esc(sbk.assess.join('; ')) + '.' : ''} Exit slip: one thing I understood, one thing I am unsure about, confidence level.</p>` +
     `<h4>7. Teacher Reflection (complete after the lesson)</h4>` +
       table(['Question','Response'], [
         ['Were the outcomes met? (Yes / Partially / No)',''], ['Most effective phase',''],

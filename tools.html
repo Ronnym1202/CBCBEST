@@ -67,7 +67,7 @@
 <p class="hero-sub">Compress, merge, split and convert PDF, Word, Excel, images and ZIP files. Everything runs on your own phone or computer, so your files are never uploaded.</p>
 </div></section>
 <div class="container" style="padding:1.6rem 0 4rem"><div class="tw">
-<div class="note"><b>How small can a file get?</b> Scans, photos and image-heavy PDFs often shrink by 80–95% (a 200&nbsp;MB scan can become a few MB). A PDF that is already mostly text is small to begin with and cannot shrink much without changing it. Strong compression lowers picture sharpness a little, so pick the level you need. Big files use your device memory: up to about 300&nbsp;MB works on most computers and about 80&nbsp;MB on phones. For multi-gigabyte files, split them first.</div>
+<div class="note"><b>How small can a file get?</b> You can also choose your own target size (for example 100&nbsp;KB or 50&nbsp;KB): the tool keeps trying stronger settings until the file fits, and tells you honestly if a many-page PDF cannot go that low. Scans, photos and image-heavy PDFs often shrink by 80–95% (a 200&nbsp;MB scan can become a few MB). A PDF that is already mostly text is small to begin with and cannot shrink much without changing it. Strong compression lowers picture sharpness a little, so pick the level you need. Big files use your device memory: up to about 300&nbsp;MB works on most computers and about 80&nbsp;MB on phones. For multi-gigabyte files, split them first.</div>
 <div class="chips" id="cats" role="group" aria-label="Tool groups"></div>
 <div class="tg" id="tg"></div>
 <section id="ws" hidden aria-live="polite"></section>
@@ -152,32 +152,52 @@
       }
     } });
 
-  tool({ id: 'compress', cat: 'pdf', ic: '🗜️', t: 'Compress PDF', d: 'Make big or scanned PDFs much smaller. Choose how strong.', accept: '.pdf,application/pdf', multi: true,
-    opts: '<label>Compression<select id="o_l"><option value="0">Lossless clean-up (keeps text and quality)</option><option value="1">Light (sharp, smaller)</option><option value="2" selected>Recommended (small, still clear)</option><option value="3">Strong (smallest)</option><option value="4">Extreme (tiny, for sharing on WhatsApp)</option></select></label>',
+  tool({ id: 'compress', cat: 'pdf', ic: '🗜️', t: 'Compress PDF', d: 'Make big or scanned PDFs much smaller. Pick a level or type the exact size you want (even under 100 KB).', accept: '.pdf,application/pdf', multi: true,
+    opts: '<label>Compression<select id="o_l"><option value="0">Lossless clean-up (keeps text and quality)</option><option value="1">Light (sharp, smaller)</option><option value="2">Recommended (small, still clear)</option><option value="3">Strong (smallest)</option><option value="4">Extreme (tiny, for sharing on WhatsApp)</option><option value="9" selected>Choose my own size (target)</option></select></label><label>My target size (used with “Choose my own size”)<input type="number" id="o_t" value="100" min="10" step="10"></label><label>Unit<select id="o_u"><option value="1024" selected>KB</option><option value="1048576">MB</option></select></label>',
     run: async function (files, o, ui) {
       await load('pdflib'); var P = PDFLib.PDFDocument, lvl = +o.l;
-      var SET = { 1: [1.6, .8], 2: [1.25, .62], 3: [1.0, .45], 4: [.8, .32] };
+      // [scale, jpeg quality, grayscale]  (from biggest to smallest)
+      var LAD = [[1.6,.8,0],[1.25,.62,0],[1.0,.45,0],[.8,.32,0],[.65,.28,0],[.55,.22,0],[.45,.2,1],[.38,.15,1],[.3,.12,1],[.24,.1,1],[.18,.08,1]];
+      async function build(pdf, set, ui, label, base) {
+        var out = await P.create(), n = pdf.numPages;
+        for (var i = 1; i <= n; i++) {
+          ui.p(base + (i - 1) / n * .25, label + ': page ' + i + ' of ' + n);
+          var page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: set[0] * 1.333 });
+          var c = newCanvas(Math.max(1, Math.round(vp.width)), Math.max(1, Math.round(vp.height))), ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          if (set[2]) { var im = ctx.getImageData(0, 0, c.width, c.height), dt = im.data; for (var k = 0; k < dt.length; k += 4) { var g = (dt[k] * .3 + dt[k + 1] * .59 + dt[k + 2] * .11) | 0; dt[k] = dt[k + 1] = dt[k + 2] = g; } ctx.putImageData(im, 0, 0); }
+          var jb = await canvasBlob(c, 'image/jpeg', set[1]), img = await out.embedJpg(await jb.arrayBuffer());
+          out.addPage([v1.width, v1.height]).drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+          c.width = c.height = 0; page.cleanup();
+        }
+        return await out.save({ useObjectStreams: true });
+      }
       for (var f = 0; f < files.length; f++) {
-        var file = files[f], ab = await file.arrayBuffer(), outBytes;
+        var file = files[f], ab = await file.arrayBuffer(), outBytes, wanted = 0, unreachable = false;
         if (lvl === 0) {
           ui.p(f / files.length, 'Cleaning ' + file.name);
           var d = await P.load(ab, { ignoreEncryption: true }); d.setProducer(''); d.setCreator('');
           outBytes = await d.save({ useObjectStreams: true });
-        } else {
-          var lib = await pdfjs(), pdf = await lib.getDocument({ data: ab.slice(0) }).promise, out = await P.create(), n = pdf.numPages;
-          for (var i = 1; i <= n; i++) {
-            ui.p((f + (i - 1) / n) / files.length, file.name + ': page ' + i + ' of ' + n);
-            var page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: SET[lvl][0] * 1.333 });
-            var c = newCanvas(vp.width, vp.height), ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
-            var jb = await canvasBlob(c, 'image/jpeg', SET[lvl][1]), img = await out.embedJpg(await jb.arrayBuffer());
-            out.addPage([v1.width, v1.height]).drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
-            c.width = c.height = 0; page.cleanup();
+        } else if (lvl === 9) {
+          wanted = Math.max(5 * 1024, Math.round((+o.t || 100) * (+o.u || 1024)));
+          if (file.size <= wanted) { ui.note(file.name + ' is already ' + mb(file.size) + ', which is within your ' + mb(wanted) + ' target, so it is kept as it is.'); ui.add(baseName(file.name) + '-original.pdf', new Blob([ab], { type: 'application/pdf' })); continue; }
+          var lib = await pdfjs(), pdf = await lib.getDocument({ data: ab.slice(0) }).promise;
+          // binary search on the ladder: smallest-loss setting that fits the target
+          var lo = 0, hi = LAD.length - 1, best = null, tried = 0, last = null;
+          while (lo <= hi) {
+            var mid = (lo + hi) >> 1, base = (f + tried / 5) / files.length; tried++;
+            var bytes = await build(pdf, LAD[mid], ui, file.name + ' (try ' + tried + ')', base); last = bytes;
+            if (bytes.length <= wanted) { best = bytes; hi = mid - 1; } else lo = mid + 1;
           }
-          outBytes = await out.save({ useObjectStreams: true });
+          if (best) outBytes = best; else { outBytes = last; unreachable = true; }
+        } else {
+          var SET = { 1: [1.6, .8, 0], 2: [1.25, .62, 0], 3: [1.0, .45, 0], 4: [.8, .32, 0] };
+          var lib2 = await pdfjs(), pdf2 = await lib2.getDocument({ data: ab.slice(0) }).promise;
+          outBytes = await build(pdf2, SET[lvl], ui, file.name, f / files.length);
         }
         if (outBytes.length >= file.size) { ui.note(file.name + ' is already well compressed, so the original is kept (' + mb(file.size) + '). Try a stronger level.'); ui.add(baseName(file.name) + '-original.pdf', new Blob([ab], { type: 'application/pdf' })); }
-        else ui.add(baseName(file.name) + '-compressed.pdf', new Blob([outBytes], { type: 'application/pdf' }), 'Was ' + mb(file.size) + ' → now ' + mb(outBytes.length) + ' (' + Math.round((1 - outBytes.length / file.size) * 100) + '% smaller)');
+        else ui.add(baseName(file.name) + '-compressed.pdf', new Blob([outBytes], { type: 'application/pdf' }), 'Was ' + mb(file.size) + ' → now ' + mb(outBytes.length) + ' (' + Math.round((1 - outBytes.length / file.size) * 100) + '% smaller)' + (wanted ? ' · target ' + mb(wanted) : ''));
+        if (unreachable) ui.note(file.name + ': the smallest possible for this many pages is ' + mb(outBytes.length) + ', above your ' + mb(wanted) + ' target. Split the PDF into parts or raise the target.');
       }
     } });
 
@@ -275,7 +295,7 @@
     } });
 
   tool({ id: 'image', cat: 'images', ic: '🏞️', t: 'Compress / Convert / Resize Images', d: 'Shrink photos to a target size in KB, or change the format.', accept: 'image/*', multi: true,
-    opts: '<label>Format<select id="o_f"><option value="keep">Keep same</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></label><label>Quality (1-100)<input type="number" id="o_q" value="75" min="5" max="100"></label><label>Longest side (px, 0 = keep)<input type="number" id="o_w" value="0" min="0"></label><label>Target size in KB (0 = off)<input type="number" id="o_k" value="0" min="0"></label>',
+    opts: '<label>Format<select id="o_f"><option value="keep">Keep same</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></label><label>Quality (1-100)<input type="number" id="o_q" value="75" min="5" max="100"></label><label>Longest side (px, 0 = keep)<input type="number" id="o_w" value="0" min="0"></label><label>Target size in KB (e.g. 50 or 100; 0 = off)<input type="number" id="o_k" value="0" min="0"></label>',
     run: async function (files, o, ui) {
       for (var i = 0; i < files.length; i++) {
         ui.p(i / files.length, files[i].name);
