@@ -126,7 +126,7 @@
   $('pv').addEventListener('click',function(e){if(e.target===$('pv'))$('pv').hidden=true});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')$('pv').hidden=true});
   $('pvA').onclick=function(){if(cur&&window.showAnswers)window.showAnswers(cur.id)};
-  $('pvP').onclick=function(){var w=window.open('','_blank');if(!w)return;w.document.write('<pre style="font:14px/1.7 system-ui;white-space:pre-wrap">'+esc(cur.content())+'</pre>');w.document.close();w.print()};
+  $('pvP').onclick=function(){var w=window.open('','_blank');if(!w)return;w.document.write('<style>@page{margin:0}body{margin:0;padding:16mm}</style><pre style="font:14px/1.7 system-ui;white-space:pre-wrap">'+esc(cur.content())+'</pre>');w.document.close();w.print()};
   var mb=$('mobileMenuBtn'),nl=$('navLinks');if(mb)mb.addEventListener('click',function(){var o=nl.classList.toggle('show');mb.textContent=o?'✕ Close':'☰ Menu'});
   init();
 })();

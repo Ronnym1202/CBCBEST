@@ -52,3 +52,12 @@ input,select,textarea{max-width:100%;font-size:16px}
 @media (min-width:1600px){ .container,.wrap{max-width:1400px} }
 @media (hover:none){ a:hover,button:hover{transform:none!important} }
 @media print{ #a11y-root,.cbx-fab,.cbx-bell,.site-header,footer{display:none!important} }
+
+/* Compact Premium info strip on phones: one tidy line, details hidden */
+@media (max-width:640px){
+  #cbc-pb{padding:8px 12px!important}
+  #cbc-pb .tx small{display:none!important}
+  #cbc-pb .tx{font-size:13px!important;line-height:1.35!important}
+  #cbc-pb .in{gap:8px!important;flex-wrap:wrap}
+  #cbc-pb .b{flex:1 1 auto!important;min-height:38px!important;padding:8px 12px!important;font-size:13px!important}
+}

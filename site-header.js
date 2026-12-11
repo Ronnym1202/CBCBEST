@@ -35,7 +35,7 @@
   var file = location.pathname.split('/').pop() || 'index.html';
   function cls(href) { return href === file ? ' class="active"' : ''; }
 
-  var html = '<a href="index.html"' + cls('index.html') + '>Home</a>';
+  var html = '<button type="button" class="nv-x" aria-label="Close menu">✕ Close menu</button><a href="index.html"' + cls('index.html') + '>Home</a>';
   GROUPS.forEach(function (g) {
     var on = g[1].some(function (l) { return l[1] === file; });
     html += '<div class="nv-dd"><button type="button" class="nv-btn' + (on ? ' active' : '') +
@@ -64,6 +64,38 @@
     '@media(max-width:768px){.nv-dd,.nv-btn{width:100%;text-align:left}' +
     '.nv-menu{position:static;box-shadow:none;border:none;background:transparent;padding:0 0 6px 14px;min-width:0}}';
 
+
+  var css2 =
+    /* slim, sticky header like a modern university site */
+    '.site-header{position:sticky;top:0;z-index:300;box-shadow:0 2px 14px rgba(0,0,0,.18)}' +
+    '.site-header .header-inner{padding:.3rem 22px!important;min-height:58px;gap:1rem!important}' +
+    '.site-header .logo-icon{width:38px!important;height:38px!important;font-size:.95rem!important;border-radius:10px!important}' +
+    '.site-header .logo-text strong{font-size:1.02rem!important;line-height:1.1}' +
+    '.site-header .logo-text span{font-size:.64rem!important;line-height:1.2}' +
+    '.nv-x{display:none}' +
+    /* announcement strip above the header */
+    '.nv-top{background:#07131d;color:#FFE4C4;font:600 .8rem "Plus Jakarta Sans",system-ui,sans-serif;display:flex;align-items:center;gap:12px;padding:0 22px;min-height:34px;overflow:hidden}' +
+    '.nv-top .tag{background:#C9A03D;color:#0B1F2E;font-weight:800;font-size:.68rem;letter-spacing:.8px;padding:3px 10px;border-radius:30px;flex:none}' +
+    '.nv-top .msg{flex:1;min-width:0;position:relative;height:34px}' +
+    '.nv-top .msg a{position:absolute;inset:0;display:flex;align-items:center;color:#FFE4C4;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(100%);transition:opacity .45s,transform .45s}' +
+    '.nv-top .msg a.on{opacity:1;transform:none}.nv-top .msg a.out{opacity:0;transform:translateY(-100%)}' +
+    '.nv-top .lk{display:flex;gap:14px;flex:none}.nv-top .lk a{color:#C9A03D;text-decoration:none;font-weight:700}.nv-top .lk a:hover{text-decoration:underline}' +
+    '.nv-top .xx{background:none;border:none;color:#FFE4C4;cursor:pointer;font-size:1rem;min-width:32px;min-height:32px;flex:none}' +
+    '@media(max-width:700px){.nv-top .lk{display:none}.nv-top{padding:0 10px;font-size:.76rem}}' +
+    '@media(prefers-reduced-motion:reduce){.nv-top .msg a{transition:none}}' +
+    /* phone and tablet: slide-in menu, never fills the whole screen */
+    '@media(max-width:900px){' +
+      '.site-header .header-inner{padding:.25rem 14px!important;min-height:54px}' +
+      '.site-header .menu-toggle{display:block!important;margin-left:auto;padding:8px 12px!important;font-size:.85rem!important;min-height:42px}' +
+      '.site-header .nav-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(88vw,340px)!important;transform:translateX(108%);transition:transform .28s ease;background:#0B1F2E!important;padding:12px 14px 28px!important;overflow-y:auto;gap:2px!important;z-index:420;box-shadow:-12px 0 40px rgba(0,0,0,.45)!important;border:none!important;visibility:hidden}' +
+      '.site-header .nav-links.show{transform:none;visibility:visible}' +
+      '.site-header .nav-links>a,.site-header .nv-btn{width:100%;padding:13px 12px!important;font-size:1rem!important;min-height:46px;text-align:left}' +
+      '.nv-x{display:block;width:100%;background:rgba(255,255,255,.08);border:none;color:#FFE4C4;font:700 .95rem inherit;font-family:inherit;border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;min-height:46px;text-align:left}' +
+      '.nv-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:299;opacity:0;pointer-events:none;transition:opacity .25s}' +
+      'body.nv-open .nv-back{opacity:1;pointer-events:auto}body.nv-open{overflow:hidden}' +
+    '}';
+  css += css2;
+
   /* Premium members: hide ad slots (the AdSense code itself is untouched) */
   try {
     if (Number(localStorage.getItem('cbcPremiumUntil') || 0) > Date.now()) {
@@ -89,6 +121,96 @@
   });
   document.addEventListener('click', function (e) { if (!nav.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+
+  /* drawer backdrop + close */
+  var back = document.createElement('div'); back.className = 'nv-back'; document.body.appendChild(back);
+  var tgl = document.getElementById('mobileMenuBtn');
+  function drawerClose() { nav.classList.remove('show'); document.body.classList.remove('nv-open'); if (tgl) tgl.textContent = '☰ Menu'; }
+  new MutationObserver(function () { document.body.classList.toggle('nv-open', nav.classList.contains('show') && window.innerWidth <= 900); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  back.addEventListener('click', drawerClose);
+  nav.addEventListener('click', function (e) { if (e.target.closest('.nv-x')) drawerClose(); else if (e.target.closest('a') && window.innerWidth <= 900) drawerClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawerClose(); });
+
+  /* LATEST strip: rotating announcements (live ones come from the notifications bell) */
+  (function ticker() {
+    var hdr = nav.closest('.site-header'); if (!hdr || /admin|404|offline/.test(file)) return;
+    try { if (sessionStorage.getItem('cbcTopX')) return; } catch (e) {}
+    var bar = document.createElement('div'); bar.className = 'nv-top'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Latest announcements');
+    bar.innerHTML = '<span class="tag">LATEST</span><div class="msg"></div><div class="lk"><a href="tools.html">Free tools</a><a href="paper-library.html">Past papers</a><a href="premium.html">Premium</a></div><button type="button" class="xx" aria-label="Hide announcements">✕</button>';
+    hdr.parentNode.insertBefore(bar, hdr);
+    var box = bar.querySelector('.msg'), items = [
+      ['📄 New: Past Papers Library with 160+ practice papers, Grade 4 to 9', 'paper-library.html'],
+      ['🗜️ New: free tools to compress, merge and convert PDF, Word and images', 'tools.html'],
+      ['⭐ Premium from Ksh 99: unlimited quizzes, answers and lesson plans', 'premium.html']], idx = 0, timer = null;
+    function draw() {
+      box.innerHTML = items.map(function (it, i) { return '<a href="' + it[1] + '" class="' + (i === idx ? 'on' : '') + '">' + it[0] + '</a>'; }).join('');
+    }
+    function next() {
+      var a = box.querySelectorAll('a'); if (a.length < 2) return;
+      a[idx].className = 'out'; idx = (idx + 1) % a.length; a[idx].className = 'on';
+      setTimeout(function () { box.querySelectorAll('a.out').forEach(function (x) { x.className = ''; }); }, 500);
+    }
+    function start() { clearInterval(timer); if (!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(next, 4500); }
+    window.cbcTicker = function (list) {
+      var live = (list || []).slice(0, 4).map(function (n) { return ['🔔 ' + n.title + (n.body ? ': ' + n.body : ''), n.link || 'index.html']; });
+      items = live.concat(items); idx = 0; draw(); start();
+    };
+    bar.addEventListener('mouseenter', function () { clearInterval(timer); }); bar.addEventListener('mouseleave', start);
+    bar.querySelector('.xx').onclick = function () { bar.remove(); try { sessionStorage.setItem('cbcTopX', '1'); } catch (e) {} };
+    draw(); start();
+  })();
+
+  /* Search overlay + mobile bottom dock (not on admin pages) */
+  (function dock() {
+    if (/admin|404|offline/.test(file)) return;
+    var PAGES = [
+      ['Home', 'index.html', 'home cbc best'], ['Past Papers Library', 'paper-library.html', 'past papers exams kcpe kpsea knec grade 4 5 6 7 8 9 answers marking scheme'],
+      ['Free PDF Tools', 'tools.html', 'compress pdf merge split word convert image qr zip tools'], ['Compress PDF to 100 KB', 'tools.html#compress', 'compress reduce size kb pdf'],
+      ['Teacher Toolkit', 'teacher-toolkit.html', 'scheme of work lesson plan outcome kicd teacher generator'], ['Quizzes', 'quizzes.html', 'quiz practice test questions'],
+      ['Pathway Finder', 'pathway-finder.html', 'pathway stem social sciences arts sports senior school career'], ['Pathways', 'pathways.html', 'pathways senior school'],
+      ['Subjects & Skills', 'subjects-skills.html', 'subjects skills'], ['Learning Outcomes', 'learning-outcomes.html', 'learning outcomes strands'],
+      ['Assessment Tools', 'assessment-tools.html', 'assessment rubric checklist tools'], ['Teacher Hub', 'teacher-requirements.html', 'teacher requirements tsc'],
+      ['Maths & Computer Science', 'mathematics-computer-science.html', 'mathematics computer science coding'], ['Resources', 'resources.html', 'notes resources downloads'],
+      ['Premium Library', 'premium-library.html', 'premium notes schemes lesson plans templates'], ['Premium Plans', 'premium.html', 'premium pay mpesa price subscribe'],
+      ['My Account', 'account.html', 'login sign up account'], ['Forums', 'forums.html', 'community forum discuss'], ['FAQ', 'faq.html', 'help questions faq'],
+      ['Blog', 'blog.html', 'blog articles news'], ['Contact', 'about-contact.html', 'contact about support']];
+    var css = '.nv-sbtn{background:transparent;border:1px solid rgba(201,160,61,.6);color:#FFE4C4;width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;margin-left:8px;display:inline-flex;align-items:center;justify-content:center}.nv-sbtn:hover,.nv-sbtn:focus-visible{background:#C9A03D;color:#0B1F2E}' +
+      '.nv-sov{position:fixed;inset:0;z-index:9800;background:rgba(7,19,29,.82);display:none;align-items:flex-start;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px}.nv-sov.on{display:flex}' +
+      '.nv-sbox{width:min(620px,100%);background:#fff;border-radius:16px;margin-top:6vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +
+      '.nv-sbox input{width:100%;border:0;border-bottom:2px solid #C9A03D;padding:16px 18px;font-size:17px;outline:none;box-sizing:border-box;color:#0B1F2E}' +
+      '.nv-sres{max-height:60vh;overflow:auto}.nv-sres a{display:block;padding:13px 18px;color:#0B1F2E;text-decoration:none;font-weight:700;border-bottom:1px solid #eee}.nv-sres a:hover,.nv-sres a:focus,.nv-sres a.sel{background:#fbf3df}.nv-sres small{display:block;color:#667;font-weight:500}' +
+      '.nv-dock{display:none}' +
+      '@media(max-width:820px){.nv-dock{position:fixed;left:0;right:0;bottom:0;z-index:7900;display:flex;background:#0B1F2E;border-top:2px solid #C9A03D;padding-bottom:env(safe-area-inset-bottom)}' +
+      '.nv-dock a,.nv-dock button{flex:1;min-width:0;background:none;border:0;color:#FFE4C4;font:700 11px "Plus Jakarta Sans",system-ui,sans-serif;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;cursor:pointer;min-height:56px}' +
+      '.nv-dock i{font-style:normal;font-size:20px;line-height:1}.nv-dock .on{color:#C9A03D}' +
+      'body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}' +
+      '#a11y-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}.cbx-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}.cbx-tour{bottom:140px!important}' +
+      '.cbx-toast,[class*="toast"]{bottom:calc(132px + env(safe-area-inset-bottom))!important}}';
+    var st2 = document.createElement('style'); st2.textContent = css; document.head.appendChild(st2);
+    var ov = document.createElement('div'); ov.className = 'nv-sov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Search CBC Best');
+    ov.innerHTML = '<div class="nv-sbox"><input type="search" placeholder="Search papers, tools, lesson plans…" aria-label="Search"><div class="nv-sres"></div></div>';
+    document.body.appendChild(ov);
+    var inp = ov.querySelector('input'), res = ov.querySelector('.nv-sres');
+    function draw() {
+      var q = inp.value.toLowerCase().trim(), words = q.split(/\s+/).filter(Boolean);
+      var list = PAGES.filter(function (p) { var h = (p[0] + ' ' + p[2]).toLowerCase(); return words.every(function (w) { return h.indexOf(w) > -1; }); });
+      res.innerHTML = list.length ? list.slice(0, 8).map(function (p, i) { return '<a href="' + p[1] + '" class="' + (i === 0 && q ? 'sel' : '') + '">' + p[0].replace(/&/g, '&amp;') + '<small>' + p[1] + '</small></a>'; }).join('') : '<a href="paper-library.html">No match — browse Past Papers Library<small>Try a different word</small></a>';
+    }
+    function openS() { ov.classList.add('on'); inp.value = ''; draw(); setTimeout(function () { inp.focus(); }, 30); }
+    function closeS() { ov.classList.remove('on'); }
+    inp.addEventListener('input', draw);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var a = res.querySelector('a'); if (a) location.href = a.getAttribute('href'); } });
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeS(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeS(); else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); openS(); } });
+    var hi = nav.closest('.header-inner') || nav.parentNode, sb = document.createElement('button');
+    sb.type = 'button'; sb.className = 'nv-sbtn'; sb.setAttribute('aria-label', 'Search'); sb.textContent = '🔍'; sb.onclick = openS;
+    var mbtn = document.getElementById('mobileMenuBtn'); if (mbtn && mbtn.parentNode) mbtn.parentNode.insertBefore(sb, mbtn); else hi.appendChild(sb);
+    var dk = document.createElement('nav'); dk.className = 'nv-dock'; dk.setAttribute('aria-label', 'Quick navigation');
+    function it(l, ic, h) { return '<a href="' + h + '"' + (file === h ? ' class="on"' : '') + '><i>' + ic + '</i>' + l + '</a>'; }
+    dk.innerHTML = it('Home', '🏠', 'index.html') + it('Papers', '📄', 'paper-library.html') + '<button type="button" id="nvDS"><i>🔍</i>Search</button>' + it('Tools', '🧰', 'tools.html') + it('Premium', '⭐', 'premium.html');
+    document.body.appendChild(dk); dk.querySelector('#nvDS').onclick = openS;
+  })();
 
   /* Premium information strip (skipped on account, premium and admin pages) */
   if (!/admin|account|premium\.html|404/.test(file)) {

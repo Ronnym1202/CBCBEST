@@ -5,7 +5,7 @@
 // ============================================
 
 // ⚠️ Change this number every time you update site files (v6, v7 ...)
-const CACHE_NAME = 'cbcbest-v13';
+const CACHE_NAME = 'cbcbest-v14';
 const OFFLINE_PAGE = '/404.html';
 
 // Pages and files to pre-cache on install
@@ -92,41 +92,35 @@ self.addEventListener('fetch', event => {
   // Never cache admin pages
   if (/\/(admin|resource-admin|premium-admin)\.html$/.test(url.pathname)) return;
 
-  // Pages, scripts and styles are refreshed in the background so updates
-  // (like accessibility.js) reach visitors on their next visit
-  const refresh = ['document', 'script', 'style'].includes(request.destination);
+  // Pages, scripts, styles and data: NETWORK FIRST so every visitor (phone or computer)
+  // gets the newest version instantly; the saved copy is only used when offline or slow.
+  const fresh = ['document', 'script', 'style'].includes(request.destination) || /\.(json|html|js|css)$/.test(url.pathname) || url.pathname === '/';
 
+  if (fresh) {
+    event.respondWith(
+      new Promise(resolve => {
+        let done = false;
+        const fallback = () => caches.match(request).then(c => c || (request.destination === 'document' ? caches.match(OFFLINE_PAGE) : new Response('', { status: 408 })));
+        const timer = setTimeout(() => { if (!done) fallback().then(r => { if (!done) { done = true; resolve(r); } }); }, 4000);
+        fetch(request, { cache: 'no-cache' }).then(res => {
+          if (res && res.status === 200) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(request, copy)); }
+          if (!done || (res && res.status === 200)) { clearTimeout(timer); if (!done) { done = true; resolve(res); } }
+        }).catch(() => { clearTimeout(timer); if (!done) { done = true; fallback().then(resolve); } });
+      })
+    );
+    return;
+  }
+
+  // Images, fonts etc: instant from cache, refreshed on a miss
   event.respondWith(
-    caches.match(request).then(cached => {
-
-      // CACHE HIT: serve instantly, update quietly
-      if (cached) {
-        if (refresh) {
-          fetch(request)
-            .then(res => {
-              if (res && res.status === 200) {
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-              }
-            })
-            .catch(() => {});
-        }
-        return cached;
-      }
-
-      // CACHE MISS: go to the network and keep a copy
-      return fetch(request)
-        .then(res => {
-          if (!res || res.status !== 200) return res;
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-          return res;
-        })
-        .catch(() => {
-          if (request.destination === 'document') return caches.match(OFFLINE_PAGE);
-          return new Response('', { status: 408 });
-        });
-    })
+    caches.match(request).then(cached => cached || fetch(request)
+      .then(res => {
+        if (!res || res.status !== 200) return res;
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        return res;
+      })
+      .catch(() => new Response('', { status: 408 })))
   );
 });
 

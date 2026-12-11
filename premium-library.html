@@ -65,7 +65,7 @@
     @media print{
       body *{visibility:hidden}
       #tplArea,#tplArea *{visibility:visible}
-      #tplArea{position:absolute;left:0;top:0;width:100%;min-width:0}
+      #tplArea{position:absolute;left:0;top:0;width:100%;min-width:0;padding:12mm;box-sizing:border-box}
       #tplScroll{box-shadow:none;border:none;padding:0}
       #tplArea th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     }
@@ -196,7 +196,7 @@
     if (!CUR) return;
     var st = $('pgStyle');
     if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
-    st.textContent = '@page{size:A4 ' + (CUR.cols.length > 6 ? 'landscape' : 'portrait') + ';margin:12mm}';
+    st.textContent = '@page{size:A4 ' + (CUR.cols.length > 6 ? 'landscape' : 'portrait') + ';margin:0}';
     var old = document.title; document.title = CUR.t.replace(/[^\w]+/g, '_');
     window.print(); setTimeout(function () { document.title = old; }, 1000);
   });

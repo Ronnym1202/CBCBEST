@@ -222,6 +222,8 @@ function toast(msg, actionLabel, action) {
         snap.docChanges().forEach(function (c) { if (c.type === 'added') { var x = c.doc.data(); try { new Notification(x.title || 'CBC Best', { body: x.body || '', icon: 'images/icon-192.png' }); } catch (e) {} } });
       }
       if (!first) snap.docChanges().forEach(function (c) { if (c.type === 'added' && !panel.classList.contains('open')) toast('🔔 ' + (c.doc.data().title || 'New update')); });
+      if (window.cbcLatest) window.cbcLatest(SITE);
+      if (window.cbcTicker && !window.__tickLive) { window.__tickLive = 1; window.cbcTicker(SITE); }
       first = false; render();
     }, function () { first = false; render(); });
   } catch (e) { render(); }
@@ -232,9 +234,17 @@ function toast(msg, actionLabel, action) {
     var had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!had) { had = true; return; }
-      addPersonal('sw-' + Date.now(), 'system', 'CBC Best was updated', 'Improvements are ready. Refresh the page to see them.', location.pathname);
-      toast('🔄 CBC Best was updated.', 'Refresh', function () { location.reload(); });
+      var busy = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || document.querySelector('[contenteditable="true"]:focus');
+      try { if (sessionStorage.getItem('cbcReloaded') === String(Math.floor(Date.now() / 20000))) return; sessionStorage.setItem('cbcReloaded', String(Math.floor(Date.now() / 20000))); } catch (e) {}
+      addPersonal('sw-' + Date.now(), 'system', 'CBC Best was updated', 'The newest version is now showing.', location.pathname);
+      if (!busy) { toast('🔄 New version — updating now…'); setTimeout(function () { location.reload(); }, 900); }
+      else toast('🔄 CBC Best was updated.', 'Refresh', function () { location.reload(); });
     });
+    /* look for a new version whenever the app is opened, regained focus, or every 3 minutes */
+    var chk = function () { navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {}); };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) chk(); });
+    window.addEventListener('focus', chk); window.addEventListener('online', chk);
+    setInterval(chk, 180000); chk();
   }
   render();
   window.cbcPersonalHook = function (info) {
@@ -242,9 +252,31 @@ function toast(msg, actionLabel, action) {
     var k = 'cbcPrem_' + info.user.uid, was = lsGet(k, ''), now = info.premium ? '1' : '0';
     if (was === '0' && now === '1' && !info.admin) addPersonal('prem-on-' + (info.until || 0), 'premium', 'Your Premium is now active ⭐', 'Thank you! Everything is unlocked' + (info.until ? ' until ' + new Date(info.until).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.', 'premium.html');
     lsSet(k, now);
+    /* countdown alerts: 15, 10, 7, 5, 3, 2, 1 days left, and the day it ends */
     if (info.premium && !info.admin && info.until) {
-      var days = Math.ceil((info.until - Date.now()) / 86400000);
-      if (days <= 3 && days >= 0) addPersonal('prem-end-' + new Date().toDateString(), 'premium', 'Your Premium ends in ' + days + (days === 1 ? ' day' : ' days'), 'Renew to keep unlimited quizzes, answers and the plan generator.', 'premium.html');
+      var left = info.until - Date.now(), days = Math.ceil(left / 86400000);
+      var steps = [1, 2, 3, 5, 7, 10, 15], th = null;
+      for (var i = 0; i < steps.length; i++) { if (days <= steps[i]) { th = steps[i]; break; } }
+      var nav2 = document.querySelector('.nv-premium');
+      if (nav2 && days <= 15) nav2.textContent = '⭐ ' + (days <= 1 ? 'Ends today' : days + ' days left');
+      if (th !== null && days >= 0) {
+        var title = days <= 1 ? 'Your Premium ends today ⏰' : 'Your Premium has ' + days + ' days left ⏳';
+        var id = 'prem-t-' + th + '-' + info.until, fresh = !PERSONAL.some(function (p) { return p.id === id; });
+        addPersonal(id, 'premium', title, 'Pay again before it ends so you do not lose unlimited quizzes, answers and the plan generator.', 'premium.html');
+        if (fresh) toast('⏳ ' + title, 'Renew now', function () { location.href = 'premium.html'; });
+      }
+    }
+    /* Premium ended: cut off, tell the person clearly */
+    if (!info.admin && !info.premium && (was === '1' || info.expired)) {
+      var eid = 'prem-ended-' + (info.until || (info.data && info.data.premiumUntil) || 0);
+      addPersonal(eid, 'premium', 'Your Premium has ended', 'Pay again to get unlimited access back.', 'premium.html');
+      if (!lsGet('cbcEndedShown_' + eid, '')) {
+        lsSet('cbcEndedShown_' + eid, '1');
+        var o = document.createElement('div'); o.className = 'cbx-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+        o.innerHTML = '<div class="cbx-box" style="text-align:center"><div style="font-size:2.6rem">⌛</div><h3>Your Premium has ended</h3><p class="sub">The period you paid for is finished, so unlimited access is switched off. Pay again to continue. Your free daily limits still work.</p><div class="cbx-row" style="justify-content:center"><a class="cbx-btn" href="premium.html">Renew Premium ⭐</a><button class="cbx-btn alt" type="button">Not now</button></div></div>';
+        o.querySelector('button').onclick = function () { o.remove(); };
+        document.body.appendChild(o);
+      }
     }
   };
 })();
@@ -310,3 +342,6 @@ setTimeout(function () {
       { '@type': 'ListItem', position: 1, name: 'Home', item: base }, { '@type': 'ListItem', position: 2, name: title, item: url }] });
   }
 })();
+
+/* ═════════════ 6. Instant Premium activation box (premium page only) ═════════════ */
+if (file === 'premium.html') { import('./auto-claim.js').catch(function () {}); }

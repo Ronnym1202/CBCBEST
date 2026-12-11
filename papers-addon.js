@@ -102,6 +102,6 @@ window.showAnswers = function (id) {
 window.ansPrint = function () {
   var t = document.getElementById('ans-text'); if (!t) return;
   var w = window.open('', '_blank'); if (!w) return;
-  w.document.write('<pre style="font:14px/1.7 system-ui;white-space:pre-wrap">' + t.innerHTML + '</pre><p style="font:12px system-ui;color:#666">cbcbest.netlify.app</p>');
+  w.document.write('<style>@page{margin:0}body{margin:0;padding:16mm}</style><pre style="font:14px/1.7 system-ui;white-space:pre-wrap">' + t.innerHTML + '</pre>');
   w.document.close(); w.print();
 };

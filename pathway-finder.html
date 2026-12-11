@@ -309,7 +309,6 @@
       doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]); doc.rect(0, 0, PW, 16, 'F');
       doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('PATHWAY REPORT', M, 10.5);
       doc.setTextColor(255, 228, 196); doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
-      doc.text(date, PW - M, 10.5, { align: 'right' });
       y = 28;
     }
     function need(h) { if (y + h > 278) { doc.addPage(); head(); } }

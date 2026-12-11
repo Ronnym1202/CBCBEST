@@ -94,7 +94,7 @@
     @media print{
       body *{visibility:hidden}
       #docArea,#docArea *{visibility:visible}
-      #docArea{position:absolute;left:0;top:0;width:100%;min-width:0}
+      #docArea{position:absolute;left:0;top:0;width:100%;min-width:0;padding:12mm;box-sizing:border-box}
       #docScroll{box-shadow:none;border:none;padding:0}
       #docArea th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     }
@@ -157,7 +157,7 @@
     <div class="tk-form">
       <div class="fgroup"><label>School</label><input id="s_school" placeholder="e.g. Embu Boys High School"></div>
       <div class="fgroup"><label>Teacher</label><input id="s_teacher" placeholder="Your name"></div>
-      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="s_subject" list="kSubjects" placeholder="e.g. Mathematics" autocomplete="off"><datalist id="kSubjects"><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Science and Technology</option><option>Integrated Science</option><option>Social Studies</option><option>CRE</option><option>Agriculture and Nutrition</option><option>Pre-Technical Studies</option><option>Computer Science</option><option>Business Studies</option></datalist></div>
+      <div class="fgroup"><label>Subject <span class="req">*</span></label><input id="s_subject" list="kSubjects" placeholder="e.g. Mathematics" autocomplete="off"><datalist id="kSubjects"><option>Mathematics</option><option>Core Mathematics</option><option>Advanced Mathematics</option><option>English</option><option>Kiswahili</option><option>Science and Technology</option><option>Integrated Science</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>General Science</option><option>Social Studies</option><option>Geography</option><option>History and Citizenship</option><option>CRE</option><option>Islamic Religious Education</option><option>Agriculture and Nutrition</option><option>Agriculture</option><option>Pre-Technical Studies</option><option>Computer Science</option><option>Computer Studies</option><option>Business Studies</option><option>Home Science</option><option>Literature in English</option><option>Fasihi ya Kiswahili</option><option>Music and Dance</option><option>Fine Arts</option><option>Theatre and Film</option><option>Sports and Recreation</option><option>Physical Education</option><option>Community Service Learning</option></datalist></div>
       <div class="fgroup"><label>Grade <span class="req">*</span></label>
         <select id="s_grade"><option value="">— Select —</option>
           <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
@@ -274,6 +274,18 @@
 </main>
 
 <!-- PREMIUM WALL -->
+<div class="tk-modal" id="upsell">
+  <div class="tk-modal-box">
+    <div style="font-size:2.4rem">📄</div>
+    <h3>Download without the CBC Best label?</h3>
+    <p>Free downloads carry a small “Generated with CBC Best” line at the bottom. <b>Premium downloads are clean and label-free</b>, so you can edit them and use them as your own professional document.</p>
+    <div style="display:grid;gap:.6rem;margin-top:1rem">
+      <a class="btn-gold" href="premium.html" style="text-align:center;text-decoration:none">⭐ Go Premium — label-free &amp; unlimited</a>
+      <button class="btn-line" id="upGo">Continue with free download</button>
+      <button class="btn-line" onclick="document.getElementById('upsell').classList.remove('show')">Cancel</button>
+    </div>
+  </div>
+</div>
 <div class="tk-modal" id="wall">
   <div class="tk-modal-box">
     <div style="font-size:2.4rem">⭐</div>
@@ -329,12 +341,17 @@ function showTab(t){
 
 /* ───────── KICD curriculum data ───────── */
 const SUBJ_ALIAS = {maths:'Mathematics',math:'Mathematics',mathematics:'Mathematics',english:'English',kiswahili:'Kiswahili',cre:'CRE','christian religious education':'CRE',agriculture:'Agriculture and Nutrition','agriculture and nutrition':'Agriculture and Nutrition','pre-technical studies':'Pre-Technical Studies','pre technical studies':'Pre-Technical Studies','pretechnical studies':'Pre-Technical Studies','pre-tech':'Pre-Technical Studies',computer:'Computer Science','computer science':'Computer Science',business:'Business Studies','business studies':'Business Studies','science and technology':'Science and Technology','integrated science':'Integrated Science',science:'*sci','social studies':'Social Studies'};
+const ALT = {'Mathematics':['Core Mathematics'],'Core Mathematics':['Mathematics'],'Agriculture and Nutrition':['Agriculture'],'Agriculture':['Agriculture and Nutrition'],'Computer Science':['Computer Studies'],'Computer Studies':['Computer Science'],'CRE':['Christian Religious Education'],'Christian Religious Education':['CRE'],'Integrated Science':['General Science'],'General Science':['Integrated Science'],'Social Studies':['History and Citizenship']};
+Object.assign(SUBJ_ALIAS, {history:'History and Citizenship','history and citizenship':'History and Citizenship',geography:'Geography',literature:'Literature in English','literature in english':'Literature in English',fasihi:'Fasihi ya Kiswahili','fasihi ya kiswahili':'Fasihi ya Kiswahili',music:'Music and Dance','music and dance':'Music and Dance','fine arts':'Fine Arts','fine art':'Fine Arts',art:'Fine Arts',theatre:'Theatre and Film','theatre and film':'Theatre and Film',sports:'Sports and Recreation','sports and recreation':'Sports and Recreation',pe:'Physical Education','physical education':'Physical Education',csl:'Community Service Learning','community service learning':'Community Service Learning',ire:'Islamic Religious Education','islamic religious education':'Islamic Religious Education',biology:'Biology',chemistry:'Chemistry',physics:'Physics','general science':'General Science','core mathematics':'Core Mathematics','advanced mathematics':'Advanced Mathematics','computer studies':'Computer Studies','home science':'Home Science'});
 function kFind(subj, grade){
   if (!window.KICD) return null;
-  let s = SUBJ_ALIAS[(subj || '').toLowerCase().trim()]; const g = (grade || '').replace(/\D/g, '');
-  if (s === '*sci') s = (+g >= 7) ? 'Integrated Science' : 'Science and Technology';
-  if (!s || !KICD[s] || !KICD[s][g]) return null;
-  return { subject: s, grade: g, strands: KICD[s][g] };
+  const n = (subj || '').toLowerCase().trim(), g = (grade || '').replace(/\D/g, '');
+  let s = SUBJ_ALIAS[n];
+  if (!s){ const k = Object.keys(KICD).find(x => x.toLowerCase() === n); if (k) s = k; }
+  if (s === '*sci') s = (+g >= 10) ? 'General Science' : (+g >= 7) ? 'Integrated Science' : 'Science and Technology';
+  if (!s) return null;
+  for (const c of [s].concat(ALT[s] || [])) if (KICD[c] && KICD[c][g]) return { subject: c, grade: g, strands: KICD[c][g] };
+  return null;
 }
 function loadK(cb){
   if (window.KICD) return cb();
@@ -346,7 +363,7 @@ function schemePick(){
   if (!val('s_subject') || !val('s_grade')){ toast('Choose the subject and grade first.'); return; }
   loadK(() => {
     const f = kFind(val('s_subject'), val('s_grade')); SF = f;
-    if (!f){ $('s_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–9). Type your own topics below instead.</p>'; return; }
+    if (!f){ $('s_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–12). Type your own topics below instead.</p>'; return; }
     $('s_pick').innerHTML = '<b>' + esc(f.subject) + ' · Grade ' + f.grade + ' — tick the strands you will teach this term</b><div class="kst">' +
       f.strands.map((st, i) => `<label><input type="checkbox" class="s_st" value="${i}" ${i === 0 ? 'checked' : ''}> <span>${esc(st.strand)} <small>(${st.subs.length} sub-strands · ${st.subs.reduce((a, b) => a + b.lessons, 0)} lessons)</small></span></label>`).join('') +
       '</div><small>The topics box below fills automatically. Each sub-strand brings its own learning outcomes, experiences, inquiry question, assessment and resources.</small>';
@@ -363,7 +380,7 @@ function lessonPick(){
   if (!val('l_subject') || !val('l_grade')){ toast('Choose the subject and grade first.'); return; }
   loadK(() => {
     const f = kFind(val('l_subject'), val('l_grade'));
-    if (!f){ $('l_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–9). Type the strand and topic yourself.</p>'; return; }
+    if (!f){ $('l_pick').innerHTML = '<p class="kn">No built-in KICD design for this subject and grade yet (built in: Grades 4–12). Type the strand and topic yourself.</p>'; return; }
     $('l_pick').innerHTML = '<select id="lk_st">' + f.strands.map((s, i) => `<option value="${i}">${esc(s.strand)}</option>`).join('') + '</select><select id="lk_sb"></select>';
     const fillSub = () => { const st = f.strands[+$('lk_st').value]; $('lk_sb').innerHTML = st.subs.map((b, i) => `<option value="${i}">${esc(b.name)}</option>`).join(''); apply(); };
     const apply = () => {
@@ -647,11 +664,18 @@ function canExport(){
   u.n++; saveUse(u); updateFreeLeft(); return true;
 }
 function closeWall(){ $('wall').classList.remove('show'); }
+$('upsell').addEventListener('click', e => { if (e.target.id === 'upsell') $('upsell').classList.remove('show'); });
 $('wall').addEventListener('click', e => { if (e.target.id === 'wall') closeWall(); });
 
 /* ───────── export ───────── */
-function exportWord(){
-  if (!canExport()) return;
+function gateExport(fn){
+  if (window.CBC_PREMIUM) { if (canExport()) fn(); return; }
+  $('upsell').classList.add('show');
+  $('upGo').onclick = () => { $('upsell').classList.remove('show'); if (canExport()) fn(); };
+}
+function exportWord(){ gateExport(doWord); }
+function exportPDF(){ gateExport(doPDF); }
+function doWord(){
   const land = lastDoc === 'scheme';
   const body = $('docArea').innerHTML.replace(/ contenteditable="true"/g, '');
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">
@@ -672,11 +696,10 @@ h3{text-align:center;font-size:15pt;color:#0B1F2E} h4{font-size:11pt;color:#0B1F
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('📄 Word file downloaded.');
 }
-function exportPDF(){
-  if (!canExport()) return;
+function doPDF(){
   let st = $('pageStyle');
   if (!st){ st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
-  st.textContent = `@page{size:A4 ${lastDoc === 'scheme' ? 'landscape' : 'portrait'};margin:12mm}`;
+  st.textContent = `@page{size:A4 ${lastDoc === 'scheme' ? 'landscape' : 'portrait'};margin:0}`;
   const old = document.title;
   document.title = (window.CBC_PREMIUM ? '' : 'CBC_') + (lastDoc === 'scheme' ? 'Scheme_of_Work' : 'Lesson_Plan');
   window.print();
