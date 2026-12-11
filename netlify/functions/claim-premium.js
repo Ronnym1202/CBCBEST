@@ -1,0 +1,49 @@
+// CBC Best — netlify/functions/claim-premium.js
+// A signed-in visitor sends the M-Pesa code they paid with. If the code is in "receipts" and unused,
+// Premium is activated at once (or extended) and the receipt is marked used.
+const admin = require('firebase-admin');
+
+function init() {
+  if (!admin.apps.length) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+}
+const json = (c, o) => ({ statusCode: c, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
+function planFor(amount) {
+  if (amount >= 799) return { plan: 'year', days: 365 };
+  if (amount >= 249) return { plan: 'term', days: 90 };
+  if (amount >= 99) return { plan: 'month', days: 30 };
+  return null;
+}
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') return json(405, { ok: false });
+  try {
+    init();
+    const h = event.headers.authorization || event.headers.Authorization || '';
+    const dec = await admin.auth().verifyIdToken(h.replace(/^Bearer\s+/i, ''));
+    const db = admin.firestore();
+    const code = String((JSON.parse(event.body || '{}')).code || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{10}$/.test(code)) return json(200, { ok: false, status: 'bad_code', message: 'An M-Pesa code has 10 letters and numbers, for example UAB1CDE2FG.' });
+
+    const rRef = db.collection('receipts').doc(code), uRef = db.collection('users').doc(dec.uid);
+    const result = await db.runTransaction(async (t) => {
+      const r = await t.get(rRef);
+      if (!r.exists) return { ok: false, status: 'not_found', message: 'We have not received this payment yet. Wait 1 to 2 minutes and try again. If it still fails, send the code in the form below and the owner will approve it.' };
+      const rd = r.data();
+      if (rd.used) return { ok: false, status: 'used', message: rd.usedBy === dec.uid ? 'This code was already used on your account.' : 'This code has already been used.' };
+      const p = planFor(rd.amount);
+      if (!p) return { ok: false, status: 'low', message: 'The amount (Ksh ' + rd.amount + ') is below the lowest plan (Ksh 99). Please contact the owner.' };
+      const u = await t.get(uRef);
+      const cur = u.exists ? u.data() : {};
+      const base = Math.max(Date.now(), cur.premium === true && Number(cur.premiumUntil || 0) > Date.now() ? Number(cur.premiumUntil) : 0);
+      const until = base + p.days * 86400000;
+      if (u.exists) t.update(uRef, { premium: true, premiumUntil: until });
+      else t.set(uRef, { name: dec.name || '', email: dec.email || '', premium: true, premiumUntil: until, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+      t.update(rRef, { used: true, usedBy: dec.uid, usedAt: admin.firestore.FieldValue.serverTimestamp() });
+      t.set(db.collection('payments').doc(code), { uid: dec.uid, email: dec.email || '', plan: p.plan, amount: rd.amount, code, phone: '', status: 'approved', auto: true, createdAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      return { ok: true, status: 'activated', plan: p.plan, days: p.days, until };
+    });
+    return json(200, result);
+  } catch (e) {
+    return json(500, { ok: false, status: 'error', message: 'Something went wrong. Please try again.' });
+  }
+};
