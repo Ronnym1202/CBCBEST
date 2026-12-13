@@ -100,12 +100,12 @@ export async function sendPush(title, body, link) {
 }
 
 /* Visitor: activate Premium instantly with the M-Pesa code (checked against the owner's received-payment SMS) */
-export async function claimPremium(code, plan) {
+export async function claimPremium(code, plan, phone) {
   try {
     const u = auth.currentUser; if (!u) return { ok: false, status: 'login', message: 'Please log in first.' };
     const token = await u.getIdToken();
     const r = await fetch('/.netlify/functions/claim-premium', { method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ code, plan: plan || '' }) });
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ code, plan: plan || '', phone: phone || '' }) });
     return await r.json();
   } catch (e) { return { ok: false, status: 'error', message: 'Could not reach the server. Check your internet and try again.' }; }
 }

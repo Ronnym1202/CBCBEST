@@ -78,6 +78,9 @@ self.addEventListener('activate', event => {
         names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))
       ))
       .then(() => self.clients.claim())
+      // Show visitors the newest version straight away: reload any open page once, so nobody is stuck on an old copy
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then(cs => Promise.all(cs.map(c => { try { return c.navigate(c.url); } catch (e) { return null; } })))
   );
 });
 

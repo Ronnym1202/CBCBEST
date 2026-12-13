@@ -140,7 +140,7 @@
     bar.innerHTML = '<span class="tag">LATEST</span><div class="msg"></div><div class="lk"><a href="tools.html">Free tools</a><a href="paper-library.html">Past papers</a><a href="premium.html">Premium</a></div><button type="button" class="xx" aria-label="Hide announcements">✕</button>';
     hdr.parentNode.insertBefore(bar, hdr);
     var box = bar.querySelector('.msg'), items = [
-      ['📄 New: Past Papers Library with 160+ practice papers, Grade 4 to 9', 'paper-library.html'],
+      ['📄 New: Past Papers Library with 280+ practice papers, Grade 4 to 12', 'paper-library.html'],
       ['🗜️ New: free tools to compress, merge and convert PDF, Word and images', 'tools.html'],
       ['⭐ Premium from Ksh 99: unlimited quizzes, answers and lesson plans', 'premium.html']], idx = 0, timer = null;
     function draw() {

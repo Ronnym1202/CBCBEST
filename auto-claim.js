@@ -26,12 +26,16 @@ function build(info) {
   var go = box.querySelector('#acGo');
   if (!go) return;
   var inp = box.querySelector('#acCode'), msg = box.querySelector('#acMsg');
+  var ph = inp.cloneNode(); ph.id = 'acPhone'; ph.removeAttribute('maxlength'); ph.setAttribute('maxlength', '15'); ph.setAttribute('inputmode', 'tel'); ph.setAttribute('autocapitalize', 'off'); ph.placeholder = 'Phone you paid from, e.g. 0712345678'; ph.setAttribute('aria-label', 'Phone number you paid from');
+  inp.parentNode.insertBefore(ph, inp);
   function run() {
     var code = inp.value.trim().toUpperCase();
     if (!/^[A-Z0-9]{10}$/.test(code)) { msg.style.color = '#ffb4a9'; msg.textContent = 'An M-Pesa code has 10 letters and numbers.'; inp.focus(); return; }
     go.disabled = true; go.textContent = 'Checking…'; msg.style.color = '#FFE4C4'; msg.textContent = 'Checking your payment…';
     var sel = document.querySelector('input[name="plan"]:checked'), planId = sel ? sel.value : '';
-    claimPremium(code, planId).then(function (r) {
+    var phone = (box.querySelector('#acPhone').value || '').trim();
+    if (phone.replace(/\D/g, '').length < 9) { go.disabled = false; go.textContent = 'Activate Premium'; msg.style.color = '#ffb4a9'; msg.textContent = 'Enter the phone number you paid from (the M-Pesa number).'; return; }
+    claimPremium(code, planId, phone).then(function (r) {
       go.disabled = false; go.textContent = 'Activate Premium';
       if (r && r.ok) {
         msg.style.color = '#9be7b0';

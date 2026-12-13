@@ -29,12 +29,14 @@ exports.handler = async (event) => {
     const a = sms.match(/Ksh\.?\s?([\d,]+(?:\.\d{1,2})?)/i);
     const amount = a ? Math.round(parseFloat(a[1].replace(/,/g, ''))) : 0;
     if (!amount) return json(200, { ok: true, ignored: true });
-    const f = sms.match(/from\s+(.+?)\s+(\+?\d{9,13})/i);
+    const f = sms.match(/from\s+(.+?)\s+(\+?[\d*]{9,14})/i);
     const from = f ? f[1].slice(0, 40) + ' ' + f[2].slice(0, 4) + '***' + f[2].slice(-2) : '';
 
     const ref = admin.firestore().collection('receipts').doc(code);
     if ((await ref.get()).exists) return json(200, { ok: true, duplicate: true });
-    await ref.set({ code, amount, from, used: false, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    const tailM = f ? String(f[2]).match(/(\d{3})$/) : null;
+    const phoneTail = tailM ? tailM[1] : '';
+    await ref.set({ code, amount, from, phoneTail, used: false, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     return json(200, { ok: true, code, amount });
   } catch (e) {
     return json(500, { ok: false, error: String(e.message || e) });
