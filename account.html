@@ -182,7 +182,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup,
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, fetchSignInMethodsForEmail,
          GoogleAuthProvider, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
 import { checkAdmin } from './cbc-premium.js';
@@ -219,11 +219,43 @@ function friendly(e){
     'auth/popup-closed-by-user': 'The Google window was closed. Please try again.',
     'auth/cancelled-popup-request': 'The Google window was closed. Please try again.',
     'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
-    'auth/unauthorized-domain': 'This website address is not approved yet in Firebase (Authorized domains).'
+    'auth/unauthorized-domain': 'This website address is not approved yet in Firebase (Authorized domains).',
+    'auth/operation-not-allowed': 'Google sign-in is not switched on yet. Owner: open Firebase, then Authentication, then Sign-in method, and enable Google.',
+    'auth/account-exists-with-different-credential': 'This email already has an account made another way. Sign in with your email and password, or use the Google button with that same email.',
+    'auth/user-disabled': 'This account has been disabled. Please contact us.',
+    'auth/operation-not-supported-in-this-environment': 'This browser cannot open the Google window. Open the site in Chrome, or use email and password.',
+    'auth/web-storage-unsupported': 'Your browser is blocking storage that sign-in needs. Turn off private mode or allow cookies, then try again.',
+    'auth/internal-error': 'Sign-in had a temporary problem. Please try again in a moment.'
   };
-  return map[c] || 'Something went wrong. Please try again.';
+  return map[c] || ('Something went wrong' + (c ? ' (' + c.replace('auth/', '') + ')' : '') + '. Please try again, or use your email and password.');
 }
 function say(text, kind){ const m = $('msg'); m.textContent = text || ''; m.className = text ? kind : ''; }
+/* message with buttons: acts = [[label, handler], ...] */
+function sayActions(text, kind, acts){
+  const m = $('msg'); m.className = kind; m.textContent = text + ' ';
+  const box = document.createElement('div'); box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+  acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a[0];
+    b.style.cssText = 'border:2px solid currentColor;background:#fff;color:#0B1F2E;font:700 .9rem inherit;font-family:inherit;border-radius:30px;padding:9px 16px;cursor:pointer;min-height:44px';
+    b.onclick = a[1]; box.appendChild(b); });
+  m.appendChild(box);
+}
+function goCreate(){ const em = $('fEmail').value; setMode('up'); $('fEmail').value = em; $('fName').focus(); }
+function goSignIn(){ const em = $('fEmail').value; setMode('in'); $('fEmail').value = em; $('fPass').focus(); }
+async function methodsFor(email){ try { return await fetchSignInMethodsForEmail(auth, email); } catch(_) { return null; } }
+async function explainSignInFail(email, code){
+  if (code === 'auth/user-not-found'){
+    sayActions('No account was found under ' + email + '. Please create a free account first.', 'err', [['Create my account', goCreate]]); return;
+  }
+  const m = await methodsFor(email);
+  if (m && m.length){
+    if (!m.includes('password') && m.includes('google.com')){
+      sayActions('This email was registered with Google, so it has no password. Press "Continue with Google" below.', 'err', []); return;
+    }
+    sayActions('The password is not right for ' + email + '.', 'err', [['Reset my password', () => $('forgotBtn').click()]]); return;
+  }
+  sayActions('We could not find an account with that email, or the password is wrong. Create an account if you are new, or reset your password if you forgot it.', 'err',
+    [['Create my account', goCreate], ['Reset my password', () => $('forgotBtn').click()]]);
+}
 function setBusy(b){ busy = b; ['submitBtn','googleBtn'].forEach(id => $(id).disabled = b); }
 
 /* ── tabs ── */
@@ -285,7 +317,9 @@ $('authForm').addEventListener('submit', async e => {
       try { await ensureUserDoc(cred.user, ''); } catch(_){}
     }
   } catch (err) {
-    say(friendly(err), 'err');
+    if (mode === 'in' && ['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(err.code)) await explainSignInFail(email, err.code);
+    else if (err.code === 'auth/email-already-in-use') sayActions('This email already has an account. Please sign in instead.', 'err', [['Go to Sign in', goSignIn], ['Forgot password', () => { goSignIn(); $('forgotBtn').click(); }]]);
+    else say(friendly(err), 'err');
   } finally { setBusy(false); }
 });
 
@@ -294,20 +328,37 @@ $('googleBtn').addEventListener('click', async () => {
   if (busy) return;
   setBusy(true); say('');
   try {
-    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-    try { await ensureUserDoc(cred.user, cred.user.displayName); } catch(_){}
+    const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+    try {
+      const cred = await signInWithPopup(auth, prov);
+      try { await ensureUserDoc(cred.user, cred.user.displayName); } catch(_){}
+    } catch (err) {
+      if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(err.code)) {
+        say('Opening Google sign-in…', 'ok'); await signInWithRedirect(auth, prov); return;
+      }
+      throw err;
+    }
   } catch (err) { say(friendly(err), 'err'); }
   finally { setBusy(false); }
 });
+/* finish a Google sign-in that used the full-page route */
+getRedirectResult(auth).then(async r => { if (r && r.user) { try { await ensureUserDoc(r.user, r.user.displayName); } catch(_){} } }).catch(err => { if (err && err.code) say(friendly(err), 'err'); });
 
 /* ── forgot password ── */
 $('forgotBtn').addEventListener('click', async () => {
   const email = $('fEmail').value.trim();
   if (!email.includes('@')) { say('Type your email address above first, then press "Forgot your password?".', 'err'); $('fEmail').focus(); return; }
   try {
+    const m = await methodsFor(email);
+    if (m && m.length && !m.includes('password') && m.includes('google.com')){
+      say('This email was registered with Google, so it has no password to reset. Press "Continue with Google" instead.', 'err'); return;
+    }
     await sendPasswordResetEmail(auth, email);
-    say('If this email has an account, we have sent a link to reset your password. Please check your inbox and spam folder.', 'ok');
-  } catch (err) { say(friendly(err), 'err'); }
+    say(m && m.length ? 'A password reset link has been sent to ' + email + '. Please check your inbox and spam folder.' : 'If ' + email + ' has an account, a reset link has been sent. Check your inbox and spam folder. No email? Then there is no account under that address, so please create one.', 'ok');
+  } catch (err) {
+    if (err.code === 'auth/user-not-found') sayActions('No account was found under ' + email + '. Please create a free account first.', 'err', [['Create my account', goCreate]]);
+    else say(friendly(err), 'err');
+  }
 });
 
 /* ── sign out ── */

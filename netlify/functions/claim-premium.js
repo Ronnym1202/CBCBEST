@@ -24,7 +24,7 @@ exports.handler = async (event) => {
     const db = admin.firestore();
     const reqBody = JSON.parse(event.body || '{}');
     const code = String(reqBody.code || '').trim().toUpperCase();
-    const phoneDigits = String(reqBody.phone || '').replace(/\D/g, '');
+    const nameWords = String(reqBody.name || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
     const want = PRICES[String(reqBody.plan || '')] ? String(reqBody.plan) : '';
     if (!/^[A-Z0-9]{10}$/.test(code)) return json(200, { ok: false, status: 'bad_code', message: 'An M-Pesa code has 10 letters and numbers, for example UAB1CDE2FG.' });
 
@@ -35,7 +35,8 @@ exports.handler = async (event) => {
       const rd = r.data();
       const ageMs = rd.createdAt && rd.createdAt.toMillis ? Date.now() - rd.createdAt.toMillis() : 0;
       if (!rd.used && ageMs > 72 * 3600 * 1000) return { ok: false, status: 'old', message: 'This payment is more than 3 days old and can no longer be activated automatically. Send the code in the form below and the owner will approve it.' };
-      if (!rd.used && rd.phoneTail && phoneDigits.slice(-3) !== rd.phoneTail) return { ok: false, status: 'phone', message: 'The phone number does not match the number that paid. Enter the M-Pesa number you paid from.' };
+      const payerWords = String(rd.from || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
+      if (!rd.used && payerWords.length && !nameWords.some(w => payerWords.includes(w))) return { ok: false, status: 'name', message: 'The name does not match the M-Pesa payer name. Type your name exactly as it appears in your M-Pesa messages (your registered M-Pesa name).' };
       if (rd.used) return { ok: false, status: 'used', message: rd.usedBy === dec.uid ? 'This code was already used on your account.' : 'This code has already been used.' };
       let p;
       if (want) {

@@ -5,7 +5,7 @@
 // ============================================
 
 // ⚠️ Change this number every time you update site files (v6, v7 ...)
-const CACHE_NAME = 'cbcbest-v15';
+const CACHE_NAME = 'cbcbest-v16';
 const OFFLINE_PAGE = '/404.html';
 
 // Pages and files to pre-cache on install
@@ -105,7 +105,8 @@ self.addEventListener('fetch', event => {
       new Promise(resolve => {
         let done = false;
         const fallback = () => caches.match(request).then(c => c || (request.destination === 'document' ? caches.match(OFFLINE_PAGE) : new Response('', { status: 408 })));
-        const timer = setTimeout(() => { if (!done) fallback().then(r => { if (!done) { done = true; resolve(r); } }); }, 4000);
+        // wait long enough on slow phone networks so visitors get the NEW page, not the saved old one
+        const timer = setTimeout(() => { if (!done) fallback().then(r => { if (!done) { done = true; resolve(r); } }); }, request.destination === 'document' ? 15000 : 9000);
         fetch(request, { cache: 'no-cache' }).then(res => {
           if (res && res.status === 200) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(request, copy)); }
           if (!done || (res && res.status === 200)) { clearTimeout(timer); if (!done) { done = true; resolve(res); } }

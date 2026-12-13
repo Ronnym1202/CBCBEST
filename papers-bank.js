@@ -140,6 +140,30 @@ MT[12]=[
  function(g){ var n=g.int(3,6); return {m:3,q:'A fair coin is tossed '+n+' times. Find the probability of getting at least one head.',a:'P(at least one head) = 1 − P(no head)\nP(all tails) = (1/2)^'+n+' = 1/'+Math.pow(2,n)+'\nAnswer = 1 − 1/'+Math.pow(2,n)+' = '+(Math.pow(2,n)-1)+'/'+Math.pow(2,n)}; }
 ];
 
+/* ---------- make written answers read like real mathematics, one step per line ---------- */
+var SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','n':'ⁿ'};
+function prettyMath(t){
+  if (!t) return t;
+  t = String(t);
+  var sup = function(m, d){ return d.split('').map(function(c){ return SUP[c] || c; }).join(''); };
+  t = t.replace(/\^\((-?\d+)\)/g, sup).replace(/\^(-?\d+)/g, sup);
+  t = t.replace(/\^n\b/g, 'ⁿ');
+  t = t.replace(/\bsqrt\s*\(/g, '√(').replace(/\bsqrt\s*([0-9]+(?:\.[0-9]+)?)/g, '√$1').replace(/\bsqrt\b/g, '√');
+  t = t.replace(/\+-/g, '±').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/->/g, '→');
+  t = t.replace(/(\d)\s*pi\b/g, '$1π').replace(/\bpi\b/g, 'π');
+  t = t.replace(/\bintegral of\b/gi, '∫').replace(/\bIntegral =/g, '∫ =');
+  t = t.replace(/\btheta\b/g, 'θ').replace(/\balpha\b/g, 'α').replace(/\bbeta\b/g, 'β').replace(/\bPhi\(/g, 'Φ(').replace(/\bsigma\b/g, 'σ').replace(/\bmu\b/g, 'μ').replace(/\binfinity\b/g, '∞');
+  t = t.replace(/(\d|\))\s+degrees\b/g, '$1°').replace(/\bdegrees\b/g, '°');
+  t = t.replace(/ - /g, ' − ');
+  t = t.replace(/(\d|\)|[a-z])\s+x\s+(?=[\d(])/g, '$1 × ').replace(/(\d)\s*\*\s*(\d)/g, '$1 × $2').replace(/ \* /g, ' × ');
+  return t;
+}
+function stepify(a){
+  a = prettyMath(a);
+  if (a.indexOf('\n') > -1) return a;
+  return a.replace(/(\s)\((\d+)\)\s*[.;]?\s+(?=\S)/g, '$1($2)\n').replace(/([.;])\s+(?=\(?[A-Za-z]\)|Step \d|\d\))/g, '$1\n');
+}
+
 var TERMS = { 1:'Term 1 Opener', 2:'Term 2 Mid-Year', 3:'Term 3 End of Year' };
 function mathsPaper(grade, year, term){
   var g = mk(grade*100000 + year*10 + term);
@@ -187,7 +211,7 @@ export function buildAll(BANK, existing){
         var qs = b.grades[gr][s[0]]; if (!qs) return;
         var id = 'pb-'+b.name.toLowerCase().replace(/[^a-z]/g,'')+'-g'+gr+'-'+s[0];
         var title = nm+' — Grade '+gr+' Practice Paper '+s[0]+' ('+s[1]+')';
-        list.push(entry(id, title, +gr, nm, s[1], s[2], qs.map(function(q){ return {q:q.q, m:q.m, a:q.a}; })));
+        list.push(entry(id, title, +gr, nm, s[1], s[2], qs.map(function(q){ return {q:prettyMath(q.q), m:q.m, a:stepify(q.a)}; })));
       });
     });
   });
