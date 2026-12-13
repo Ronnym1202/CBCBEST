@@ -95,7 +95,7 @@
   function init(){
     ALL=(window.BUILTIN_PAPERS||[]).filter(function(p){return p.builtin});
     if(!ALL.length){setTimeout(init,300);return}
-    var gs=uniq('grade').sort();
+    var gs=uniq('grade').sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});});
     $('gradeChips').innerHTML='<button class="chip" type="button" data-g="" aria-pressed="true">All grades</button>'+gs.map(function(g){return '<button class="chip" type="button" data-g="'+esc(g)+'" aria-pressed="false">'+esc(g)+'</button>'}).join('');
     opts('fs',uniq('subject').sort()); opts('fy',uniq('year').sort().reverse()); opts('ft',uniq('term').sort());
     try { var h = new URLSearchParams(location.hash.slice(1)); if (h.get('g')) { G = h.get('g'); $('gradeChips').querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-g') === G ? 'true' : 'false'); }); } if (h.get('s')) $('fs').value = h.get('s'); } catch (e) {}
@@ -104,7 +104,7 @@
   function list(){
     var q=$('q').value.toLowerCase(),s=$('fs').value,y=$('fy').value,t=$('ft').value;
     return ALL.filter(function(p){return (!G||p.grade===G)&&(!s||p.subject===s)&&(!y||p.year===y)&&(!t||p.term===t)&&(!q||(p.title+' '+p.subject).toLowerCase().indexOf(q)>=0)})
-      .sort(function(a,b){return b.year-a.year||a.grade.localeCompare(b.grade)||a.subject.localeCompare(b.subject)});
+      .sort(function(a,b){return b.year-a.year||a.grade.localeCompare(b.grade,undefined,{numeric:true})||a.subject.localeCompare(b.subject)});
   }
   function draw(){
     var l=list(); $('count').textContent=l.length+' paper'+(l.length===1?'':'s')+' found';

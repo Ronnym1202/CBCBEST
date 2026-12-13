@@ -60,6 +60,14 @@ export function watchPremium(cb) {
       else localStorage.removeItem('cbcPremiumUntil');
     } catch (e) {}
     cb(info);
+    /* cut access the moment the paid period ends, even if the page stays open */
+    if (info.premium && info.until && !info.admin) {
+      const ms = info.until - Date.now();
+      if (ms > 0 && ms < 2147483000) setTimeout(() => {
+        try { localStorage.removeItem('cbcPremiumUntil'); } catch (e) {}
+        cb(Object.assign({}, info, { premium: false, expired: true }));
+      }, ms + 500);
+    }
   });
 }
 
@@ -89,4 +97,15 @@ export async function sendPush(title, body, link) {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ title, body, link }) });
     return await r.json();
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
+}
+
+/* Visitor: activate Premium instantly with the M-Pesa code (checked against the owner's received-payment SMS) */
+export async function claimPremium(code, plan) {
+  try {
+    const u = auth.currentUser; if (!u) return { ok: false, status: 'login', message: 'Please log in first.' };
+    const token = await u.getIdToken();
+    const r = await fetch('/.netlify/functions/claim-premium', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ code, plan: plan || '' }) });
+    return await r.json();
+  } catch (e) { return { ok: false, status: 'error', message: 'Could not reach the server. Check your internet and try again.' }; }
 }

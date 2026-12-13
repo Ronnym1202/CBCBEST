@@ -7,6 +7,7 @@ function init() {
   if (!admin.apps.length) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 }
 const json = (c, o) => ({ statusCode: c, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
+const PRICES = { month: { price: 99, days: 30, label: '1 Month' }, term: { price: 249, days: 90, label: '1 Term' }, year: { price: 799, days: 365, label: '1 Year' } };
 function planFor(amount) {
   if (amount >= 799) return { plan: 'year', days: 365 };
   if (amount >= 249) return { plan: 'term', days: 90 };
@@ -21,7 +22,9 @@ exports.handler = async (event) => {
     const h = event.headers.authorization || event.headers.Authorization || '';
     const dec = await admin.auth().verifyIdToken(h.replace(/^Bearer\s+/i, ''));
     const db = admin.firestore();
-    const code = String((JSON.parse(event.body || '{}')).code || '').trim().toUpperCase();
+    const reqBody = JSON.parse(event.body || '{}');
+    const code = String(reqBody.code || '').trim().toUpperCase();
+    const want = PRICES[String(reqBody.plan || '')] ? String(reqBody.plan) : '';
     if (!/^[A-Z0-9]{10}$/.test(code)) return json(200, { ok: false, status: 'bad_code', message: 'An M-Pesa code has 10 letters and numbers, for example UAB1CDE2FG.' });
 
     const rRef = db.collection('receipts').doc(code), uRef = db.collection('users').doc(dec.uid);
@@ -30,7 +33,12 @@ exports.handler = async (event) => {
       if (!r.exists) return { ok: false, status: 'not_found', message: 'We have not received this payment yet. Wait 1 to 2 minutes and try again. If it still fails, send the code in the form below and the owner will approve it.' };
       const rd = r.data();
       if (rd.used) return { ok: false, status: 'used', message: rd.usedBy === dec.uid ? 'This code was already used on your account.' : 'This code has already been used.' };
-      const p = planFor(rd.amount);
+      let p;
+      if (want) {
+        const w = PRICES[want];
+        if (rd.amount < w.price) return { ok: false, status: 'short', message: 'You paid Ksh ' + rd.amount + ', but the ' + w.label + ' plan costs Ksh ' + w.price + '. Please pay the exact amount for the plan you chose (or choose the plan that matches what you paid).' };
+        p = { plan: want, days: w.days };
+      } else p = planFor(rd.amount);
       if (!p) return { ok: false, status: 'low', message: 'The amount (Ksh ' + rd.amount + ') is below the lowest plan (Ksh 99). Please contact the owner.' };
       const u = await t.get(uRef);
       const cur = u.exists ? u.data() : {};

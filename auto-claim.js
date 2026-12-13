@@ -30,7 +30,8 @@ function build(info) {
     var code = inp.value.trim().toUpperCase();
     if (!/^[A-Z0-9]{10}$/.test(code)) { msg.style.color = '#ffb4a9'; msg.textContent = 'An M-Pesa code has 10 letters and numbers.'; inp.focus(); return; }
     go.disabled = true; go.textContent = 'Checking…'; msg.style.color = '#FFE4C4'; msg.textContent = 'Checking your payment…';
-    claimPremium(code).then(function (r) {
+    var sel = document.querySelector('input[name="plan"]:checked'), planId = sel ? sel.value : '';
+    claimPremium(code, planId).then(function (r) {
       go.disabled = false; go.textContent = 'Activate Premium';
       if (r && r.ok) {
         msg.style.color = '#9be7b0';

@@ -345,3 +345,4 @@ setTimeout(function () {
 
 /* ═════════════ 6. Instant Premium activation box (premium page only) ═════════════ */
 if (file === 'premium.html') { import('./auto-claim.js').catch(function () {}); }
+if (file === 'account.html') { import('./account-upgrade.js').catch(function () {}); }
