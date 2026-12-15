@@ -23,11 +23,20 @@ exports.handler = async (event) => {
     const dec = await admin.auth().verifyIdToken(h.replace(/^Bearer\s+/i, ''));
     const db = admin.firestore();
     const reqBody = JSON.parse(event.body || '{}');
-    const code = String(reqBody.code || '').trim().toUpperCase();
+    let code = String(reqBody.code || '').trim().toUpperCase();
     const nameWords = String(reqBody.name || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
     const want = PRICES[String(reqBody.plan || '')] ? String(reqBody.plan) : '';
     if (!/^[A-Z0-9]{10}$/.test(code)) return json(200, { ok: false, status: 'bad_code', message: 'An M-Pesa code has 10 letters and numbers, for example UAB1CDE2FG.' });
 
+    // Typing slips: O/0 and I/1 look alike. If the exact code is not found, try the look-alike versions.
+    if (/^[A-Z0-9]{10}$/.test(code) && !(await db.collection('receipts').doc(code).get()).exists) {
+      const SW = { O: '0', '0': 'O', I: '1', '1': 'I' };
+      let vs = [code];
+      for (let i = 0; i < code.length; i++) if (SW[code[i]]) { const add = []; vs.forEach(v => { if (vs.length + add.length < 64) add.push(v.slice(0, i) + SW[code[i]] + v.slice(i + 1)); }); vs = vs.concat(add); }
+      const snaps = await db.getAll(...vs.slice(1).map(v => db.collection('receipts').doc(v)));
+      const hit = snaps.find(x => x.exists);
+      if (hit) code = hit.id;
+    }
     const rRef = db.collection('receipts').doc(code), uRef = db.collection('users').doc(dec.uid);
     const result = await db.runTransaction(async (t) => {
       const r = await t.get(rRef);
