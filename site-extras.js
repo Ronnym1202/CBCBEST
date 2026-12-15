@@ -11,7 +11,7 @@ import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot,
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 
 /* Phone alerts: paste your Firebase Web Push key (VAPID) here. See the setup notes. */
-var VAPID_KEY = 'PASTE_YOUR_VAPID_PUBLIC_KEY_HERE';
+var VAPID_KEY = 'BLSBz5korv43aYaohNswDJViQytgKBkV40Z00A9sQXGd3VPRFDPp0FgXswO-2lrbglDxpktAPN8IVKQxZLxyqaQ';
 var OWNER_EMAIL = 'ronnymwenda89@gmail.com';
 var ME = null, PREMIUM = false;
 var file = location.pathname.split('/').pop() || 'index.html';
