@@ -14,6 +14,8 @@ import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot,
 var VAPID_KEY = 'BLSBz5korv43aYaohNswDJViQytgKBkV40Z00A9sQXGd3VPRFDPp0FgXswO-2lrbglDxpktAPN8IVKQxZLxyqaQ';
 var OWNER_EMAIL = 'ronnymwenda89@gmail.com';
 var ME = null, PREMIUM = false;
+/* alert settings belong to the signed-in account, not to the phone */
+function AK(n) { return n + '_' + (ME ? ME.uid : 'guest'); }
 var file = location.pathname.split('/').pop() || 'index.html';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
 function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
@@ -169,8 +171,12 @@ function toast(msg, actionLabel, action) {
   var SITE = [], PERSONAL = [], first = true, prevSeen = Number(lsGet('cbcNotifSeen', Date.now() - 7 * 86400000));
   var ICON = { update: '📢', paper: '📄', quiz: '🧠', premium: '⭐', forum: '💬', resource: '📚', system: '🔄', welcome: '👋' };
 
-  try { PERSONAL = JSON.parse(lsGet('cbcPersonal', '[]')); } catch (e) { PERSONAL = []; }
-  function savePersonal() { lsSet('cbcPersonal', JSON.stringify(PERSONAL.slice(0, 20))); }
+  /* personal notifications are kept per account, so a second account on the same phone never sees them */
+  var curUid = '';
+  function pkey() { return 'cbcPersonal_' + (curUid || 'guest'); }
+  function loadPersonal() { try { PERSONAL = JSON.parse(lsGet(pkey(), '[]')); } catch (e) { PERSONAL = []; } }
+  loadPersonal();
+  function savePersonal() { lsSet(pkey(), JSON.stringify(PERSONAL.slice(0, 20))); }
   function addPersonal(id, type, title, body, link) {
     if (PERSONAL.some(function (p) { return p.id === id; })) return;
     PERSONAL.unshift({ id: id, type: type, title: title, body: body, link: link || '', ts: Date.now() }); savePersonal(); render();
@@ -190,7 +196,7 @@ function toast(msg, actionLabel, action) {
     var list = all(), u = unread(), dot = document.getElementById('cbx-dot');
     if (dot) { dot.style.display = u ? 'flex' : 'none'; dot.textContent = u > 9 ? '9+' : u; }
     bell.setAttribute('aria-label', u ? 'Notifications, ' + u + ' new' : 'Notifications');
-    var canAlert = 'Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied';
+    var canAlert = 'Notification' in window && Notification.permission !== 'denied' && !lsGet(AK('cbcAlerts'), '');
     panel.innerHTML =
       '<div class="cbx-ph"><b>🔔 What is new</b><button class="cbx-lnk" id="cbx-pc" type="button">Close ✕</button></div><div class="cbx-pl">' +
       (list.length ? list.map(function (n) {
@@ -198,7 +204,7 @@ function toast(msg, actionLabel, action) {
         return '<' + tag + ' class="cbx-it' + (n.ts > prevSeen ? ' new' : '') + '"><span class="ic" aria-hidden="true">' + (ICON[n.type] || '📢') + '</span><div><b>' + esc(n.title) + '</b>' +
           (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.ts) + '</small></div></' + (n.link ? 'a' : 'div') + '>';
       }).join('') : '<div class="cbx-empty">🎉 You are all caught up.<br>New resources, papers and updates will appear here.</div>') +
-      '</div><div class="cbx-pf">' + (canAlert ? '<button class="cbx-lnk" id="cbx-al" type="button">🔔 Get alerts even when the site is closed</button>' : '<span class="cbx-hint">' + (lsGet('cbcPush', '') ? '✅ Phone alerts are on.' : 'Alerts are on.') + '</span>') +
+      '</div><div class="cbx-pf">' + (canAlert ? '<button class="cbx-lnk" id="cbx-al" type="button">🔔 Get alerts even when the site is closed</button>' : '<span class="cbx-hint">' + (lsGet(AK('cbcPush'), '') ? '✅ Phone alerts are on.' : (('Notification' in window && Notification.permission === 'denied') ? 'Alerts are blocked in your browser settings.' : 'Alerts are on.')) + '</span>') +
       '<button class="cbx-lnk" id="cbx-mr" type="button">Mark all as read</button></div>';
     var c = panel.querySelector('#cbx-pc'); if (c) c.onclick = closeP;
     var mr = panel.querySelector('#cbx-mr'); if (mr) mr.onclick = function () { markRead(); prevSeen = Date.now(); render(); };
@@ -209,13 +215,13 @@ function toast(msg, actionLabel, action) {
     if (!('Notification' in window)) { toast('This browser cannot show alerts.'); return Promise.resolve(); }
     return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') { toast('Alerts were not allowed. You can allow them in your browser settings.'); return; }
-      lsSet('cbcAlerts', '1');
+      lsSet(AK('cbcAlerts'), '1');
       if (VAPID_KEY.indexOf('PASTE') === 0 || !('serviceWorker' in navigator) || !('PushManager' in window)) { toast('Alerts are on while CBC Best is open.'); render(); return; }
       return Promise.all([import('https://www.gstatic.com/firebasejs/11.9.0/firebase-messaging.js'), navigator.serviceWorker.ready]).then(function (a) {
         return a[0].getToken(a[0].getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: a[1] });
       }).then(function (token) {
         if (!token) throw new Error('no token');
-        lsSet('cbcPush', '1');
+        lsSet(AK('cbcPush'), '1');
         return setDoc(doc(db, 'pushTokens', token), { token: token, uid: ME ? ME.uid : '', ua: navigator.userAgent.slice(0, 120), createdAt: serverTimestamp() });
       }).then(function () { toast('✅ Alerts are on, even when CBC Best is closed.'); render(); })
         .catch(function () { toast('Alerts are on while CBC Best is open.'); render(); });
@@ -236,7 +242,7 @@ function toast(msg, actionLabel, action) {
         var x = d.data(), t = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now();
         return { id: d.id, type: x.type || 'update', title: x.title || '', body: x.body || '', link: x.link || '', ts: t };
       });
-      if (!first && lsGet('cbcAlerts', '') === '1' && 'Notification' in window && Notification.permission === 'granted') {
+      if (!first && lsGet(AK('cbcAlerts'), '') === '1' && 'Notification' in window && Notification.permission === 'granted') {
         snap.docChanges().forEach(function (c) { if (c.type === 'added') { var x = c.doc.data(); try { new Notification(x.title || 'CBC Best', { body: x.body || '', icon: 'images/icon-192.png' }); } catch (e) {} } });
       }
       if (!first) snap.docChanges().forEach(function (c) { if (c.type === 'added' && !panel.classList.contains('open')) toast('🔔 ' + (c.doc.data().title || 'New update')); });
@@ -265,6 +271,8 @@ function toast(msg, actionLabel, action) {
   }
   render();
   window.cbcPersonalHook = function (info) {
+    var uid = info.user ? info.user.uid : '';
+    if (uid !== curUid) { curUid = uid; loadPersonal(); render(); }   /* switched account or logged out: show only that account's own notifications */
     if (!info.user) return;
     var k = 'cbcPrem_' + info.user.uid, was = lsGet(k, ''), now = info.premium ? '1' : '0';
     if (was === '0' && now === '1' && !info.admin) addPersonal('prem-on-' + (info.until || 0), 'premium', 'Your Premium is now active ⭐', 'Thank you! Everything is unlocked' + (info.until ? ' until ' + new Date(info.until).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.', 'premium.html');
