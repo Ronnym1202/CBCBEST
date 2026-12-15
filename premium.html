@@ -132,17 +132,23 @@
       <li>On your phone open <b>M-Pesa → Lipa na M-Pesa → Pochi la Biashara</b>.</li>
       <li>Enter this Pochi la Biashara number, then the amount shown: <div class="till">Pochi number: <b id="till">…</b><br><span id="tillName" class="muted"></span><br>Amount: <b id="amt">KSh 0</b></div></li>
       <li>You will get an M-Pesa message with a <b>confirmation code</b> (10 letters and numbers, like <i>QGH7ABC123</i>). Type it below.</li>
-      <li>Type the code in the <b>“Activate instantly”</b> box. If the amount you paid matches your plan, Premium switches on at once. Paid less than the plan price? It will not activate, so pay the full amount. If the instant check fails, send the code in the form below and the owner will approve it by hand.</li>
+      <li>Type the code in the <b>“Activate instantly”</b> box. Your plan is set automatically from the amount you paid (KSh 99 = 1 Month, KSh 249 = 1 Term, KSh 799 = 1 Year), and Premium switches on at once. If the instant check fails, use the “Send my payment code” form below it and the owner will approve it by hand.</li>
     </ol>
 
     <div id="needLogin" hidden>
       <div class="banner">First, <a href="account.html">sign in or create a free account</a>, then come back here to send your code.</div>
     </div>
+  </div>
 
+  <div class="pm-card" id="manual">
+    <h2>Activation did not work? Send your code for manual approval</h2>
+    <p class="muted">Use this only if the box above says it could not find your payment. The owner will check it and switch Premium on, usually within a day.</p>
     <form id="payForm" novalidate hidden>
       <div class="f"><label for="code">M-Pesa confirmation code</label>
         <input id="code" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="e.g. QGH7ABC123">
         <div class="hint">10 letters and numbers from the M-Pesa message.</div></div>
+      <div class="f"><label for="paidAmt">Amount you paid</label>
+        <select id="paidAmt" style="width:100%;min-height:48px;border-radius:12px;border:2px solid rgba(11,31,46,.2);padding:0 12px;font:600 1rem inherit;font-family:inherit"><option value="">Choose the amount you paid</option><option value="99">KSh 99 (1 Month)</option><option value="249">KSh 249 (1 Term)</option><option value="799">KSh 799 (1 Year)</option></select></div>
       <div class="f"><label for="phone">Phone number you paid with</label>
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0712345678"></div>
       <button type="submit" class="qbtn gold" id="payBtn">Send my payment code</button>
@@ -245,11 +251,13 @@ $('payForm').addEventListener('submit', async e => {
   const code = $('code').value.trim().toUpperCase().replace(/\s/g, '');
   const phone = $('phone').value.replace(/[\s+\-]/g, '');
   if (!/^[A-Z0-9]{10}$/.test(code)) { say('The M-Pesa code must be 10 letters and numbers. Please check the M-Pesa message.', 'err'); $('code').focus(); return; }
+  const paid = parseInt($('paidAmt').value, 10);
+  if (!paid) { say('Please choose the amount you paid.', 'err'); $('paidAmt').focus(); return; }
   if (!/^\d{9,15}$/.test(phone)) { say('Please type the phone number you paid with, for example 0712345678.', 'err'); $('phone').focus(); return; }
   busy = true; $('payBtn').disabled = true; say('');
   try {
     await setDoc(doc(db, 'payments', code), {
-      uid: USER.uid, email: (USER.email || '').slice(0, 120), plan: SEL, amount: plan().price,
+      uid: USER.uid, email: (USER.email || '').slice(0, 120), plan: paid >= 799 ? 'year' : paid >= 249 ? 'term' : 'month', amount: paid,
       code, phone, status: 'pending', createdAt: serverTimestamp()
     });
     say('Thank you! We have your code. We will check it and switch Premium on. This is done by hand, usually within a day. You can see the status below.', 'ok');

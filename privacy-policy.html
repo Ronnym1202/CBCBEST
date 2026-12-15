@@ -804,8 +804,8 @@
     <h1>Privacy <em>Policy</em></h1>
     <p class="page-hero-sub">CBC Best is committed to protecting your personal data. This policy explains how we collect, use, and safeguard information when you access our educational resources — in full compliance with Kenyan and international data protection law.</p>
     <div class="page-hero-meta">
-      <div class="meta-chip"><strong>Updated:</strong> 2 June 2026</div>
-      <div class="meta-chip"><strong>Effective:</strong> 2 June 2026</div>
+      <div class="meta-chip"><strong>Updated:</strong> 15 December 2026</div>
+      <div class="meta-chip"><strong>Effective:</strong> 15 December 2026</div>
       <div class="meta-chip"><strong>Law:</strong> Kenya Data Protection Act 2019</div>
       <div class="meta-chip"><strong>Also:</strong> GDPR Principles (EU visitors)</div>
     </div>
@@ -956,6 +956,10 @@
               <li><strong>Forum participation</strong> — Display name, publicly visible posts and replies</li>
               <li><strong>Contact form submissions</strong> — Name, email address, and message content</li>
               <li><strong>Newsletter subscription</strong> — Email address only (opt-in basis)</li>
+              <li><strong>Free account</strong> — Name, email address and a password handled by Google Firebase Authentication (we never see your password), or your Google account name and email if you sign in with Google</li>
+              <li><strong>Learning progress</strong> — Quiz streaks and scores saved to your account so they follow you across devices</li>
+              <li><strong>Premium payments</strong> — The M-Pesa confirmation code, amount and payer name from the M-Pesa message, and the phone number you type, used only to match your payment and activate Premium</li>
+              <li><strong>Feedback and notifications</strong> — Messages you send through the Feedback button, and, if you turn on alerts, a device token used to send you notifications</li>
               <li><strong>Resource downloads</strong> — No personal information required for downloads</li>
             </ul>
           </div>
@@ -973,11 +977,11 @@
         <h3>What we do NOT collect</h3>
         <ul class="policy-list">
           <li><strong>National ID numbers or passport numbers</strong> — never requested or stored</li>
-          <li><strong>Financial or payment information</strong> — CBC Best is a free platform; no transactions occur</li>
+          <li><strong>Card or bank details and M-Pesa PINs</strong> — never requested or stored. Premium is paid directly through M-Pesa; we only receive the payment confirmation message</li>
           <li><strong>Precise geolocation data</strong> — we do not use GPS-level location tracking</li>
           <li><strong>Biometric data</strong> — no fingerprints, face recognition, or voice data</li>
           <li><strong>Sensitive personal data</strong> — health status, political opinions, religion, ethnicity are not collected</li>
-          <li><strong>Passwords</strong> — the site uses browser-based localStorage and does not operate its own authentication system</li>
+          <li><strong>Readable passwords</strong> — sign-in is provided by Google Firebase Authentication; we cannot see or store your password</li>
         </ul>
 
         <div class="callout callout-warning">
@@ -1093,6 +1097,9 @@
         <h3>Platform & infrastructure</h3>
         <ul class="policy-list">
           <li><strong>Netlify</strong> — Hosting and global CDN. Netlify may log IP addresses and request headers for security and performance purposes. See <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">Netlify Privacy Policy</a>.</li>
+          <li><strong>Google Firebase</strong> — Provides sign-in (Authentication), the database that stores accounts, progress, payments and feedback (Firestore), and notifications (Cloud Messaging). Data is processed by Google. See <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>.</li>
+          <li><strong>M-Pesa (Safaricom)</strong> — Payments are made in your M-Pesa app. We receive the confirmation SMS sent to the site owner's phone, and a forwarding app passes it to our server to activate Premium.</li>
+          <li><strong>Netlify Forms and email delivery</strong> — Contact messages are received through Netlify Forms and emailed to the site owner.</li>
           <li><strong>Google Fonts</strong> — Fonts are loaded from Google's CDN. Google may receive your IP address when fonts are requested. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</li>
         </ul>
 

@@ -31,19 +31,14 @@ exports.handler = async (event) => {
     const rRef = db.collection('receipts').doc(code), uRef = db.collection('users').doc(dec.uid);
     const result = await db.runTransaction(async (t) => {
       const r = await t.get(rRef);
-      if (!r.exists) return { ok: false, status: 'not_found', message: 'We have not received this payment yet. Wait 1 to 2 minutes and try again. If it still fails, send the code in the form below and the owner will approve it.' };
+      if (!r.exists) return { ok: false, status: 'not_found', message: 'We have not received this payment yet. Wait 1 to 2 minutes and try again. If it still fails, use the "Send my payment code" form just below this box and the owner will approve it.' };
       const rd = r.data();
       const ageMs = rd.createdAt && rd.createdAt.toMillis ? Date.now() - rd.createdAt.toMillis() : 0;
-      if (!rd.used && ageMs > 72 * 3600 * 1000) return { ok: false, status: 'old', message: 'This payment is more than 3 days old and can no longer be activated automatically. Send the code in the form below and the owner will approve it.' };
+      if (!rd.used && ageMs > 72 * 3600 * 1000) return { ok: false, status: 'old', message: 'This payment is more than 3 days old and can no longer be activated automatically. Use the "Send my payment code" form just below this box and the owner will approve it.' };
       const payerWords = String(rd.from || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
       if (!rd.used && payerWords.length && !nameWords.some(w => payerWords.includes(w))) return { ok: false, status: 'name', message: 'The name does not match the M-Pesa payer name. Type your name exactly as it appears in your M-Pesa messages (your registered M-Pesa name).' };
       if (rd.used) return { ok: false, status: 'used', message: rd.usedBy === dec.uid ? 'This code was already used on your account.' : 'This code has already been used.' };
-      let p;
-      if (want) {
-        const w = PRICES[want];
-        if (rd.amount < w.price) return { ok: false, status: 'short', message: 'You paid Ksh ' + rd.amount + ', but the ' + w.label + ' plan costs Ksh ' + w.price + '. Please pay the exact amount for the plan you chose (or choose the plan that matches what you paid).' };
-        p = { plan: want, days: w.days };
-      } else p = planFor(rd.amount);
+      const p = planFor(rd.amount);   // the plan is decided by the amount actually paid
       if (!p) return { ok: false, status: 'low', message: 'The amount (Ksh ' + rd.amount + ') is below the lowest plan (Ksh 99). Please contact the owner.' };
       const u = await t.get(uRef);
       const cur = u.exists ? u.data() : {};
@@ -53,7 +48,7 @@ exports.handler = async (event) => {
       else t.set(uRef, { name: dec.name || '', email: dec.email || '', premium: true, premiumUntil: until, createdAt: admin.firestore.FieldValue.serverTimestamp() });
       t.update(rRef, { used: true, usedBy: dec.uid, usedAt: admin.firestore.FieldValue.serverTimestamp() });
       t.set(db.collection('payments').doc(code), { uid: dec.uid, email: dec.email || '', plan: p.plan, amount: rd.amount, code, phone: '', status: 'approved', auto: true, createdAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
-      return { ok: true, status: 'activated', plan: p.plan, days: p.days, until };
+      return { ok: true, status: 'activated', plan: p.plan, label: PRICES[p.plan].label, amount: rd.amount, days: p.days, until };
     });
     return json(200, result);
   } catch (e) {
