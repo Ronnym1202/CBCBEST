@@ -20,7 +20,7 @@
     ['Learn', [
       ['Pathways', 'pathways.html'], ['Subjects &amp; Skills', 'subjects-skills.html'],
       ['Learning Outcomes', 'learning-outcomes.html'], ['Maths &amp; CS', 'mathematics-computer-science.html'],
-      ['Pathway Finder', 'pathway-finder.html']]],
+      ['Pathway Finder', 'pathway-finder.html'], ['Guides &amp; Articles', 'articles.html']]],
     ['Practise', [
       ['Quizzes', 'quizzes.html'], ['Past Papers Library', 'paper-library.html'], ['Past Papers (KNEC style)', 'past-papers-revision.html'], ['Resources', 'resources.html']]],
     ['Free Tools', [
@@ -174,7 +174,7 @@
       ['Maths & Computer Science', 'mathematics-computer-science.html', 'mathematics computer science coding'], ['Resources', 'resources.html', 'notes resources downloads'],
       ['Premium Library', 'premium-library.html', 'premium notes schemes lesson plans templates'], ['Premium Plans', 'premium.html', 'premium pay mpesa price subscribe'],
       ['My Account', 'account.html', 'login sign up account'], ['Forums', 'forums.html', 'community forum discuss'], ['FAQ', 'faq.html', 'help questions faq'],
-      ['Blog', 'blog.html', 'blog articles news'], ['Contact', 'about-contact.html', 'contact about support']];
+      ['Guides & Articles', 'articles.html', 'articles guides grade 10 placement pathway study parents blog'], ['Blog', 'blog.html', 'blog articles news'], ['Contact', 'about-contact.html', 'contact about support']];
     var css = '.nv-sbtn{background:transparent;border:1px solid rgba(201,160,61,.6);color:#FFE4C4;width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;margin-left:8px;display:inline-flex;align-items:center;justify-content:center}.nv-sbtn:hover,.nv-sbtn:focus-visible{background:#C9A03D;color:#0B1F2E}' +
       '.nv-sov{position:fixed;inset:0;z-index:9800;background:rgba(7,19,29,.82);display:none;align-items:flex-start;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px}.nv-sov.on{display:flex}' +
       '.nv-sbox{width:min(620px,100%);background:#fff;border-radius:16px;margin-top:6vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +

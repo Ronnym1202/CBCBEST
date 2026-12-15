@@ -1026,32 +1026,14 @@ window.addEventListener('load', function() {
 
 <section class="hs-stats" aria-label="CBC Best in numbers">
   <div class="container"><div class="hs-sg">
-    <div><b data-n="162">0</b><span>practice papers</span></div>
+    <div><b data-n="280" data-s="+">0</b><span>practice papers</span></div>
     <div><b data-n="9">0</b><span>grades covered (4 to 12)</span></div>
     <div><b data-n="12">0</b><span>free file tools</span></div>
     <div><b data-n="100" data-s="%">0</b><span>free to start</span></div>
   </div></div>
 </section>
 
-<section class="hs-notice" aria-labelledby="ntTitle">
-  <div class="container hs-ng">
-    <div class="hs-start">
-      <h2 id="ntTitle">Start here</h2>
-      <p>Create a free account to save progress, get daily free quizzes, answers and plans, and see Premium status.</p>
-      <a href="account.html" class="btn-primary">Create free account →</a>
-      <a href="premium.html" class="hs-lnk">⭐ See Premium</a>
-    </div>
-    <div class="hs-news">
-      <h2>Latest updates</h2>
-      <ul id="hsNews">
-        <li><a href="paper-library.html"><b>Past Papers Library</b><span>160+ practice papers with step-by-step answers</span></a></li>
-        <li><a href="tools.html"><b>Free file tools</b><span>Compress, merge and convert PDF, Word and images</span></a></li>
-        <li><a href="pathway-finder.html"><b>Pathway Finder</b><span>Find the best Senior School pathway</span></a></li>
-        <li><a href="forums.html"><b>Community forums</b><span>Ask a question and get help</span></a></li>
-      </ul>
-    </div>
-  </div>
-</section>
+
 
 
 
@@ -1663,13 +1645,6 @@ window.addEventListener('load', function() {
     if (!still) document.querySelectorAll('.hc,.hs-start,.hs-news,.home-acc,.hs-sg>div').forEach(function (el) { el.classList.add('rv'); io.observe(el); });
   } else { document.querySelectorAll('.hs-sg b').forEach(count); }
 
-  /* live "Latest updates" from the owner's notifications */
-  window.cbcLatest = function (list) {
-    if (!list || !list.length) return;
-    var ul = document.getElementById('hsNews'); if (!ul) return;
-    function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
-    ul.innerHTML = list.slice(0, 6).map(function (n) { return '<li><a href="' + e(n.link || 'index.html') + '"><b>' + e(n.title) + '</b><span>' + e(n.body || '') + '</span></a></li>'; }).join('');
-  };
 })();
 </script>
 

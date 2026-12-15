@@ -203,6 +203,9 @@ const db   = getFirestore(app);
 const $ = id => document.getElementById(id);
 let mode = 'in';   // 'in' or 'up'
 let busy = false;
+let pendingName = '';
+function firstName(n){ n = String(n||'').trim().split(/\s+/)[0] || ''; return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : ''; }
+function setHello(n){ $('helloName').textContent = 'Hello, ' + (firstName(n) || 'friend') + ' 👋'; }
 
 /* ── friendly messages ── */
 function friendly(e){
@@ -309,9 +312,11 @@ $('authForm').addEventListener('submit', async e => {
   setBusy(true); say('');
   try {
     if (mode === 'up'){
+      pendingName = name;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       try { await updateProfile(cred.user, { displayName: name }); } catch(_){}
       await ensureUserDoc(cred.user, name);
+      setHello(name);
     } else {
       const cred = await signInWithEmailAndPassword(auth, email, pass);
       try { await ensureUserDoc(cred.user, ''); } catch(_){}
@@ -370,12 +375,14 @@ onAuthStateChanged(auth, async user => {
   $('accountCard').hidden = !user;
   if (!user) { setMode('in'); return; }
 
-  $('helloName').textContent = 'Hello, ' + (user.displayName || (user.email || '').split('@')[0] || 'friend') + ' 👋';
+  setHello(user.displayName || pendingName || '');
   $('helloEmail').textContent = user.email || '';
   $('planPill').textContent = 'Free'; $('planPill').className = 'plan-pill';
   $('planNote').textContent = 'Free plan';
   try {
     const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!user.displayName && !pendingName && snap.exists() && snap.data().name) setHello(snap.data().name);
+    else if (!user.displayName && !pendingName && !(snap.exists() && snap.data().name)) setHello((user.email || '').split('@')[0]);
     const admin = await checkAdmin(user);
     const premium = admin || (snap.exists() && snap.data().premium === true);
     $('planPill').textContent = premium ? '⭐ Premium' : 'Free';

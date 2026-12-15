@@ -52,8 +52,8 @@ st.textContent =
   '.cbx-it small{color:#8a99a6;font-size:.72rem}.cbx-pf{padding:10px 16px;border-top:1px solid #eee;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}' +
   '.cbx-lnk{background:none;border:none;color:#7a5a00;font:700 .82rem inherit;font-family:inherit;cursor:pointer;text-decoration:underline;min-height:40px}' +
   '.cbx-empty{padding:28px 16px;text-align:center;color:#5a7285;font-size:.9rem}' +
-  '.cbx-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0B1F2E;color:#FFE4C4;border:1px solid #C9A03D;border-radius:14px;padding:12px 18px;z-index:9700;font:600 .9rem "Plus Jakarta Sans",system-ui,sans-serif;max-width:92vw;display:flex;gap:12px;align-items:center}' +
-  '.cbx-toast button{background:#C9A03D;color:#0B1F2E;border:none;border-radius:30px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}' +
+  '.cbx-toast{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#0B1F2E;color:#FFE4C4;border:1px solid #C9A03D;border-radius:14px;padding:12px 16px;z-index:9700;font:600 .92rem/1.4 "Plus Jakarta Sans",system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}' +
+  '.cbx-toast span{flex:1 1 180px;min-width:0;white-space:normal;overflow-wrap:anywhere}.cbx-toast button{flex:0 0 auto;background:#C9A03D;color:#0B1F2E;border:none;border-radius:30px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}' +
   '.cbx-tour{position:fixed;right:16px;bottom:78px;z-index:8100;background:#fff;color:#1E2F3E;border-radius:16px;padding:16px;width:min(320px,calc(100vw - 32px));box-shadow:0 14px 44px rgba(0,0,0,.35);font:.9rem/1.55 "Plus Jakarta Sans",system-ui,sans-serif;border-top:4px solid #C9A03D}' +
   '.cbx-tour b{display:block;font-size:1rem;margin-bottom:4px}';
 document.head.appendChild(st);
@@ -73,6 +73,32 @@ function toast(msg, actionLabel, action) {
   fab.className = 'cbx-fab'; fab.type = 'button';
   fab.setAttribute('aria-label', 'Send feedback or a complaint'); fab.innerHTML = '💬 Feedback';
   document.body.appendChild(fab);
+
+  /* outbox: messages are saved on the phone first, then sent in the background, so the visitor never waits */
+  var OUTK = 'cbcFbOutbox', flushing = false;
+  function outGet() { try { return JSON.parse(lsGet(OUTK, '[]')); } catch (e) { return []; } }
+  function outSet(a) { lsSet(OUTK, JSON.stringify(a.slice(-20))); }
+  function outAdd(it) { var a = outGet(); a.push(it); outSet(a); }
+  function outUpd(it) { var a = outGet().map(function (x) { return x.id === it.id ? it : x; }); outSet(a); }
+  function outDone(it) { outSet(outGet().filter(function (x) { return x.id !== it.id; })); }
+  function flushOut() {
+    if (flushing) return; flushing = true;
+    var list = outGet(), jobs = list.map(function (it) {
+      it.tries = (it.tries || 0) + 1; var steps = [];
+      if (!it.saved) steps.push(setDoc(doc(db, 'feedback', it.id), Object.assign({}, it.payload, { status: 'new', createdAt: serverTimestamp() }))
+        .then(function () { it.saved = true; }, function (e) { if (e && e.code === 'permission-denied' && it.tries > 1) it.saved = true; }));
+      if (!it.mailed) {
+        var ac = ('AbortController' in window) ? new AbortController() : null; var to = setTimeout(function () { if (ac) ac.abort(); }, 10000);
+        steps.push(fetch('https://formsubmit.co/ajax/' + OWNER_EMAIL, { method: 'POST', signal: ac ? ac.signal : undefined, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ _subject: 'CBC Best ' + it.payload.type + ': ' + it.payload.message.slice(0, 50), _captcha: 'false', _template: 'table', type: it.payload.type, message: it.payload.message, contact: it.payload.contact || '(none)', page: it.payload.page }) })
+          .then(function (r) { if (r.ok) it.mailed = true; }, function () {}).then(function () { clearTimeout(to); }));
+      }
+      return Promise.all(steps).then(function () { if (it.saved && (it.mailed || it.tries >= 3)) outDone(it); else if (it.tries >= 6) outDone(it); else outUpd(it); });
+    });
+    Promise.all(jobs).then(function () { flushing = false; }, function () { flushing = false; });
+  }
+  window.addEventListener('online', flushOut);
+  setTimeout(flushOut, 4000);
 
   var DRAFT = 'cbcFeedbackDraft';
   function close() { var o = document.getElementById('cbx-fb'); if (o) o.remove(); fab.focus(); }
@@ -115,21 +141,13 @@ function toast(msg, actionLabel, action) {
       var last = Number(lsGet('cbcFbLast', 0)); if (Date.now() - last < 30000) { err.textContent = 'Please wait a few seconds before sending another message.'; return; }
       btn.disabled = true; btn.textContent = 'Sending…';
       var payload = { type: f.fbtype.value || 'suggestion', message: msg, contact: em, page: (location.pathname || '/').slice(0, 100), uid: ME ? ME.uid : '' };
-      var pSave = addDoc(collection(db, 'feedback'), Object.assign({}, payload, { status: 'new', createdAt: serverTimestamp() }));
-      var pMail = fetch('https://formsubmit.co/ajax/' + OWNER_EMAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: 'CBC Best ' + payload.type + ': ' + msg.slice(0, 50), _captcha: 'false', _template: 'table', type: payload.type, message: msg, contact: em || '(none)', page: payload.page }) })
-        .then(function (r) { if (!r.ok) throw new Error('mail'); return r; });
-      Promise.allSettled([pSave, pMail]).then(function (r) {
-        if (r[0].status !== 'fulfilled' && r[1].status !== 'fulfilled') throw new Error('both failed');
-        return r;
-      }).then(function () {
-        lsSet('cbcFbLast', String(Date.now())); try { sessionStorage.removeItem(DRAFT); } catch (e) {}
-        f.innerHTML = '<div class="cbx-ok"><div class="ic">✅</div><h3>Thank you!</h3><p class="sub">Your message was sent. We read every one and use it to make CBC Best better.</p><div class="cbx-row" style="justify-content:center"><button type="button" class="cbx-btn" id="cbx-done">Close</button></div></div>';
-        f.querySelector('#cbx-done').onclick = close; f.querySelector('#cbx-done').focus();
-      }).catch(function () {
-        btn.disabled = false; btn.textContent = 'Send message';
-        err.textContent = 'Could not send. Check your internet and try again. Your message is saved here, so you will not lose it.';
-      });
+      var item = { id: 'fb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), payload: payload, saved: false, mailed: false, tries: 0 };
+      outAdd(item);
+      lsSet('cbcFbLast', String(Date.now())); try { sessionStorage.removeItem(DRAFT); } catch (e) {}
+      var offline = navigator.onLine === false;
+      f.innerHTML = '<div class="cbx-ok"><div class="ic">✅</div><h3>Thank you!</h3><p class="sub">' + (offline ? 'You are offline, so your message is saved and will be sent automatically when you are back online.' : 'Your message is on its way. We read every one and use it to make CBC Best better.') + '</p><div class="cbx-row" style="justify-content:center"><button type="button" class="cbx-btn" id="cbx-done">Close</button></div></div>';
+      f.querySelector('#cbx-done').onclick = close; f.querySelector('#cbx-done').focus();
+      flushOut();
     });
   }
   fab.addEventListener('click', open);
@@ -222,8 +240,7 @@ function toast(msg, actionLabel, action) {
         snap.docChanges().forEach(function (c) { if (c.type === 'added') { var x = c.doc.data(); try { new Notification(x.title || 'CBC Best', { body: x.body || '', icon: 'images/icon-192.png' }); } catch (e) {} } });
       }
       if (!first) snap.docChanges().forEach(function (c) { if (c.type === 'added' && !panel.classList.contains('open')) toast('🔔 ' + (c.doc.data().title || 'New update')); });
-      if (window.cbcLatest) window.cbcLatest(SITE);
-      if (window.cbcTicker && !window.__tickLive) { window.__tickLive = 1; window.cbcTicker(SITE); }
+      /* announcements show ONLY in the bell panel, never inside page content */
       first = false; render();
     }, function () { first = false; render(); });
   } catch (e) { render(); }

@@ -10,11 +10,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
   <link rel="apple-touch-icon" href="images/icon-192.png">
 
-  <title>Maths Quizzes Grade 4–9 with Step-by-Step Solutions | CBC Best</title>
-  <meta name="description" content="Free CBC Mathematics quizzes for Grades 4 to 9 with instant marking, step-by-step solutions and a daily streak. Practise a little every day. By Ronny Mwenda.">
+  <title>Maths Quizzes Grade 4–12 with Step-by-Step Solutions | CBC Best</title>
+  <meta name="description" content="Free CBC Mathematics quizzes for Grades 4 to 12 with instant marking, step-by-step solutions and a daily streak. Practise a little every day. By Ronny Mwenda.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cbcbest.netlify.app/quizzes.html">
-  <meta property="og:title" content="CBC Maths Quizzes — Grades 4 to 9">
+  <meta property="og:title" content="CBC Maths Quizzes — Grades 4 to 12">
   <meta property="og:description" content="Instant marking, step-by-step solutions and a daily streak.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://cbcbest.netlify.app/quizzes.html">
@@ -75,7 +75,7 @@
     .nudge{background:rgba(201,160,61,.1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;
       font-size:.86rem;margin-top:1rem;line-height:1.6}
     .nudge a{color:var(--navy);font-weight:800;text-decoration:underline}
-    @media(max-width:480px){.grade-grid{grid-template-columns:repeat(2,1fr)}.qz-card{padding:1.2rem}}
+    @media(max-width:480px){.grade-grid{grid-template-columns:repeat(3,1fr);gap:8px}.grade-btn{padding:14px 4px}.qz-card{padding:1.2rem}}
   </style>
 </head>
 <body>
@@ -98,7 +98,7 @@
 <section class="page-hero">
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><span>Quizzes</span></div>
-    <div class="hero-label">🧮 Maths Quizzes · Grades 4–9</div>
+    <div class="hero-label">🧮 Maths Quizzes · Grades 4–12</div>
     <h1>Practise a Little, <em>Every Day</em></h1>
     <p class="hero-sub">Pick your grade, answer 8 questions, and see your mark straight away with a step-by-step solution for each one. Come back daily to build your streak.</p>
   </div>
@@ -122,6 +122,7 @@
 </footer>
 
 <script src="quiz-data.js"></script>
+<script src="quiz-data-senior.js"></script>
 <script>
 (function () {
   'use strict';
@@ -196,7 +197,7 @@
 
   function start(g){
     if (!PREMIUM && freeLeft() <= 0) { renderWall(); return; }
-    var qs = shuffle(BANK[g] || []).map(function(q){
+    var qs = shuffle(BANK[g] || []).slice(0, 8).map(function(q){
       return { t:q.t, q:q.q, s:q.s, opts: shuffle(q.o.map(function(t, k){ return { t:t, ok:k === q.a }; })) };
     });
     if (!qs.length) return;
