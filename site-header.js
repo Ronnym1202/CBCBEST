@@ -29,7 +29,7 @@
       ['Teacher Hub', 'teacher-requirements.html'], ['Assessment Tools', 'assessment-tools.html'],
       ['Teacher Toolkit', 'teacher-toolkit.html'], ['Premium Library', 'premium-library.html']]],
     ['Community', [
-      ['Forums', 'forums.html'], ['FAQ', 'faq.html'], ['News', 'blog.html']]]
+      ['Help Centre', 'help.html'], ['Forums', 'forums.html'], ['FAQ', 'faq.html'], ['News', 'blog.html']]]
   ];
 
   var file = location.pathname.split('/').pop() || 'index.html';
@@ -84,7 +84,7 @@
     '@media(max-width:700px){.nv-top .lk{display:none}.nv-top{padding:0 10px;font-size:.76rem}}' +
     '@media(prefers-reduced-motion:reduce){.nv-top .msg a{transition:none}}' +
     /* phone and tablet: slide-in menu, never fills the whole screen */
-    '@media(max-width:900px){' +
+    '@media(max-width:1319px){' +
       '.site-header .header-inner{padding:.25rem 14px!important;min-height:54px}' +
       '.site-header .menu-toggle{display:block!important;margin-left:auto;padding:8px 12px!important;font-size:.85rem!important;min-height:42px}' +
       '.site-header .nav-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(88vw,340px)!important;transform:translateX(108%);transition:transform .28s ease;background:#0B1F2E!important;padding:12px 14px 28px!important;overflow-y:auto;gap:2px!important;z-index:420;box-shadow:-12px 0 40px rgba(0,0,0,.45)!important;border:none!important;visibility:hidden}' +
@@ -127,7 +127,7 @@
   var back = document.createElement('div'); back.className = 'nv-back'; document.body.appendChild(back);
   var tgl = document.getElementById('mobileMenuBtn');
   function drawerClose() { nav.classList.remove('show'); document.body.classList.remove('nv-open'); if (tgl) tgl.textContent = '☰ Menu'; }
-  new MutationObserver(function () { document.body.classList.toggle('nv-open', nav.classList.contains('show') && window.innerWidth <= 900); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(function () { document.body.classList.toggle('nv-open', nav.classList.contains('show') && window.innerWidth <= 1319); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
   back.addEventListener('click', drawerClose);
   nav.addEventListener('click', function (e) { if (e.target.closest('.nv-x')) drawerClose(); else if (e.target.closest('a') && window.innerWidth <= 900) drawerClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawerClose(); });
@@ -174,13 +174,16 @@
       ['Maths & Computer Science', 'mathematics-computer-science.html', 'mathematics computer science coding'], ['Resources', 'resources.html', 'notes resources downloads'],
       ['Premium Library', 'premium-library.html', 'premium notes schemes lesson plans templates'], ['Premium Plans', 'premium.html', 'premium pay mpesa price subscribe'],
       ['My Account', 'account.html', 'login sign up account'], ['Forums', 'forums.html', 'community forum discuss'], ['FAQ', 'faq.html', 'help questions faq'],
-      ['Guides & Articles', 'articles.html', 'articles guides grade 10 placement pathway study parents blog'], ['Blog', 'blog.html', 'blog articles news'], ['Contact', 'about-contact.html', 'contact about support']];
+      ['Guides & Articles', 'articles.html', 'articles guides grade 10 placement pathway study parents blog'],['How to Manage Exam Stress: A Practical Guide for Learners and Parents', 'how-to-manage-exam-stress-as-a-learner.html', 'wellbeing how to manage exam stress: a practical guide for learners and parents'],['How to Make a Study Timetable That Works (With Free Templates)', 'how-to-make-a-study-timetable-that-works.html', 'study skills how to make a study timetable that works (with free templates)'],['8 Mental Maths Tricks Every Learner Should Know (With Worked Examples)', 'mental-maths-tricks-for-grades-4-to-8.html', 'mathematics 8 mental maths tricks every learner should know (with worked examples)'],['Computer Science for Junior School: What to Learn and Where to Start', 'computer-science-for-junior-school-where-to-start.html', 'computer science computer science for junior school: what to learn and where to start'],['Careers by Senior School Pathway: STEM, Social Sciences, and Arts & Sports', 'careers-by-senior-school-pathway.html', 'pathways careers by senior school pathway: stem, social sciences, and arts & sports'],['How to Build a Reading Habit in Children (Even With Few Books)', 'how-to-build-a-reading-habit-in-children.html', 'for parents how to build a reading habit in children (even with few books)'],['Help Centre', 'help.html', 'help support how to guide start new ask question stuck problem password premium'],['How to Use Past Papers to Revise: A 5-Step Method That Works', 'how-to-use-past-papers-to-revise.html', 'study skills how to use past papers to revise: a 5-step method that works'],['10 Practical Mathematics Activities for CBC Classrooms (Using Everyday Materials)', 'practical-mathematics-activities-for-cbc-classrooms.html', 'for teachers 10 practical mathematics activities for cbc classrooms (using everyday materials)'],['Online Safety for CBC Learners: A Practical Guide for Parents and Teachers', 'online-safety-for-cbc-learners-parents-and-teachers.html', 'digital literacy online safety for cbc learners: a practical guide for parents and teachers'],['How to Write a CBC Project Report and Build a Portfolio', 'how-to-write-a-cbc-project-report-and-portfolio.html', 'projects how to write a cbc project report and build a portfolio'], ['Blog', 'blog.html', 'blog articles news'], ['Contact', 'about-contact.html', 'contact about support']];
     var css = '.nv-sbtn{background:transparent;border:1px solid rgba(201,160,61,.6);color:#FFE4C4;width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;margin-left:8px;display:inline-flex;align-items:center;justify-content:center}.nv-sbtn:hover,.nv-sbtn:focus-visible{background:#C9A03D;color:#0B1F2E}' +
       '.nv-sov{position:fixed;inset:0;z-index:9800;background:rgba(7,19,29,.82);display:none;align-items:flex-start;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px}.nv-sov.on{display:flex}' +
       '.nv-sbox{width:min(620px,100%);background:#fff;border-radius:16px;margin-top:6vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +
       '.nv-sbox input{width:100%;border:0;border-bottom:2px solid #C9A03D;padding:16px 18px;font-size:17px;outline:none;box-sizing:border-box;color:#0B1F2E}' +
       '.nv-sres{max-height:60vh;overflow:auto}.nv-sres a{display:block;padding:13px 18px;color:#0B1F2E;text-decoration:none;font-weight:700;border-bottom:1px solid #eee}.nv-sres a:hover,.nv-sres a:focus,.nv-sres a.sel{background:#fbf3df}.nv-sres small{display:block;color:#667;font-weight:500}' +
       '.nv-dock{display:none}' +
+      '@media(max-width:1319px){html,body{overflow-x:clip}.header-inner{gap:4px!important;flex-wrap:nowrap!important}.logo{min-width:0;flex:1 1 auto}.logo-text{min-width:0}}' +
+      '@media(max-width:480px){.nv-sbtn{width:36px;height:36px;margin-left:4px;font-size:15px}.cbx-bell{min-width:36px!important;min-height:36px!important;font-size:1.1rem!important;padding:0!important}#mobileMenuBtn,.menu-toggle{padding:8px 10px!important;font-size:.82rem!important;white-space:nowrap}.logo{gap:8px!important}.logo-icon{width:34px!important;height:34px!important;font-size:.85rem!important}.logo-text strong{font-size:.92rem!important}}' +
+      '@media(max-width:340px){.nv-help{display:none}}' +
       '@media(max-width:820px){.nv-dock{position:fixed;left:0;right:0;bottom:0;z-index:7900;display:flex;background:#0B1F2E;border-top:2px solid #C9A03D;padding-bottom:env(safe-area-inset-bottom)}' +
       '.nv-dock a,.nv-dock button{flex:1;min-width:0;background:none;border:0;color:#FFE4C4;font:700 11px "Plus Jakarta Sans",system-ui,sans-serif;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;cursor:pointer;min-height:56px}' +
       '.nv-dock i{font-style:normal;font-size:20px;line-height:1}.nv-dock .on{color:#C9A03D}' +
@@ -206,6 +209,7 @@
     var hi = nav.closest('.header-inner') || nav.parentNode, sb = document.createElement('button');
     sb.type = 'button'; sb.className = 'nv-sbtn'; sb.setAttribute('aria-label', 'Search'); sb.textContent = '🔍'; sb.onclick = openS;
     var mbtn = document.getElementById('mobileMenuBtn'); if (mbtn && mbtn.parentNode) mbtn.parentNode.insertBefore(sb, mbtn); else hi.appendChild(sb);
+    var hb = document.createElement('a'); hb.href = 'help.html'; hb.className = 'nv-sbtn nv-help'; hb.setAttribute('aria-label', 'Help'); hb.title = 'Help'; hb.textContent = '?'; hb.style.cssText = 'text-decoration:none;font-weight:800;font-family:inherit'; sb.parentNode.insertBefore(hb, sb.nextSibling);
     var dk = document.createElement('nav'); dk.className = 'nv-dock'; dk.setAttribute('aria-label', 'Quick navigation');
     function it(l, ic, h) { return '<a href="' + h + '"' + (file === h ? ' class="on"' : '') + '><i>' + ic + '</i>' + l + '</a>'; }
     dk.innerHTML = it('Home', '🏠', 'index.html') + it('Papers', '📄', 'paper-library.html') + '<button type="button" id="nvDS"><i>🔍</i>Search</button>' + it('Tools', '🧰', 'tools.html') + it('Premium', '⭐', 'premium.html');
