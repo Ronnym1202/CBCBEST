@@ -109,3 +109,23 @@ export async function claimPremium(code, plan, name) {
     return await r.json();
   } catch (e) { return { ok: false, status: 'error', message: 'Could not reach the server. Check your internet and try again.' }; }
 }
+
+/* Visitor: tell the owner at once that a manual-approval request was sent (fire and forget) */
+export async function notifyOwner(code) {
+  try {
+    const u = auth.currentUser; if (!u) return;
+    const token = await u.getIdToken();
+    await fetch('/.netlify/functions/notify-owner', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ code }) });
+  } catch (e) {}
+}
+
+/* Owner only: send a PERSONAL notification (bell + phone alert) to one person */
+export async function notifyUser(uid, type, title, body, link) {
+  try {
+    const u = auth.currentUser; if (!u) return;
+    const token = await u.getIdToken();
+    await fetch('/.netlify/functions/notify-user', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ uid, type, title, body, link }) });
+  } catch (e) {}
+}

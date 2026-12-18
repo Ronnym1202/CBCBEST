@@ -156,7 +156,7 @@
 <div id="toast"></div>
 
 <script type="module">
-import { auth, db, checkAdmin, isActive, sendPush } from './cbc-premium.js';
+import { auth, db, checkAdmin, isActive, sendPush, notifyUser } from './cbc-premium.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js";
 import { collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit }
@@ -289,11 +289,13 @@ $('t-pay').addEventListener('click', async e => {
       if (!confirm(`Approve ${p.code}?\nKSh ${p.amount} · ${p.plan} (${days} days)\n${p.email}\n\nOnly continue if this payment is on your M-Pesa statement.`)) return;
       await activate(p.uid, days);
       await updateDoc(doc(db, 'payments', p.id), { status: 'approved' });
-      toast('✅ Premium switched on.');
+      notifyUser(p.uid, 'premium', 'Premium is now active ⭐', 'Your payment ' + p.code + ' was approved. Everything is unlocked. Thank you!', 'premium.html');
+      toast('✅ Premium switched on. The learner has been alerted.');
     } else {
       if (!confirm('Reject this payment code?')) return;
       await updateDoc(doc(db, 'payments', p.id), { status: 'rejected' });
-      toast('Rejected.');
+      notifyUser(p.uid, 'premium', 'We could not confirm your payment', 'Code ' + p.code + ' was not found on our M-Pesa statement. Please check it, or WhatsApp +254 799 188 900.', 'premium.html');
+      toast('Rejected. The learner has been alerted.');
     }
   } catch (err) { toast('⚠️ ' + (err.message || 'Failed.')); }
 });

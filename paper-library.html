@@ -84,6 +84,7 @@
 </div>
 <footer><div class="container"><div class="footer-bottom" style="border-top:none;padding-top:0">
   <p>© 2026 CBC Best — Ronny Mwenda</p><p><a href="privacy-policy.html">Privacy</a> · <a href="terms-of-use.html">Terms</a> · <a href="premium.html">Premium</a></p></div></div></footer>
+<script src="exam-paper.js"></script>
 <script type="module" src="papers-addon.js"></script>
 <script>
 (function(){
@@ -120,7 +121,7 @@
   $('grid').addEventListener('click',function(e){
     var v=e.target.closest('[data-v]'),a=e.target.closest('[data-a]');
     if(a){if(window.showAnswers)window.showAnswers(a.getAttribute('data-a'));return}
-    if(v){cur=ALL.find(function(p){return p.id===v.getAttribute('data-v')});if(!cur)return;$('pvT').textContent=cur.title;$('pvB').textContent=cur.content();$('pv').hidden=false;$('pvX').focus()}
+    if(v){cur=ALL.find(function(p){return p.id===v.getAttribute('data-v')});if(!cur)return;if(window.cbcExam){window.cbcExam.view(cur,function(pp){if(window.showAnswers)window.showAnswers(pp.id)});return}$('pvT').textContent=cur.title;$('pvB').textContent=cur.content();$('pv').hidden=false;$('pvX').focus()}
   });
   $('pvX').onclick=function(){$('pv').hidden=true};
   $('pv').addEventListener('click',function(e){if(e.target===$('pv'))$('pv').hidden=true});

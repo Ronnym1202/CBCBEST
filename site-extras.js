@@ -53,7 +53,7 @@ st.textContent =
   '.cbx-it b{display:block;font-size:.9rem;line-height:1.35}.cbx-it span{display:block;font-size:.82rem;color:#5a7285;line-height:1.45;margin-top:2px}' +
   '.cbx-it small{color:#8a99a6;font-size:.72rem}.cbx-pf{padding:10px 16px;border-top:1px solid #eee;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}' +
   '.cbx-lnk{background:none;border:none;color:#7a5a00;font:700 .82rem inherit;font-family:inherit;cursor:pointer;text-decoration:underline;min-height:40px}' +
-  '.cbx-empty{padding:28px 16px;text-align:center;color:#5a7285;font-size:.9rem}' +
+  '.cbx-sec{padding:8px 14px 4px;font-weight:800;font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;color:#1a5c42;background:#f1f7f4;position:sticky;top:0}.cbx-sec small{font-weight:600;text-transform:none;letter-spacing:0;color:#667;margin-left:6px}.cbx-empty{padding:28px 16px;text-align:center;color:#5a7285;font-size:.9rem}' +
   '.cbx-toast{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#0B1F2E;color:#FFE4C4;border:1px solid #C9A03D;border-radius:14px;padding:12px 16px;z-index:9700;font:600 .92rem/1.4 "Plus Jakarta Sans",system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}' +
   '.cbx-toast span{flex:1 1 180px;min-width:0;white-space:normal;overflow-wrap:anywhere}.cbx-toast button{flex:0 0 auto;background:#C9A03D;color:#0B1F2E;border:none;border-radius:30px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}' +
   '.cbx-tour{position:fixed;right:16px;bottom:78px;z-index:8100;background:#fff;color:#1E2F3E;border-radius:16px;padding:16px;width:min(320px,calc(100vw - 32px));box-shadow:0 14px 44px rgba(0,0,0,.35);font:.9rem/1.55 "Plus Jakarta Sans",system-ui,sans-serif;border-top:4px solid #C9A03D}' +
@@ -174,12 +174,12 @@ function toast(msg, actionLabel, action) {
   /* personal notifications are kept per account, so a second account on the same phone never sees them */
   var curUid = '';
   function pkey() { return 'cbcPersonal_' + (curUid || 'guest'); }
-  function loadPersonal() { try { PERSONAL = JSON.parse(lsGet(pkey(), '[]')); } catch (e) { PERSONAL = []; } }
+  function loadPersonal() { try { PERSONAL = JSON.parse(lsGet(pkey(), '[]')); } catch (e) { PERSONAL = []; } PERSONAL.forEach(function (p) { p.mine = true; }); }
   loadPersonal();
   function savePersonal() { lsSet(pkey(), JSON.stringify(PERSONAL.slice(0, 20))); }
   function addPersonal(id, type, title, body, link) {
     if (PERSONAL.some(function (p) { return p.id === id; })) return;
-    PERSONAL.unshift({ id: id, type: type, title: title, body: body, link: link || '', ts: Date.now() }); savePersonal(); render();
+    PERSONAL.unshift({ id: id, type: type, title: title, body: body, link: link || '', ts: Date.now(), mine: true }); savePersonal(); render();
   }
   window.cbcNotify = addPersonal;
 
@@ -199,11 +199,17 @@ function toast(msg, actionLabel, action) {
     var canAlert = 'Notification' in window && Notification.permission !== 'denied' && !lsGet(AK('cbcAlerts'), '');
     panel.innerHTML =
       '<div class="cbx-ph"><b>🔔 What is new</b><button class="cbx-lnk" id="cbx-pc" type="button">Close ✕</button></div><div class="cbx-pl">' +
-      (list.length ? list.map(function (n) {
-        var tag = n.link ? 'a href="' + esc(n.link) + '"' : 'div';
-        return '<' + tag + ' class="cbx-it' + (n.ts > prevSeen ? ' new' : '') + '"><span class="ic" aria-hidden="true">' + (ICON[n.type] || '📢') + '</span><div><b>' + esc(n.title) + '</b>' +
-          (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.ts) + '</small></div></' + (n.link ? 'a' : 'div') + '>';
-      }).join('') : '<div class="cbx-empty">🎉 You are all caught up.<br>New resources, papers and updates will appear here.</div>') +
+      (list.length ? (function () {
+        function row(n) {
+          var tag = n.link ? 'a href="' + esc(n.link) + '"' : 'div';
+          return '<' + tag + ' class="cbx-it' + (n.ts > prevSeen ? ' new' : '') + '"><span class="ic" aria-hidden="true">' + (ICON[n.type] || '📢') + '</span><div><b>' + esc(n.title) + '</b>' +
+            (n.body ? '<span>' + esc(n.body) + '</span>' : '') + '<small>' + ago(n.ts) + '</small></div></' + (n.link ? 'a' : 'div') + '>';
+        }
+        var mine = list.filter(function (n) { return n.mine; }), site = list.filter(function (n) { return !n.mine; }), h = '';
+        if (mine.length) h += '<div class="cbx-sec">👤 For you <small>only you can see these</small></div>' + mine.map(row).join('');
+        if (site.length) h += '<div class="cbx-sec">📢 Site news <small>for everyone</small></div>' + site.map(row).join('');
+        return h;
+      })() : '<div class="cbx-empty">🎉 You are all caught up.<br>New resources, papers and updates will appear here.</div>') +
       '</div><div class="cbx-pf">' + (canAlert ? '<button class="cbx-lnk" id="cbx-al" type="button">🔔 Get alerts even when the site is closed</button>' : '<span class="cbx-hint">' + (lsGet(AK('cbcPush'), '') ? '✅ Phone alerts are on.' : (('Notification' in window && Notification.permission === 'denied') ? 'Alerts are blocked in your browser settings.' : 'Alerts are on.')) + '</span>') +
       '<button class="cbx-lnk" id="cbx-mr" type="button">Mark all as read</button></div>';
     var c = panel.querySelector('#cbx-pc'); if (c) c.onclick = closeP;
@@ -240,7 +246,7 @@ function toast(msg, actionLabel, action) {
     onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(20)), function (snap) {
       SITE = snap.docs.map(function (d) {
         var x = d.data(), t = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now();
-        return { id: d.id, type: x.type || 'update', title: x.title || '', body: x.body || '', link: x.link || '', ts: t };
+        return { id: d.id, type: x.type || 'update', title: x.title || '', body: x.body || '', link: x.link || '', ts: t, mine: false };
       });
       if (!first && lsGet(AK('cbcAlerts'), '') === '1' && 'Notification' in window && Notification.permission === 'granted') {
         snap.docChanges().forEach(function (c) { if (c.type === 'added') { var x = c.doc.data(); try { new Notification(x.title || 'CBC Best', { body: x.body || '', icon: 'images/icon-192.png' }); } catch (e) {} } });
@@ -270,9 +276,37 @@ function toast(msg, actionLabel, action) {
     setInterval(chk, 180000); chk();
   }
   render();
+  /* LIVE personal inbox: payments, approvals and account news arrive here the instant the server saves them */
+  var liveUid = '', liveOff = null, liveFirst = true, livePrem = null;
+  function watchMine(uid) {
+    if (liveOff) { try { liveOff(); } catch (e) {} liveOff = null; }
+    liveFirst = true; livePrem = null;
+    if (!uid) return;
+    try {
+      liveOff = onSnapshot(doc(db, 'users', uid), function (snap) {
+        if (uid !== curUid) return;
+        var d = snap.exists() ? snap.data() : {}, list = Array.isArray(d.notifs) ? d.notifs : [], added = [];
+        list.forEach(function (n) {
+          if (!n || !n.id || PERSONAL.some(function (p) { return p.id === n.id; })) return;
+          PERSONAL.push({ id: String(n.id), type: n.type || 'premium', title: n.title || '', body: n.body || '', link: n.link || '', ts: Number(n.ts) || Date.now(), mine: true }); added.push(n);
+        });
+        PERSONAL.sort(function (a, b) { return b.ts - a.ts; }); savePersonal();
+        var on = !!d.premium && Number(d.premiumUntil || 0) > Date.now();
+        if (livePrem === false && on) { var l = document.querySelector('.nv-premium'); if (l) l.textContent = '⭐ My Premium'; PREMIUM = true; }
+        livePrem = on;
+        render();
+        if (!liveFirst) added.forEach(function (n) {
+          if (n.type === 'premium' && /active/i.test(n.title || '')) toast('⭐ ' + n.title, 'Refresh', function () { location.reload(); });
+          else toast('🔔 ' + (n.title || 'New notification'), n.link ? 'Open' : '', n.link ? function () { location.href = n.link; } : null);
+        });
+        liveFirst = false;
+      }, function () {});
+    } catch (e) {}
+  }
   window.cbcPersonalHook = function (info) {
     var uid = info.user ? info.user.uid : '';
-    if (uid !== curUid) { curUid = uid; loadPersonal(); render(); }   /* switched account or logged out: show only that account's own notifications */
+    if (uid !== curUid) { curUid = uid; loadPersonal(); render(); }
+    if (uid !== liveUid) { liveUid = uid; watchMine(uid); }   /* switched account or logged out: show only that account's own notifications */
     if (!info.user) return;
     var k = 'cbcPrem_' + info.user.uid, was = lsGet(k, ''), now = info.premium ? '1' : '0';
     if (was === '0' && now === '1' && !info.admin) addPersonal('prem-on-' + (info.until || 0), 'premium', 'Your Premium is now active ⭐', 'Thank you! Everything is unlocked' + (info.until ? ' until ' + new Date(info.until).toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '.', 'premium.html');

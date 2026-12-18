@@ -176,7 +176,7 @@
 </footer>
 
 <script type="module">
-import { watchPremium, db } from './cbc-premium.js';
+import { watchPremium, db, notifyOwner } from './cbc-premium.js';
 import { doc, setDoc, collection, query, where, getDocs, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
 
@@ -261,6 +261,7 @@ $('payForm').addEventListener('submit', async e => {
       code, phone, status: 'pending', createdAt: serverTimestamp()
     });
     say('Thank you! We have your code. We will check it and switch Premium on. This is done by hand, usually within a day. You can see the status below.', 'ok');
+    notifyOwner(code);
     $('code').value = '';
     loadPayments();
   } catch (err) {

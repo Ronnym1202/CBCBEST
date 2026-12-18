@@ -39,7 +39,7 @@ function css() {
   if (document.getElementById('ans-css')) return;
   var s = document.createElement('style'); s.id = 'ans-css';
   s.textContent =
-    '.ans-ov{position:fixed;inset:0;background:rgba(11,31,46,.75);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.ans-ov{position:fixed;inset:0;background:rgba(11,31,46,.75);z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.ans-box{background:#fff;color:#1E2F3E;border-radius:18px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.4)}' +
     '.ans-h{padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}' +
     '.ans-h h3{font-size:1.05rem;line-height:1.3}.ans-h small{color:#5a7285;display:block;margin-top:3px}' +

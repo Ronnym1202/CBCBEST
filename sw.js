@@ -5,7 +5,7 @@
 // ============================================
 
 // ⚠️ Change this number every time you update site files (v6, v7 ...)
-const CACHE_NAME = 'cbcbest-v17';
+const CACHE_NAME = 'cbcbest-v18';
 const OFFLINE_PAGE = '/404.html';
 
 // Pages and files to pre-cache on install
@@ -24,6 +24,8 @@ const PRECACHE_URLS = [
   '/teacher-toolkit.html',
   '/quizzes.html',
   '/papers-addon.js',
+  '/exam-paper.js',
+  '/install-app.js',
   '/premium-banner.js',
   '/answers-gate.js',
   '/site-extras.js',

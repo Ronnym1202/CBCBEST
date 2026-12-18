@@ -1,3 +1,5 @@
+/* install-app: catch the browser's install event early, then load the card */
+(function(){try{window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__cbcIP=e});var x=document.createElement('script');x.src='install-app.js';x.defer=true;document.head.appendChild(x)}catch(e){}})();
 /* ════════════════════════════════════════════════════════════
    CBC BEST — site-header.js
    Gives every page the same clear, grouped menu (no more 13 tiny links)
@@ -12,6 +14,35 @@
   /* phone-friendly layout on every page */
   if (!document.querySelector('meta[name="viewport"]')) { var vm = document.createElement('meta'); vm.name = 'viewport'; vm.content = 'width=device-width, initial-scale=1, viewport-fit=cover'; document.head.appendChild(vm); }
   if (!document.getElementById('cbc-mobile-css')) { var ml = document.createElement('link'); ml.rel = 'stylesheet'; ml.id = 'cbc-mobile-css'; ml.href = 'mobile.css'; document.head.appendChild(ml); }
+
+  /* ONE header for every page: rebuild it from the same markup and the same base styles,
+     so no page can have a different logo, a missing Menu button or a menu that does not open. */
+  (function normalizeHeader() {
+    var hdr = document.querySelector('header.site-header') || document.querySelector('body > header');
+    if (!hdr) return;            /* owner/admin tools have no public header: leave them alone */
+    hdr.className = 'site-header';
+    hdr.innerHTML = '<div class="header-inner"><a href="index.html" class="logo"><div class="logo-icon">CB</div><div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya\u2019s CBC Hub</span></div></a><button class="menu-toggle" id="mobileMenuBtn" type="button" aria-label="Toggle navigation">☰ Menu</button><nav class="nav-links" id="navLinks" aria-label="Main"></nav></div>';
+    if (!document.getElementById('cbc-hdr-base')) {
+      var st = document.createElement('style'); st.id = 'cbc-hdr-base';
+      st.textContent =
+        '.site-header{background:#0B1F2E;position:sticky;top:0;z-index:300;border-bottom:1px solid rgba(201,160,61,.15);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}' +
+        '.site-header .header-inner{display:flex;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;gap:1rem}' +
+        '.site-header .logo{display:flex;align-items:center;gap:12px;flex-shrink:0;text-decoration:none}' +
+        '.site-header .logo-icon{background:#C9A03D;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B1F2E;font-family:"Space Mono",ui-monospace,monospace;flex-shrink:0}' +
+        '.site-header .logo-text{line-height:1.2}' +
+        '.site-header .logo-text strong{display:block;font-weight:800;color:#fff;letter-spacing:-.3px}' +
+        '.site-header .logo-text span{color:rgba(255,228,196,.7);letter-spacing:.4px;font-weight:500}' +
+        '.site-header .nav-links{display:flex;align-items:center;gap:.15rem;flex-wrap:nowrap}' +
+        '.site-header .nav-links a{color:rgba(255,228,196,.9);font-weight:600;text-decoration:none;transition:all .18s}' +
+        '.site-header .nav-links a:hover,.site-header .nav-links a.active{color:#fff;background:rgba(201,160,61,.15)}' +
+        '.site-header .nav-links a.active{color:#C9A03D}' +
+        '.site-header .nav-links a.nav-cta{background:#C9A03D;color:#0B1F2E!important;padding:8px 18px;border-radius:40px;font-weight:800}' +
+        '.site-header .nav-links a.nav-cta:hover{background:#E6B94A}' +
+        '.site-header .menu-toggle{display:none;background:none;border:1px solid rgba(201,160,61,.4);color:#FFE4C4;border-radius:8px;font-weight:700;font-family:inherit;cursor:pointer;flex-shrink:0}' +
+        '.site-header .menu-toggle:hover{border-color:#C9A03D;color:#C9A03D}';
+      document.head.appendChild(st);
+    }
+  })();
 
   var nav = document.getElementById('navLinks') || document.querySelector('.site-header .nav-links');
   if (!nav) return;
@@ -84,7 +115,7 @@
     '@media(max-width:700px){.nv-top .lk{display:none}.nv-top{padding:0 10px;font-size:.76rem}}' +
     '@media(prefers-reduced-motion:reduce){.nv-top .msg a{transition:none}}' +
     /* phone and tablet: slide-in menu, never fills the whole screen */
-    '@media(max-width:1319px){' +
+    '@media(max-width:1359px){' +
       '.site-header .header-inner{padding:.25rem 14px!important;min-height:54px}' +
       '.site-header .menu-toggle{display:block!important;margin-left:auto;padding:8px 12px!important;font-size:.85rem!important;min-height:42px}' +
       '.site-header .nav-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;position:fixed!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(88vw,340px)!important;transform:translateX(108%);transition:transform .28s ease;background:#0B1F2E!important;padding:12px 14px 28px!important;overflow-y:auto;gap:2px!important;z-index:420;box-shadow:-12px 0 40px rgba(0,0,0,.45)!important;border:none!important;visibility:hidden}' +
@@ -127,10 +158,35 @@
   var back = document.createElement('div'); back.className = 'nv-back'; document.body.appendChild(back);
   var tgl = document.getElementById('mobileMenuBtn');
   function drawerClose() { nav.classList.remove('show'); document.body.classList.remove('nv-open'); if (tgl) tgl.textContent = '☰ Menu'; }
-  new MutationObserver(function () { document.body.classList.toggle('nv-open', nav.classList.contains('show') && window.innerWidth <= 1319); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(function () { document.body.classList.toggle('nv-open', nav.classList.contains('show') && window.innerWidth <= 1359); }).observe(nav, { attributes: true, attributeFilter: ['class'] });
   back.addEventListener('click', drawerClose);
-  nav.addEventListener('click', function (e) { if (e.target.closest('.nv-x')) drawerClose(); else if (e.target.closest('a') && window.innerWidth <= 900) drawerClose(); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('.nv-x')) drawerClose(); else if (e.target.closest('a') && window.innerWidth <= 1359) drawerClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawerClose(); });
+
+  /* one reliable menu button for every page (page scripts that also toggle it are stopped, so it never double-toggles) */
+  if (tgl && !tgl.getAttribute('data-nvbound')) {
+    tgl.setAttribute('data-nvbound', '1');
+    tgl.addEventListener('click', function (e) {
+      e.stopImmediatePropagation();
+      var open = nav.classList.toggle('show');
+      tgl.textContent = open ? '✕ Close' : '☰ Menu';
+      tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }, true);
+  }
+
+  /* BACK button on every page except the home page */
+  (function backButton() {
+    var hdr = nav.closest('.site-header') || document.querySelector('header'); if (!hdr || !hdr.parentNode) return;
+    if (/^(index(\.html)?)?$/.test(file) || document.querySelector('.nv-backbar')) return;
+    var parent = /^(how-|what-is|grade-10|pathway-performance|practical-|online-safety|careers-by|computer-science|mental-maths)/.test(file) ? ['articles.html', 'Guides'] : ['index.html', 'Home'];
+    var bar = document.createElement('div'); bar.className = 'nv-backbar';
+    bar.innerHTML = '<div class="nv-bbin"><button type="button" class="nv-bb" aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button><a class="nv-bp" href="' + parent[0] + '">' + parent[1] + '</a></div>';
+    hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+    bar.querySelector('.nv-bb').addEventListener('click', function () {
+      var same = false; try { same = document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      if (same && history.length > 1) history.back(); else location.href = parent[0];
+    });
+  })();
 
   /* LATEST strip: rotating announcements (live ones come from the notifications bell) */
   (function ticker() {
@@ -181,7 +237,10 @@
       '.nv-sbox input{width:100%;border:0;border-bottom:2px solid #C9A03D;padding:16px 18px;font-size:17px;outline:none;box-sizing:border-box;color:#0B1F2E}' +
       '.nv-sres{max-height:60vh;overflow:auto}.nv-sres a{display:block;padding:13px 18px;color:#0B1F2E;text-decoration:none;font-weight:700;border-bottom:1px solid #eee}.nv-sres a:hover,.nv-sres a:focus,.nv-sres a.sel{background:#fbf3df}.nv-sres small{display:block;color:#667;font-weight:500}' +
       '.nv-dock{display:none}' +
-      '@media(max-width:1319px){html,body{overflow-x:clip}.header-inner{gap:4px!important;flex-wrap:nowrap!important}.logo{min-width:0;flex:1 1 auto}.logo-text{min-width:0}}' +
+      '@media(max-width:1359px){html,body{overflow-x:clip}.header-inner{gap:4px!important;flex-wrap:nowrap!important}.logo{min-width:0;flex:1 1 auto}.logo-text{min-width:0}}' +
+      '.nv-backbar{background:#0B1F2E;border-bottom:1px solid rgba(201,160,61,.22)}.nv-bbin{max-width:1200px;margin:0 auto;padding:6px 14px;display:flex;align-items:center;gap:10px}.nv-bb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:40px;border:1.5px solid rgba(201,160,61,.55);background:rgba(201,160,61,.12);color:#FFE4C4;font:700 .9rem inherit;font-family:inherit;cursor:pointer}.nv-bb:hover,.nv-bb:focus-visible{background:rgba(201,160,61,.28);outline:none}.nv-bp{color:rgba(255,228,196,.7);font-size:.82rem;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}.nv-bp:hover{color:#C9A03D}' +
+      '@media(min-width:1360px){.site-header .logo{flex:none!important}.site-header .logo-text{white-space:nowrap}}' +
+      '@media(min-width:1360px) and (max-width:1699px){.site-header .nav-links>a,.site-header .nv-btn{padding:8px 7px!important;font-size:.85rem!important}.site-header .logo-text span{display:none}}' +
       '@media(max-width:480px){.nv-sbtn{width:36px;height:36px;margin-left:4px;font-size:15px}.cbx-bell{min-width:36px!important;min-height:36px!important;font-size:1.1rem!important;padding:0!important}#mobileMenuBtn,.menu-toggle{padding:8px 10px!important;font-size:.82rem!important;white-space:nowrap}.logo{gap:8px!important}.logo-icon{width:34px!important;height:34px!important;font-size:.85rem!important}.logo-text strong{font-size:.92rem!important}}' +
       '@media(max-width:340px){.nv-help{display:none}}' +
       '@media(max-width:820px){.nv-dock{position:fixed;left:0;right:0;bottom:0;z-index:7900;display:flex;background:#0B1F2E;border-top:2px solid #C9A03D;padding-bottom:env(safe-area-inset-bottom)}' +

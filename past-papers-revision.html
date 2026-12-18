@@ -332,31 +332,7 @@
 </head>
 <body>
 
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a href="index.html" class="logo">
-      <div class="logo-icon">CB</div>
-      <div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya's CBC Hub</span></div>
-    </a>
-    <button class="menu-toggle" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰ Menu</button>
-    <nav class="nav-links" id="navLinks" role="navigation" aria-label="Main navigation">
-      <a href="index.html">Home</a>
-      <a href="pathways.html">Pathways</a>
-      <a href="subjects-skills.html">Subjects</a>
-      <a href="assessment-tools.html">Assessment</a>
-      <a href="learning-outcomes.html">Outcomes</a>
-      <a href="teacher-requirements.html">Teachers</a>
-      <a href="mathematics-computer-science.html">Maths &amp; CS</a>
-      <a href="resources.html">Resources</a>
-      <a href="teacher-toolkit.html">Toolkit</a>
-      <a href="past-papers-revision.html" class="active">Past Papers</a>
-      <a href="forums.html">Forums</a>
-      <a href="faq.html">FAQ</a>
-      <a href="blog.html">News</a>
-      <a href="about-contact.html" class="nav-cta">Contact →</a>
-    </nav>
-  </div>
-</header>
+<header class="site-header" id="top"><div class="header-inner"><a href="index.html" class="logo"><div class="logo-icon">CB</div><div class="logo-text"><strong>CBC Best</strong><span>Ronny Mwenda · Kenya’s CBC Hub</span></div></a><button class="menu-toggle" id="mobileMenuBtn" type="button" aria-label="Toggle navigation">☰ Menu</button><nav class="nav-links" id="navLinks" aria-label="Main"></nav></div></header>
 
 <main>
 <section class="hero">
@@ -2072,15 +2048,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('gridViewBtn').classList.remove('active');
   });
 
-  /* Mobile menu */
-  const menuBtn = document.getElementById('menuBtn');
-  const navLinks = document.getElementById('navLinks');
-  menuBtn.addEventListener('click', () => {
-    const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
-    menuBtn.setAttribute('aria-expanded', String(!expanded));
-    navLinks.classList.toggle('show', !expanded);
-    menuBtn.textContent = expanded ? '☰ Menu' : '✕ Close';
-  });
+  /* Mobile menu: handled by site-header.js (same menu on every page) */
 
   /* Init */
   updateCounts();

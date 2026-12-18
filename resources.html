@@ -1752,6 +1752,7 @@ window.renderPapersGrid = function(items) {
 window.downloadPaperPDF = function(id) {
   const paper = (window.BUILTIN_PAPERS || []).find(p => p.id === id);
   if (!paper) return;
+  if (window.cbcExam) { window.cbcExam.view(paper, function(pp){ if (window.showAnswers) window.showAnswers(pp.id); }); return; }
   let rawText;
   try { rawText = paper.content(); }
   catch(e) { showToast('⚠️ Content generation failed.', true); return; }
@@ -2162,5 +2163,6 @@ window.addEventListener('load', () => {
 <script type="module" src="papers-addon.js"></script>
 <script src="cookie-consent.js"></script>
  <script src="site-header.js" defer></script>
-<script src="accessibility.js" defer></script></body>      
+<script src="accessibility.js" defer></script><script src="exam-paper.js"></script>
+</body>      
 </html>

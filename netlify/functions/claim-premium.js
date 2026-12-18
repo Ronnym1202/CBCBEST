@@ -2,6 +2,7 @@
 // A signed-in visitor sends the M-Pesa code they paid with. If the code is in "receipts" and unused,
 // Premium is activated at once (or extended) and the receipt is marked used.
 const admin = require('firebase-admin');
+const { notifyUser, notifyAdmins } = require('./lib/notify');
 
 function init() {
   if (!admin.apps.length) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
@@ -59,6 +60,13 @@ exports.handler = async (event) => {
       t.set(db.collection('payments').doc(code), { uid: dec.uid, email: dec.email || '', plan: p.plan, amount: rd.amount, code, phone: '', status: 'approved', auto: true, createdAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
       return { ok: true, status: 'activated', plan: p.plan, label: PRICES[p.plan].label, amount: rd.amount, days: p.days, until };
     });
+    if (result && result.ok) {
+      const when = new Date(result.until).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' });
+      await Promise.all([
+        notifyUser(db, dec.uid, { id: 'prem-' + code, type: 'premium', title: 'Premium is now active ⭐', body: result.label + ' is switched on until ' + when + '. Thank you!', link: 'premium.html', push: false }),
+        notifyAdmins(db, { id: 'act-' + code, type: 'premium', title: '⭐ ' + (dec.name || dec.email || 'A learner') + ' activated ' + result.label, body: 'Ksh ' + result.amount + ' · code ' + code + ' · active until ' + when + '.', link: 'premium-admin.html#pay' })
+      ]).catch(() => {});
+    }
     return json(200, result);
   } catch (e) {
     return json(500, { ok: false, status: 'error', message: 'Something went wrong. Please try again.' });
